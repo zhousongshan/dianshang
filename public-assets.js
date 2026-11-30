@@ -47,7 +47,10 @@
     });
   }
   function mediaThumb(item, url, className = '') {
-    return mediaKind(item) === 'video' ? `<video class="${className}" src="${esc(url)}#t=0.1" muted playsinline preload="metadata" aria-label="${esc(item.name)}的视频缩略图"></video>` : `<img class="${className}" src="${esc(url)}" alt="${esc(item.name)}">`;
+    if (mediaKind(item) === 'video' && !item.syntheticDemoVideo && /\.(mp4|mov|webm)|^blob:/i.test(url)) {
+      return `<video class="${className}" src="${esc(url)}#t=0.1" muted playsinline preload="metadata" aria-label="${esc(item.name)}的视频缩略图"></video>`;
+    }
+    return `<img class="${className}" src="${esc(item.thumbUrl || url)}" alt="${esc(item.name)}">`;
   }
   function mediaCounts(items) {
     const videos = items.filter(item => mediaKind(item) === 'video').length;
@@ -128,7 +131,22 @@
     finally { busy = false; menuId = ''; redraw(); }
   }
   function descriptor(image) {
-    return { id: image.id, publicAssetId: image.id, name: image.name, source: 'asset', assetSource: 'public', url: imageUrl(image), previewType: 'product' };
+    const path = folderPath(image.folderId);
+    const role = window.TemplateLineage?.inferRole(image, path) || 'template';
+    return {
+      id: image.id,
+      publicAssetId: image.id,
+      name: image.name,
+      source: 'asset',
+      assetSource: 'public',
+      url: imageUrl(image),
+      thumbUrl: image.thumbUrl || imageUrl(image),
+      previewType: 'product',
+      path,
+      assetRole: role,
+      templateCode: role === 'template' ? window.TemplateLineage?.templateCodeFor(image) : '',
+      barcode69: image.barcode69 || window.TemplateLineage?.extractBarcode69(image.name, path) || ''
+    };
   }
   function downloadImage(image) {
     if (!isAvailable(image)) return;
@@ -139,8 +157,8 @@
   }
   function contents(id, keyword, includeVideos = false) {
     const term = keyword.trim().normalize('NFKC').toLowerCase();
-    // 69码可写在文件名或商品文件夹名中；原始上传文件名在重命名后仍可检索。
-    const imageSearchText = item => [item.name, item.blob?.name, item.barcode, item.productCode, ...pathOf(item.folderId).map(parent => parent.name)].filter(Boolean).join(' ').normalize('NFKC').toLowerCase();
+    // 69码可写在文件名或商品文件夹名中；原始上传文件名在重命名后仍可检索，支持按模板编号检索。
+    const imageSearchText = item => [item.name, item.templateCode, item.barcode69, item.blob?.name, item.barcode, item.productCode, ...pathOf(item.folderId).map(parent => parent.name)].filter(Boolean).join(' ').normalize('NFKC').toLowerCase();
     return [
       ...library.folders.filter(item => !item.archived && (!item.space || item.space === 'public')).filter(item => term ? item.name.normalize('NFKC').toLowerCase().includes(term) : item.parentId === id).map(item => ({ kind: 'folder', item })),
       ...library.images.filter(item => isAvailable(item) && (includeVideos || mediaKind(item) === 'image')).filter(item => term ? imageSearchText(item).includes(term) : item.folderId === id).map(item => ({ kind: mediaKind(item), item }))
@@ -189,11 +207,15 @@
     return `<div class="asset-path-left"><button class="asset-back-btn" type="button" ${attr}="${folder(id)?.parentId || ROOT}" ${id === ROOT ? 'hidden' : ''} aria-label="返回上一级">‹</button><div class="public-breadcrumb"><button type="button" ${attr}="${ROOT}">公共素材</button>${pathOf(id).map(item => `<span>/</span><button type="button" ${attr}="${item.id}">${esc(item.name)}</button>`).join('')}</div></div>`;
   }
   function folderCard(item, selector = false) {
+    const subFolders = library.folders.filter(f => !f.archived && (!f.space || f.space === 'public') && f.parentId === item.id);
     const files = library.images.filter(image => isAvailable(image) && image.folderId === item.id);
-    const count = files.filter(image => mediaKind(image) === 'image').length;
-    if (selector) return `<button class="asset-selector-folder" type="button" data-public-selector-folder="${item.id}"><span class="asset-folder-icon" aria-hidden="true"></span><span><b>${esc(item.name)}</b><small>${count} 张图片 · ${esc(ownerName(item))}</small></span><span>›</span></button>`;
+    const allNestedIds = descendants(item.id);
+    const nestedFiles = library.images.filter(image => isAvailable(image) && allNestedIds.has(image.folderId));
+    const count = nestedFiles.filter(image => mediaKind(image) === 'image').length;
+    if (selector) return `<button class="asset-selector-folder" type="button" data-public-selector-folder="${item.id}"><span class="asset-folder-icon" aria-hidden="true"></span><span><b>${esc(item.name)}</b><small>${subFolders.length ? `${subFolders.length} 个子目录 · ` : ''}${count} 张图片 · ${esc(ownerName(item))}</small></span><span>›</span></button>`;
+    const summaryText = subFolders.length ? `${subFolders.length} 个文件夹 · ${nestedFiles.length} 个素材` : mediaCounts(files);
     return `<article class="asset-folder-card public-folder-card" aria-label="${esc(item.name)}">
-      <button class="public-folder-open" type="button" data-public-folder="${item.id}" aria-label="打开${esc(item.name)}">${libraryFolderFace(item.name, mediaCounts(files), item.updatedAt || item.createdAt)}</button>
+      <button class="public-folder-open" type="button" data-public-folder="${item.id}" aria-label="打开${esc(item.name)}">${libraryFolderFace(item.name, summaryText, item.updatedAt || item.createdAt)}</button>
       ${canEdit(item) && q('#page-assets').classList.contains('asset-list-view') ? `<div class="asset-folder-actions"><button type="button" data-public-rename-folder="${item.id}">重命名</button>${canDelete() ? `<button class="danger" type="button" data-public-delete-folder="${item.id}">删除</button>` : ''}</div>` : `      ${canEdit(item) ? `<button class="folder-more-btn" type="button" data-public-menu="${item.id}" aria-label="${esc(item.name)}的更多操作" aria-expanded="${menuId === item.id}">···</button>${menuId === item.id ? `<div class="folder-menu" role="menu"><button type="button" data-public-rename-folder="${item.id}" role="menuitem">重命名</button>${canDelete() ? `<button class="danger" type="button" data-public-delete-folder="${item.id}" role="menuitem">删除文件夹</button>` : ''}</div>` : ''}` : ''}`}
 
     </article>`;
@@ -205,11 +227,13 @@
       return `<button class="asset-selector-card ${selected ? 'selected' : ''}" type="button" data-public-select="${item.id}" aria-pressed="${selected}"><span class="asset-selector-check">✓</span><span class="asset-selector-preview"><img class="asset-real-preview" src="${url}" alt="${name}" /></span><span class="asset-selector-card-info"><b>${name}</b><small>${esc(folderPath(item.folderId))}</small></span></button>`;
     }
     const isMenuOpen = menuId === item.id;
-    return `<article class="asset-card-lite public-image-card ${kind === 'video' ? 'public-video-card' : ''}" aria-label="${name}">
-      <div class="simple-poster-preview public-preview" data-public-preview="${item.id}" role="button" tabindex="0" aria-label="预览${name}">${mediaThumb(item, imageUrl(item), "asset-real-preview")}${kind === "video" ? '<span class="public-video-play">▶</span>' : ""}<button class="asset-kind-badge asset-review-badge public-library-check" type="button" data-public-library-select="${item.id}" aria-label="选择${name}" aria-pressed="${librarySelection.has(item.id)}">${librarySelection.has(item.id) ? '✓' : '□'}</button></div>
+    const isTemplate = (window.TemplateLineage?.inferRole(item, folderPath(item.folderId)) || 'template') === 'template';
+    return `<article class="asset-card-lite public-image-card ${kind === 'video' ? 'public-video-card' : ''}" data-public-asset-card="${item.id}" aria-label="${name}">
+      <div class="simple-poster-preview public-preview" data-public-preview="${item.id}" role="button" tabindex="0" aria-label="预览${name}">${mediaThumb(item, imageUrl(item), "asset-real-preview")}${kind === "video" ? '<span class="public-video-play">▶</span>' : ""}${window.TemplateLineage?.publicCardOverlayHtml(item) || ""}<button class="asset-kind-badge asset-review-badge public-library-check" type="button" data-public-library-select="${item.id}" aria-label="选择${name}" aria-pressed="${librarySelection.has(item.id)}">${librarySelection.has(item.id) ? '✓' : '□'}</button></div>
       <div class="asset-card-info"><h3 class="asset-card-title">${name}${window.AssetTags?.summary(item, kind, "public") || ""}</h3>
         <div class="asset-state-row"><span class="asset-status-pill">${kind === "video" ? "视频" : "公共素材"}</span><span class="asset-card-date">${esc(item.createdAt || item.updatedAt)}</span></div>
         <div class="asset-card-actions">
+          <button class="link-btn" type="button" data-tl-remake-template="${item.id}" data-tl-remake-mode="${kind === 'video' ? 'batch-video' : 'image'}" title="带入该公共素材去创作">✦ 去创作</button>
           ${window.AssetTags?.action(item, kind, "public", imageUrl(item), canCreate()) || ""}
           <button class="link-btn" type="button" data-public-rename-image="${item.id}" ${canCreate() ? '' : 'disabled'}>✎ 重命名</button>
           ${canEdit(folder(item.folderId)) ? `<button class="asset-move-btn" type="button" data-public-move="${item.id}" title="移动到其他文件夹">↗ 移动</button>` : ''}
@@ -232,8 +256,10 @@
   videoPreview.addEventListener('click', event => { if (event.target === videoPreview) closeVideoPreview(); });
   function previewPublicMedia(item) {
     if (!isAvailable(item)) return;
-    if (mediaKind(item) !== 'video') { openImagePreview(imageUrl(item), item.name); return; }
-    q('#publicVideoPreviewTitle').textContent = item.name; videoPreview.querySelector('video').src = imageUrl(item); videoPreview.showModal();
+    const url = imageUrl(item);
+    const isRealVideo = mediaKind(item) === 'video' && !item.syntheticDemoVideo && /\.(mp4|mov|webm)|^blob:/i.test(url);
+    if (!isRealVideo) { openImagePreview(item.thumbUrl || url, item.name); return; }
+    q('#publicVideoPreviewTitle').textContent = item.name; videoPreview.querySelector('video').src = url; videoPreview.showModal();
   }
   const actions = document.createElement('div');
   actions.className = 'public-library-actions'; actions.hidden = true;
@@ -244,16 +270,25 @@
   q('#assetSelectorType').closest('label').insertAdjacentHTML('afterend', '<button class="btn asset-select-all-btn" id="publicSelectorSelectAll" data-public-selector-filter hidden type="button">全选</button>');
   q('#publicSelectorSelectAll').addEventListener('click', toggleSelectorSelection);
   [['#publicSelectorReviewStatus', 'reviewStatus'], ['#publicSelectorDate', 'date']].forEach(([selector, key]) => q(selector).addEventListener('change', event => { assetSelectorState[key] = event.target.value; resetSelectorPage(); renderAssetSelector(); }));
+  const sortLabel = document.createElement('label');
+  sortLabel.className = 'public-sort-control';
+  sortLabel.hidden = true;
+  sortLabel.innerHTML = '<span>排序</span><select class="asset-control-select" id="publicSortSelect" aria-label="公共素材排序"><option value="default">默认排序</option><option value="hot">最火（复刻最多）</option><option value="newest">最新上传</option></select>';
+  q('.asset-filter-controls')?.append(sortLabel);
+  let publicSortMode = 'default';
+  sortLabel.querySelector('select')?.addEventListener('change', event => { publicSortMode = event.target.value; currentAssetPage = 1; renderLibrary(); });
+
   function renderLibrary() {
     const active = activeAssetScope === 'public';
     actions.hidden = !active;
+    sortLabel.hidden = !active;
     if (!active) return false;
     if (folderId !== ROOT && !folder(folderId)) folderId = ROOT;
     q('#assetNewFolderBtn').hidden = true; q('#assetUploadBtn').hidden = true; q('#submitAssetReviewSelection').hidden = true;
     q('.asset-filter-controls').hidden = false; q('#assetSectionTitle').hidden = true;
     q('.asset-review-status-control').hidden = true;
     q('#assetSourceFilter').closest('label').hidden = true;
-    q('#assetScopeSelect').value = 'public'; q('#assetSearch').placeholder = '搜索素材名称、关键词';
+    q('#assetScopeSelect').value = 'public'; q('#assetSearch').placeholder = '搜索公共模板名称、模板编号或69码';
     q('#assetTypeSelect').value = activeAssetType; q('#assetSourceFilter').value = activeAssetSource;
     q('#assetReviewStatusFilter').value = activeAssetReviewStatus; q('#assetDateFilter').value = activeAssetDate;
     q('#assetFileShell').classList.add('is-favorite'); q('#assetFileShell').classList.toggle('is-folder-root', folderId === ROOT);
@@ -263,7 +298,17 @@
     actions.querySelector('[data-public-upload]').hidden = false;
     actions.querySelectorAll('button').forEach(button => { button.disabled = busy || !loaded || Boolean(loadError) || !canCreate(); });
     q('#assetPathbar').innerHTML = crumbs(folderId);
-    const filters = libraryFilters(), entries = filteredContents(folderId, q('#assetSearch').value, filters);
+    const filters = libraryFilters();
+    let entries = publicSortMode === 'hot' && !q('#assetSearch').value.trim()
+      ? matchingImages(folderId, '', filters).map(item => ({ kind: mediaKind(item), item }))
+      : filteredContents(folderId, q('#assetSearch').value, filters);
+    if (publicSortMode === 'hot') {
+      entries = entries
+        .filter(e => e.kind !== 'folder')
+        .sort((a, b) => (window.TemplateLineage?.remakeCountFor(b.item) || 0) - (window.TemplateLineage?.remakeCountFor(a.item) || 0));
+    } else if (publicSortMode === 'newest') {
+      entries = [...entries].sort((a, b) => Number(a.kind !== 'folder') - Number(b.kind !== 'folder') || String(b.item.updatedAt || b.item.createdAt || '').localeCompare(String(a.item.updatedAt || a.item.createdAt || '')));
+    }
     const available = matchingImages(folderId, q('#assetSearch').value, filters), availableIds = new Set(available.map(item => item.id));
     librarySelection = new Set([...librarySelection].filter(id => availableIds.has(id)));
     const toggle = q('#toggleAssetReviewSelection'); toggle.hidden = true; toggle.disabled = !available.length;
@@ -809,7 +854,54 @@
     },
     getBatchVideoVideos() {
       return { loaded, folders: library.folders.filter(item => !item.archived).map(item => ({ id: item.id, path: folderPath(item.id) })),
-        videos: library.images.filter(item => isAvailable(item) && mediaKind(item) === 'video' && imageUrl(item)).map(item => ({ id: item.id, name: item.name, url: imageUrl(item), duration: item.duration, folderId: item.folderId, path: folderPath(item.folderId) })) };
+        videos: library.images.filter(item => isAvailable(item) && mediaKind(item) === 'video' && imageUrl(item)).map(item => ({ id: item.id, publicAssetId: item.id, name: item.name, url: imageUrl(item), thumbUrl: item.thumbUrl || imageUrl(item), duration: item.duration, folderId: item.folderId, path: folderPath(item.folderId), syntheticDemoVideo: Boolean(item.syntheticDemoVideo) })) };
+    },
+    getCatalogSnapshot() {
+      return { folders: library.folders, images: library.images };
+    },
+    folderPath,
+    getImageUrl: imageUrl,
+    openFolderInLibrary(targetFolderId = ROOT) {
+      activeAssetScope = 'public';
+      folderId = targetFolderId && folder(targetFolderId) ? targetFolderId : ROOT;
+      publicSortMode = 'default';
+      if (sortLabel.querySelector('select')) sortLabel.querySelector('select').value = 'default';
+      currentAssetPage = 1;
+      if (q('#assetSearch')) q('#assetSearch').value = '';
+      renderAssets();
+    },
+    locateAssetInLibrary(publicAssetId) {
+      const target = library.images.find(item => item.id === publicAssetId && !item.archived);
+      if (!target) {
+        if (typeof showToast === 'function') showToast('该公共素材已下架或不存在。');
+        return false;
+      }
+      if (typeof showPage === 'function') showPage('assets');
+      activeAssetScope = 'public';
+      activeAssetType = 'all';
+      activeAssetDate = '';
+      publicSortMode = 'default';
+      if (sortLabel.querySelector('select')) sortLabel.querySelector('select').value = 'default';
+      if (q('#assetSearch')) q('#assetSearch').value = '';
+      folderId = target.folderId && folder(target.folderId) ? target.folderId : ROOT;
+      // 计算目标素材在当前目录的页码
+      const entries = filteredContents(folderId, '', libraryFilters());
+      const idx = entries.findIndex(e => e.kind !== 'folder' && e.item.id === publicAssetId);
+      const pageSize = Number(q('#assetPageSize')?.value) || 10;
+      currentAssetPage = idx >= 0 ? Math.floor(idx / pageSize) + 1 : 1;
+      renderAssets();
+      requestAnimationFrame(() => {
+        const card = document.querySelector(`[data-public-asset-card="${CSS.escape(publicAssetId)}"]`);
+        if (card) {
+          card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          card.classList.remove('tl-locate-highlight');
+          void card.offsetWidth;
+          card.classList.add('tl-locate-highlight');
+          setTimeout(() => card.classList.remove('tl-locate-highlight'), 2600);
+        }
+      });
+      if (typeof showToast === 'function') showToast(`已定位到「${folderPath(target.folderId)} / ${target.name}」`);
+      return true;
     },
     renderLibrary, renderSelector, reviewRecords, applyReviewDecision: applyPublicReviewDecision,
     confirmMention() { if (pendingMention && assetSelectorState.draftSelected.size) { const context = pendingMention; pendingMention = null; clearMention(context); } },
@@ -823,6 +915,21 @@
       if (saved && (!Array.isArray(saved.folders) || !Array.isArray(saved.images))) throw new Error('公共素材数据异常，请联系维护人');
       library = saved || seed();
       let migrated = false;
+      const viralSeed = window.TemplateLineage?.VIRAL_SEED;
+      if (viralSeed) {
+        viralSeed.folders.forEach(f => {
+          if (!library.folders.some(existing => existing.id === f.id)) {
+            library.folders.unshift({ ...f, updatedAt: today(), createdAt: today() });
+            migrated = true;
+          }
+        });
+        viralSeed.images.forEach(img => {
+          if (!library.images.some(existing => existing.id === img.id)) {
+            library.images.push({ ...img, updatedAt: today(), createdAt: today() });
+            migrated = true;
+          }
+        });
+      }
       library.images.filter(item => isPublic(item) && !item.archived).forEach(item => {
         if (item.reviewStatus === 'reviewed') { item.reviewStatus = 'approved'; migrated = true; }
         if (!['approved', 'rejected', 'pending'].includes(item.reviewStatus) || (item.reviewStatus === 'pending' && !item.reviewerId)) {

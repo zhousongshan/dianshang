@@ -1,0 +1,62 @@
+/* 商品视频混剪沿用宿主平台导航，独立工作区避免影响其他 AI 应用。 */
+.ai-app-workspace.product-mix-workspace {
+  grid-template-columns: 182px minmax(0, 1fr);
+  align-items: start;
+}
+.product-mix-workspace > .ai-app-editor,
+.product-mix-workspace > .ai-app-results {
+  display: none;
+}
+.product-mix-workspace > .ai-app-directory {
+  grid-column: 1;
+  grid-row: 1;
+  background: #fff;
+}
+#productVideoMix {
+  display: block;
+  grid-column: 2;
+  grid-row: 1;
+  width: 100%;
+  height: calc(100dvh - var(--topbar));
+  min-height: 420px;
+  border: 0;
+  background: #f6f7fb;
+}
+#productVideoMix[hidden] {
+  display: none;
+}
+@media (min-width: 681px) {
+  /* 计入顶部公告条，避免工作区底部被浏览器视口截断。 */
+  .console-shell:has(.console-notice:not([hidden])) #productVideoMix {
+    height: calc(100dvh - var(--topbar) - 32px);
+  }
+  .console-shell:has(.console-notice:not([hidden])) .product-mix-workspace {
+    min-height: calc(100dvh - var(--topbar) - 32px);
+  }
+  .console-shell:has(.console-notice:not([hidden])) .product-mix-workspace > .ai-app-directory {
+    height: calc(100dvh - var(--topbar) - 32px);
+  }
+}
+@media (max-width: 1050px) {
+  .ai-app-workspace.product-mix-workspace {
+    grid-template-columns: 145px minmax(0, 1fr);
+  }
+}
+@media (max-width: 680px) {
+  .ai-app-workspace.product-mix-workspace {
+    display: flex;
+    flex-direction: column;
+  }
+  .product-mix-workspace > .ai-app-directory {
+    position: static;
+    width: 100%;
+    height: auto;
+    max-height: 150px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  #productVideoMix {
+    min-height: 500px;
+    height: calc(100dvh - 210px);
+  }
+}

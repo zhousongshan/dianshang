@@ -270,8 +270,15 @@
   function finishVersion(r,run) {
     const version=r.versions.length + 1;
     const asset=displayAsset(r);
+    const outName = `${r.source.name.replace(/\.[^.]+$/,'')}${r.variantNo>1?' · 副本 '+(r.variantNo-1):''} · ${r.category} · 第${version}次制作`;
+    const lineage = window.TemplateLineage?.extractFromInputs({
+      referenceVideo: r.source.publicAssetId ? { ...r.source, kind: 'video' } : null,
+      referenceImages: state.mode === 'background' && r.assets.background?.publicAssetId ? [r.assets.background] : [],
+      images: state.mode === 'product' ? r.refs : [],
+      assetName: outName
+    }) || null;
     const record={id:uid(),rowId:r.id,batch:state.batchId,owner:state.batchOwner,folder:state.folderName,folderId:state.folderId,created:Date.now(),version,
-      name:`${r.source.name.replace(/\.[^.]+$/,'')}${r.variantNo>1?' · 副本 '+(r.variantNo-1):''} · ${r.category} · 第${version}次制作`,category:r.category,sourceName:r.source.name,assetName:asset.name,notes:r.notes,mode:modeName(),variantNo:r.variantNo,groupId:r.groupId,...imageMetadata(r),replacementSummary:summary(r)};
+      name:outName,category:r.category,sourceName:r.source.name,assetName:asset.name,notes:r.notes,mode:modeName(),variantNo:r.variantNo,groupId:r.groupId,...imageMetadata(r),replacementSummary:summary(r),lineage};
     const previewAsset={...asset,previewItems:state.mode==='product'?r.refs.map(ref=>({asset:ref,region:photos[ref.url],target:'图'+ref.number+' '+ref.name})):null};
     results.finish(record,previewAsset,photos[asset.url],saved=>{
       if(r.run!==run||r.status!=='generating')return;
@@ -362,7 +369,18 @@
       notes:row.notes,linkOpen:false,linkText:'',busy:false});
   }
   function videoSourceFromAsset(item) {
-    return {kind:'asset',key:`asset:${item.id}`,name:item.name,url:item.url,duration:item.duration};
+    return {
+      kind: 'asset',
+      key: `asset:${item.id}`,
+      name: item.name,
+      url: item.url,
+      thumb: item.thumbUrl || '',
+      duration: item.duration,
+      publicAssetId: item.scope === 'public' || item.publicAssetId ? (item.publicAssetId || item.id) : '',
+      assetSource: item.scope === 'public' || item.publicAssetId ? 'public' : 'personal',
+      path: item.path || '',
+      syntheticDemoVideo: Boolean(item.syntheticDemoVideo)
+    };
   }
   function editorReference(draft) {
     return `<section class="bw-edit-field"><h3>参考视频</h3><div class="bw-edit-source">${thumb(draft)}<span class="bw-edit-name"><strong>${esc(draft.source.name)}</strong><small>${sourceLabel(draft)}</small></span>${addVideoMenu(true)}</div>${draft.linkOpen?linkEditor(draft.linkText,true):''}${draft.busy?'<small role="status">正在读取本地视频…</small>':''}</section>`;
@@ -773,6 +791,20 @@
     if(event.target.hasAttribute('data-modal-version') && modal?.type==='player'){modal.versionId=event.target.value;drawModal();}});
   const original=renderAiAppEditor;
   renderAiAppEditor=function(){original();$('.ai-app-workspace').classList.toggle('bw-workspace',active());root.hidden=!active();if(active())render();else{root.querySelectorAll('video').forEach(v=>v.pause());if(dialog.open)closeModal();}};
+  window.BatchVideoPrefillTemplate = function(templateItem) {
+    if (!templateItem) return;
+    if (state.started) {
+      const epoch = state.epoch + 1;
+      owned.forEach(u => URL.revokeObjectURL(u));
+      owned.clear();
+      state = fresh();
+      state.epoch = epoch;
+    }
+    state.mode = 'product';
+    addSource(videoSourceFromAsset({ ...templateItem, scope: 'public' }));
+    notify(`已自动带入公共爆款模板「${templateItem.name}」，点击下一步即可配置 69 码替换产品图。`, 'success');
+    go(2);
+  };
   window.addEventListener('beforeunload',()=>{state.epoch++;owned.forEach(u=>URL.revokeObjectURL(u));});
   renderAiApplications();renderAiAppEditor();
   if(location.hash==='#batch-video'){

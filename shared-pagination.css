@@ -1,0 +1,10 @@
+.asset-page-buttons { display:flex; align-items:center; gap:8px; }
+.asset-page-btn { min-width:36px; height:36px; padding:0 10px; border:1px solid #e0e4ec; border-radius:8px; color:#475467; background:#fff; font-weight:800; cursor:pointer; }
+.asset-page-btn.active { border-color:transparent; color:#fff; background:linear-gradient(135deg,var(--primary-3,#8971f5),var(--primary-2,#7254f3)); }
+.asset-page-btn:disabled { opacity:.4; cursor:default; }
+.asset-page-ellipsis { min-width:20px; text-align:center; color:#98a2b3; }
+.asset-selector-pagination { display:flex; gap:16px; justify-content:flex-end; align-items:center; margin-top:0; padding-top:0; }
+.asset-selector-pagination .asset-page-buttons { justify-content:flex-end; }
+.asset-selector-page-size-wrap { display:flex; gap:8px; align-items:center; color:#667085; font-size:13px; white-space:nowrap; }
+.asset-selector-page-size-wrap select { min-width:94px; height:36px; padding:0 28px 0 10px; border:1px solid #dbe1eb; border-radius:9px; color:#344054; background:#fff; }
+.asset-page-btn:focus-visible,.asset-selector-page-size-wrap select:focus-visible { outline:2px solid #a48af6; outline-offset:2px; }

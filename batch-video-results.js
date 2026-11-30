@@ -33,7 +33,7 @@
       mockVideos.push({
         batchId:record.id, batchOwner:user, batchCreated:record.created, name:record.name, referenceName:record.sourceName,
         previewUrl:record.url, source:'ai', tags:'批量复刻、'+(record.category || ''), duration:'3.6秒',
-        assetDate:new Date(record.created).toLocaleDateString('sv-SE'), ...meta,
+        assetDate:new Date(record.created).toLocaleDateString('sv-SE'), lineage:record.lineage || null, ...meta,
         materialFolderId:personalFolders.some(f=>f.id===dest)?dest:ROOT_FOLDER_ID,
         folderId:meta.favorite ? (getFolderById(meta.folderId)?.id || DEFAULT_FOLDER_ID) : ''
       });
