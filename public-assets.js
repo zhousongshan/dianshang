@@ -274,7 +274,7 @@
   const sortLabel = document.createElement('label');
   sortLabel.className = 'public-sort-control';
   sortLabel.hidden = true;
-  sortLabel.innerHTML = '<span>排序</span><select class="asset-control-select" id="publicSortSelect" aria-label="公共素材排序"><option value="default">默认排序</option><option value="spend">累计消耗最高</option><option value="hotCount">爆款数最多</option><option value="hot">复刻最多</option><option value="newest">最新上传</option></select>';
+  sortLabel.innerHTML = '<span>排序</span><select class="asset-control-select" id="publicSortSelect" aria-label="公共素材排序"><option value="default">默认排序</option><option value="spend">累计消耗最高</option><option value="hot">复刻最多</option><option value="newest">最新上传</option></select>';
   q('.asset-filter-controls')?.append(sortLabel);
   let publicSortMode = 'default';
   sortLabel.querySelector('select')?.addEventListener('change', event => { publicSortMode = event.target.value; currentAssetPage = 1; renderLibrary(); });
@@ -300,7 +300,7 @@
     actions.querySelectorAll('button').forEach(button => { button.disabled = busy || !loaded || Boolean(loadError) || !canCreate(); });
     q('#assetPathbar').innerHTML = crumbs(folderId);
     const filters = libraryFilters();
-    const flatSort = ['spend', 'hotCount', 'hot'].includes(publicSortMode);
+    const flatSort = ['spend', 'hot'].includes(publicSortMode);
     let entries = flatSort && !q('#assetSearch').value.trim()
       ? matchingImages(folderId, '', filters).map(item => ({ kind: mediaKind(item), item }))
       : filteredContents(folderId, q('#assetSearch').value, filters);
@@ -308,14 +308,6 @@
       entries = entries
         .filter(e => e.kind !== 'folder')
         .sort((a, b) => (window.TemplateLineage?.publicCumulativeStats(b.item).totalSpend || 0) - (window.TemplateLineage?.publicCumulativeStats(a.item).totalSpend || 0));
-    } else if (publicSortMode === 'hotCount') {
-      entries = entries
-        .filter(e => e.kind !== 'folder')
-        .sort((a, b) => {
-          const sa = window.TemplateLineage?.publicCumulativeStats(a.item);
-          const sb = window.TemplateLineage?.publicCumulativeStats(b.item);
-          return ((sb?.hotCount || 0) - (sa?.hotCount || 0)) || ((sb?.totalSpend || 0) - (sa?.totalSpend || 0));
-        });
     } else if (publicSortMode === 'hot') {
       entries = entries
         .filter(e => e.kind !== 'folder')

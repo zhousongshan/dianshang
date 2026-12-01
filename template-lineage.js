@@ -1190,7 +1190,6 @@
       <div class="tl-pub-perf-head">
         <span class="tl-pub-perf-head-left">
           <span>累计衍生投放</span>
-          ${s.hotCount ? `<span class="tl-pub-perf-hot-pill">爆款 ${s.hotCount}</span>` : ''}
         </span>
         <span class="tl-pub-perf-more">详情 ↗</span>
       </div>
