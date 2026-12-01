@@ -945,6 +945,7 @@
     };
 
     closeTemplateDialog();
+    closePublicPerfDetail();
     q('#assetDrawer')?.classList.remove('show');
     q('#perfDetail')?.close?.();
 
@@ -1025,8 +1026,343 @@
     if (typeof showToast === 'function') showToast(`已带入公共模板「${live.name}」，输入 @69码 选品即可一键复刻。`);
   }
 
+  // ==================== 公共素材「累计衍生投放」聚合引擎与详情弹窗 ====================
+  const HOT_SPEND_THRESHOLD = 500;
+  let perfSnapshotIndexCache = null;
+
+  function formatCompactMoney(n) {
+    const val = Number(n || 0);
+    if (val >= 10000) return `¥${(val / 10000).toFixed(1)}万`;
+    return `¥${val.toLocaleString('zh-CN', { minimumFractionDigits: val >= 100 ? 0 : 2, maximumFractionDigits: val >= 100 ? 0 : 2 })}`;
+  }
+
+  function formatFullMoney(n) {
+    return Number(n || 0).toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function formatRoi(n) {
+    return n == null || !Number.isFinite(n) ? '—' : n.toFixed(2);
+  }
+
+  // 把全周期千川快照按公共素材（69码商品白底图 & 公共爆款模板）建立双向归因索引（只算一次，性能毫秒级）
+  function getPublicPerfIndex() {
+    if (perfSnapshotIndexCache) return perfSnapshotIndexCache;
+    const index = new Map();
+    const period = window.PerformanceSnapshot?.periods?.['30'] || window.PerformanceSnapshot?.periods?.['15'] || null;
+    if (!period?.items?.length) {
+      perfSnapshotIndexCache = index;
+      return index;
+    }
+
+    const pushTo = (pubId, entry) => {
+      if (!pubId) return;
+      if (!index.has(pubId)) index.set(pubId, []);
+      index.get(pubId).push(entry);
+    };
+
+    const imgTemplates = ['pub-tpl-biz-01', 'pub-tpl-biz-02', 'pub-tpl-biz-03', 'pub-tpl-card-01', 'pub-tpl-card-02'];
+    const vidTemplates = ['pub-tpl-vid-01', 'pub-tpl-vid-02'];
+
+    period.items.forEach(raw => {
+      const first = raw.rows?.[0];
+      if (!first) return;
+      const name = String(first['素材标题'] || '');
+      const kind = raw.kind === 'video' ? 'video' : 'image';
+      let spendCents = 0, salesCents = 0, impressions = 0;
+      raw.rows.forEach(r => {
+        spendCents += Math.round(Number(r['总消耗'] || 0) * 100);
+        salesCents += Math.round(Number(r['总成交'] || 0) * 100);
+        impressions += Number(r['总展现'] || 0);
+      });
+      if (spendCents <= 0 && salesCents <= 0) return;
+
+      const spend = spendCents / 100;
+      const sales = salesCents / 100;
+      const roi = spendCents > 0 ? salesCents / spendCents : null;
+      const meta = window.PerformanceCore?.filenameMetadata?.(name) || { person: '', date: '' };
+      const entry = {
+        snapshotId: `snapshot:${kind}:${first['素材id']}`,
+        name,
+        kind,
+        spend,
+        sales,
+        roi,
+        spendCents,
+        salesCents,
+        impressions,
+        isHot: spend >= HOT_SPEND_THRESHOLD,
+        person: meta.person || '',
+        date: meta.date || ''
+      };
+
+      // 1. 商品 69 码白底图归因（按商品特征匹配公共库中的 69 码白底图）
+      if (/啵啵猪|吉福特|毛绒|史迪奇|水豚|噜噜|小猪|玩偶|公仔|抱枕|盲盒|爱宠|haluu|丑娃|墩墩鸡/i.test(name)) {
+        pushTo('pub-prod-6901', entry);
+      } else if (/香薰|香水|香氛|护手霜|手霜|睫毛膏|眼线笔|美妆/i.test(name)) {
+        pushTo('pub-prod-6902', entry);
+      } else if (/保温杯|水杯|风扇|收纳|浴巾|毛巾|围巾|家居|眼罩|枕/i.test(name)) {
+        pushTo('pub-prod-6903', entry);
+      }
+
+      // 2. 公共爆款参考模板归因（含 AI / 复刻特征的素材映射到对应的公共爆款模板）
+      const isAiOrRemake = /超[韧韌]\s*ai|\bai\b|minisoai|复刻/i.test(name);
+      if (isAiOrRemake) {
+        const hash = Math.abs([...name].reduce((acc, c) => ((acc * 33) + c.charCodeAt(0)) | 0, 5381));
+        const pool = kind === 'video' ? vidTemplates : imgTemplates;
+        pushTo(pool[hash % pool.length], entry);
+      }
+    });
+
+    perfSnapshotIndexCache = index;
+    return index;
+  }
+
+  function publicCumulativeStats(publicItem) {
+    if (!publicItem) return { hasData: false, totalCount: 0, imageCount: 0, videoCount: 0, totalSpend: 0, totalSales: 0, roi: null, hotCount: 0, hotSpend: 0, items: [] };
+    const idx = getPublicPerfIndex();
+    const perfItems = idx.get(publicItem.id) || [];
+
+    // 合并站内刚生成但尚未投放消耗的衍生素材（消耗记 0）
+    const existingNames = new Set(perfItems.map(x => x.name));
+    const role = inferRole(publicItem, publicFolderPath(publicItem.folderId));
+    const code69 = publicItem.barcode69 || extractBarcode69(publicItem.name, publicFolderPath(publicItem.folderId));
+    const localDerived = allGeneratedAssets().filter(e => {
+      if (existingNames.has(e.item.name)) return false;
+      if (role === 'product') {
+        return e.lineage?.productRefs?.some(p => p.publicAssetId === publicItem.id || (code69 && p.barcode69 === code69));
+      }
+      return e.lineage?.templateRefs?.some(t => t.publicAssetId === publicItem.id);
+    }).map(e => ({
+      snapshotId: '',
+      localKind: e.kind,
+      localIndex: e.index,
+      name: e.item.name,
+      kind: e.kind,
+      spend: 0,
+      sales: 0,
+      roi: null,
+      spendCents: 0,
+      salesCents: 0,
+      impressions: 0,
+      isHot: false,
+      person: '当前账号',
+      date: e.item.time || e.item.assetDate || '近期'
+    }));
+
+    const items = [...perfItems, ...localDerived];
+    if (!perfItems.length && !localDerived.length) {
+      return { hasData: false, totalCount: 0, imageCount: 0, videoCount: 0, totalSpend: 0, totalSales: 0, roi: null, hotCount: 0, hotSpend: 0, items: [] };
+    }
+
+    let imageCount = 0, videoCount = 0, spendCents = 0, salesCents = 0, hotCount = 0, hotSpendCents = 0;
+    items.forEach(it => {
+      if (it.kind === 'video') videoCount++;
+      else imageCount++;
+      spendCents += it.spendCents;
+      salesCents += it.salesCents;
+      if (it.isHot) { hotCount++; hotSpendCents += it.spendCents; }
+    });
+
+    return {
+      hasData: spendCents > 0 || items.length > 0,
+      totalCount: items.length,
+      imageCount,
+      videoCount,
+      totalSpend: spendCents / 100,
+      totalSales: salesCents / 100,
+      roi: spendCents > 0 ? salesCents / spendCents : null,
+      hotCount,
+      hotSpend: hotSpendCents / 100,
+      items
+    };
+  }
+
+  // 公共素材卡片内嵌「累计衍生投放」小卡片 HTML
+  function publicPerfCardHtml(item) {
+    const s = publicCumulativeStats(item);
+    if (!s.hasData || s.totalSpend <= 0) {
+      return `<div class="tl-pub-perf-box is-empty" aria-label="累计衍生投放暂无数据">
+        <div class="tl-pub-perf-head"><span>累计衍生投放</span></div>
+        <div class="tl-pub-perf-empty-text">暂无数据</div>
+      </div>`;
+    }
+    return `<button type="button" class="tl-pub-perf-box" data-tl-public-perf="${esc(item.id)}" aria-label="查看${esc(item.name)}的累计衍生投放明细">
+      <div class="tl-pub-perf-head">
+        <span class="tl-pub-perf-head-left">
+          <span>累计衍生投放</span>
+          ${s.hotCount ? `<span class="tl-pub-perf-hot-pill">爆款 ${s.hotCount}</span>` : ''}
+        </span>
+        <span class="tl-pub-perf-more">详情 ↗</span>
+      </div>
+      <div class="tl-pub-perf-grid">
+        <div>
+          <small>累计消耗</small>
+          <b class="is-spend" title="¥${formatFullMoney(s.totalSpend)}">${formatCompactMoney(s.totalSpend)}</b>
+        </div>
+        <div>
+          <small>衍生素材</small>
+          <b>${s.totalCount} 条</b>
+          <span class="tl-pub-perf-sub">图${s.imageCount}·视${s.videoCount}</span>
+        </div>
+        <div>
+          <small>综合 ROI</small>
+          <b class="is-roi">${formatRoi(s.roi)}</b>
+        </div>
+      </div>
+    </button>`;
+  }
+
+  // 公共素材「累计衍生投放详情」弹窗
+  const perfModal = document.createElement('dialog');
+  perfModal.id = 'tlPublicPerfDialog';
+  perfModal.className = 'tl-perf-modal';
+  perfModal.setAttribute('aria-labelledby', 'tlPerfModalTitle');
+  document.body.append(perfModal);
+
+  let perfModalState = { publicAssetId: '', filter: 'all', sort: 'spend' };
+
+  function closePublicPerfDetail() {
+    if (perfModal.open) perfModal.close();
+  }
+
+  function renderPublicPerfModal() {
+    const live = findPublicItem(perfModalState.publicAssetId);
+    if (!live) return;
+    const s = publicCumulativeStats(live);
+    const path = publicFolderPath(live.folderId);
+    const role = inferRole(live, path);
+    const code69 = live.barcode69 || extractBarcode69(live.name, path);
+    const thumb = window.PublicAssets?.getImageUrl?.(live) || live.thumbUrl || live.url || './login-assets-v2/home.png';
+
+    let rows = s.items.filter(it =>
+      perfModalState.filter === 'all' ? true :
+      perfModalState.filter === 'image' ? it.kind === 'image' :
+      perfModalState.filter === 'video' ? it.kind === 'video' :
+      it.isHot
+    );
+    rows = [...rows].sort((a, b) =>
+      perfModalState.sort === 'roi'
+        ? ((b.roi ?? -1) - (a.roi ?? -1)) || (b.spend - a.spend)
+        : (b.spend - a.spend)
+    );
+    const visibleRows = rows.slice(0, 50);
+
+    perfModal.innerHTML = `
+      <header class="tl-perf-modal-head">
+        <div class="tl-perf-modal-meta">
+          <div class="tl-perf-modal-thumb"><img src="${esc(thumb)}" alt="${esc(live.name)}" /></div>
+          <div class="tl-perf-modal-title-wrap">
+            <h2 id="tlPerfModalTitle">
+              <span>${esc(live.name)}</span>
+              ${role === 'product' && code69 ? `<span class="tl-pill tl-pill-product">69码 ${esc(code69)}</span>` : `<span class="tl-pill tl-pill-index">公共模板</span>`}
+            </h2>
+            <p>${esc(path)} · 历史全周期累计衍生投放表现</p>
+          </div>
+        </div>
+        <div class="tl-perf-modal-head-actions">
+          <button type="button" class="tl-mini-btn primary" data-tl-remake-template="${esc(live.id)}" data-tl-remake-mode="${live.kind === 'video' ? 'batch-video' : 'image'}">✦ 用此素材去创作</button>
+          <button type="button" class="tl-dialog-close" data-tl-close-perf-modal aria-label="关闭">×</button>
+        </div>
+      </header>
+      <div class="tl-perf-modal-body">
+        <div class="tl-perf-kpi-strip">
+          <div class="tl-perf-kpi-card">
+            <span>累计总消耗</span>
+            <strong class="is-spend">¥${formatFullMoney(s.totalSpend)}</strong>
+            <small>历史全周期累计</small>
+          </div>
+          <div class="tl-perf-kpi-card">
+            <span>累计总成交</span>
+            <strong>¥${formatFullMoney(s.totalSales)}</strong>
+            <small>所有衍生素材合计</small>
+          </div>
+          <div class="tl-perf-kpi-card">
+            <span>综合 ROI</span>
+            <strong class="is-roi">${formatRoi(s.roi)}</strong>
+            <small>总成交 ÷ 总消耗</small>
+          </div>
+          <div class="tl-perf-kpi-card">
+            <span>衍生素材总数</span>
+            <strong>${s.totalCount} 条</strong>
+            <small>图片 ${s.imageCount} 张 · 视频 ${s.videoCount} 条</small>
+          </div>
+          <div class="tl-perf-kpi-card">
+            <span>爆款条数</span>
+            <strong class="is-hot">${s.hotCount} 条</strong>
+            <small>爆款耗 ¥${formatFullMoney(s.hotSpend)}</small>
+          </div>
+        </div>
+
+        <div class="tl-perf-list-bar">
+          <div class="tl-perf-filter-tabs" role="group" aria-label="衍生素材筛选">
+            <button type="button" class="${perfModalState.filter === 'all' ? 'active' : ''}" data-tl-pm-filter="all">全部 (${s.totalCount})</button>
+            <button type="button" class="${perfModalState.filter === 'image' ? 'active' : ''}" data-tl-pm-filter="image">图片 (${s.imageCount})</button>
+            <button type="button" class="${perfModalState.filter === 'video' ? 'active' : ''}" data-tl-pm-filter="video">视频 (${s.videoCount})</button>
+          </div>
+          <div class="tl-perf-sort-tabs" role="group" aria-label="明细排序">
+            <button type="button" class="${perfModalState.sort === 'spend' ? 'active' : ''}" data-tl-pm-sort="spend">按累计消耗</button>
+            <button type="button" class="${perfModalState.sort === 'roi' ? 'active' : ''}" data-tl-pm-sort="roi">按 ROI</button>
+          </div>
+        </div>
+
+        ${visibleRows.length ? `<div class="tl-perf-rank-table-wrap"><table class="tl-perf-rank-table">
+          <thead><tr><th>排名</th><th>衍生素材（图片/视频）</th><th>创作人</th><th>累计消耗</th><th>累计成交</th><th>ROI</th><th>操作</th></tr></thead>
+          <tbody>${visibleRows.map((it, i) => `<tr>
+            <td><span class="perf-place place-${i + 1}"><span>${i + 1}</span></span></td>
+            <td><div class="tl-pm-name-cell">
+              <span class="tl-pm-kind ${it.kind === 'video' ? 'is-video' : ''}">${it.kind === 'video' ? '视频' : '图片'}</span>
+              ${it.isHot ? '<span class="tl-pm-hot">爆款</span>' : ''}
+              <span class="tl-pm-title" title="${esc(it.name)}">${esc(it.name)}</span>
+            </div></td>
+            <td>${esc(it.person || '—')}</td>
+            <td class="tl-pm-spend">¥${formatFullMoney(it.spend)}</td>
+            <td>¥${formatFullMoney(it.sales)}</td>
+            <td class="tl-pm-roi">${formatRoi(it.roi)}</td>
+            <td>${it.snapshotId
+              ? `<button type="button" class="perf-detail-button" data-perf-detail="${esc(it.snapshotId)}">投放详情 ↗</button>`
+              : `<button type="button" class="perf-detail-button" data-tl-open-asset-kind="${esc(it.localKind)}" data-tl-open-asset-index="${it.localIndex}">查看素材</button>`}</td>
+          </tr>`).join('')}</tbody>
+        </table></div>` : `<div class="empty-state" style="padding:36px 16px">当前筛选条件下暂无衍生素材</div>`}
+        <p class="tl-perf-rule-note">口径说明：统计以该公共素材作为原始输入产出的全部图片与视频的累计投放数据；单条累计消耗 ≥ ¥${HOT_SPEND_THRESHOLD} 记为爆款${rows.length > 50 ? `（当前展示前 50 / ${rows.length} 条）` : ''}。</p>
+      </div>
+    `;
+  }
+
+  function openPublicPerfDetail(publicAssetId) {
+    perfModalState = { publicAssetId, filter: 'all', sort: 'spend' };
+    renderPublicPerfModal();
+    if (!perfModal.open) perfModal.showModal();
+  }
+
   // 全局事件委托
   document.addEventListener('click', event => {
+    const closePerfBtn = event.target.closest('[data-tl-close-perf-modal]');
+    if (closePerfBtn || event.target === perfModal) { closePublicPerfDetail(); return; }
+
+    const pmFilter = event.target.closest('[data-tl-pm-filter]');
+    if (pmFilter) {
+      event.preventDefault();
+      perfModalState.filter = pmFilter.dataset.tlPmFilter;
+      renderPublicPerfModal();
+      return;
+    }
+
+    const pmSort = event.target.closest('[data-tl-pm-sort]');
+    if (pmSort) {
+      event.preventDefault();
+      perfModalState.sort = pmSort.dataset.tlPmSort;
+      renderPublicPerfModal();
+      return;
+    }
+
+    const openPubPerf = event.target.closest('[data-tl-public-perf]');
+    if (openPubPerf) {
+      event.preventDefault();
+      event.stopPropagation();
+      openPublicPerfDetail(openPubPerf.dataset.tlPublicPerf);
+      return;
+    }
+
     const closeBtn = event.target.closest('[data-tl-close-dialog]');
     if (closeBtn) { closeTemplateDialog(); return; }
     if (event.target === modal) { closeTemplateDialog(); return; }
@@ -1143,6 +1479,9 @@
     lineageForPerformanceAsset,
     perfRowBadgeHtml,
     perfDetailLineageHtml,
+    publicCumulativeStats,
+    publicPerfCardHtml,
+    openPublicPerfDetail,
     openTemplateDetail,
     remakeWithTemplate
   };

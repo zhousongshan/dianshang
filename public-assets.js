@@ -232,6 +232,7 @@
       <div class="simple-poster-preview public-preview" data-public-preview="${item.id}" role="button" tabindex="0" aria-label="预览${name}">${mediaThumb(item, imageUrl(item), "asset-real-preview")}${kind === "video" ? '<span class="public-video-play">▶</span>' : ""}${window.TemplateLineage?.publicCardOverlayHtml(item) || ""}<button class="asset-kind-badge asset-review-badge public-library-check" type="button" data-public-library-select="${item.id}" aria-label="选择${name}" aria-pressed="${librarySelection.has(item.id)}">${librarySelection.has(item.id) ? '✓' : '□'}</button></div>
       <div class="asset-card-info"><h3 class="asset-card-title">${name}${window.AssetTags?.summary(item, kind, "public") || ""}</h3>
         <div class="asset-state-row"><span class="asset-status-pill">${kind === "video" ? "视频" : "公共素材"}</span><span class="asset-card-date">${esc(item.createdAt || item.updatedAt)}</span></div>
+        ${window.TemplateLineage?.publicPerfCardHtml?.(item) || ""}
         <div class="asset-card-actions">
           <button class="link-btn" type="button" data-tl-remake-template="${item.id}" data-tl-remake-mode="${kind === 'video' ? 'batch-video' : 'image'}" title="带入该公共素材去创作">✦ 去创作</button>
           ${window.AssetTags?.action(item, kind, "public", imageUrl(item), canCreate()) || ""}
@@ -273,7 +274,7 @@
   const sortLabel = document.createElement('label');
   sortLabel.className = 'public-sort-control';
   sortLabel.hidden = true;
-  sortLabel.innerHTML = '<span>排序</span><select class="asset-control-select" id="publicSortSelect" aria-label="公共素材排序"><option value="default">默认排序</option><option value="hot">最火（复刻最多）</option><option value="newest">最新上传</option></select>';
+  sortLabel.innerHTML = '<span>排序</span><select class="asset-control-select" id="publicSortSelect" aria-label="公共素材排序"><option value="default">默认排序</option><option value="spend">累计消耗最高</option><option value="hotCount">爆款数最多</option><option value="hot">复刻最多</option><option value="newest">最新上传</option></select>';
   q('.asset-filter-controls')?.append(sortLabel);
   let publicSortMode = 'default';
   sortLabel.querySelector('select')?.addEventListener('change', event => { publicSortMode = event.target.value; currentAssetPage = 1; renderLibrary(); });
@@ -299,10 +300,23 @@
     actions.querySelectorAll('button').forEach(button => { button.disabled = busy || !loaded || Boolean(loadError) || !canCreate(); });
     q('#assetPathbar').innerHTML = crumbs(folderId);
     const filters = libraryFilters();
-    let entries = publicSortMode === 'hot' && !q('#assetSearch').value.trim()
+    const flatSort = ['spend', 'hotCount', 'hot'].includes(publicSortMode);
+    let entries = flatSort && !q('#assetSearch').value.trim()
       ? matchingImages(folderId, '', filters).map(item => ({ kind: mediaKind(item), item }))
       : filteredContents(folderId, q('#assetSearch').value, filters);
-    if (publicSortMode === 'hot') {
+    if (publicSortMode === 'spend') {
+      entries = entries
+        .filter(e => e.kind !== 'folder')
+        .sort((a, b) => (window.TemplateLineage?.publicCumulativeStats(b.item).totalSpend || 0) - (window.TemplateLineage?.publicCumulativeStats(a.item).totalSpend || 0));
+    } else if (publicSortMode === 'hotCount') {
+      entries = entries
+        .filter(e => e.kind !== 'folder')
+        .sort((a, b) => {
+          const sa = window.TemplateLineage?.publicCumulativeStats(a.item);
+          const sb = window.TemplateLineage?.publicCumulativeStats(b.item);
+          return ((sb?.hotCount || 0) - (sa?.hotCount || 0)) || ((sb?.totalSpend || 0) - (sa?.totalSpend || 0));
+        });
+    } else if (publicSortMode === 'hot') {
       entries = entries
         .filter(e => e.kind !== 'folder')
         .sort((a, b) => (window.TemplateLineage?.remakeCountFor(b.item) || 0) - (window.TemplateLineage?.remakeCountFor(a.item) || 0));

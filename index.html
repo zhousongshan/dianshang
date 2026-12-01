@@ -6,7 +6,7 @@
   <title>超韧AI - 静态前端演示</title>
   <link rel="stylesheet" href="./video-tools.css?v=ceed74cc23bd" />
   <link rel="stylesheet" href="./platform-preview.css?v=53c77217cab5" />
-  <link rel="stylesheet" href="./template-lineage.css?v=20261130b" />
+  <link rel="stylesheet" href="./template-lineage.css?v=20261201e" />
   <style>
     /* =========================
        超韧AI Demo 样式总览
@@ -16719,7 +16719,7 @@
               <span class="asset-card-date">${displayDate}</span>
             </div>
             ${window.TemplateLineage?.cardBadgesHtml(item, kind, index) || ""}
-            ${listView ? performance : ""}
+            ${listView ? performance : (window.MaterialPerformance?.inline(item, kind, false, true) || "")}
             <div class="asset-card-actions">
               ${listView || !isFavoriteScope ? window.AssetTags?.action(item, kind) || "" : ""}
               <button class="link-btn" data-rename-asset data-asset-kind="${kind}" data-asset-index="${index}">✎ 重命名</button>
@@ -19764,8 +19764,8 @@
   </script>
   <script src="./video-spend.js"></script>
   <script src="./asset-tags.js?v=7db27a323c59"></script>
-  <script src="./template-lineage.js?v=20261130b"></script>
-  <script src="./public-assets.js?v=20261130e"></script>
+  <script src="./template-lineage.js?v=20261201c"></script>
+  <script src="./public-assets.js?v=20261201b"></script>
   <script src="./asset-file-tools.js?v=fc4b61f06ee5"></script>
   <script src="./video-tools.js?v=b40e688b605c"></script>
   <script src="./image-tools.js?v=f8055344a2eb"></script>
@@ -19780,7 +19780,7 @@
   <script src="./performance-core.js?v=4f54ad48df0b"></script>
   <script src="./performance-demo.js?v=b428bc987d38"></script>
   <script src="./data/performance-snapshots.js?v=3b61e34ab20a"></script>
-  <script src="./material-performance.js?v=43f62ebe1d7a"></script>
+  <script src="./material-performance.js?v=20261201d"></script>
   <script src="./workbench.js?v=3989a18900c0"></script>
   <script src="./qianchuan-review.js?v=f1838c893f9a"></script>
   <script src="./batch-video-media/export-thumbnails.js?v=9c93c18a91fe"></script>

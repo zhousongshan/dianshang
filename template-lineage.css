@@ -1,11 +1,11 @@
 /* 公共素材模板溯源 — 克制极简 B 端视觉体系 */
 
-/* 1. 「我的素材」与生成结果卡片上的目录/素材直达条（绝不遮挡原状态行） */
+/* 1. 「我的素材」与生成结果卡片上的目录/素材直达条（无厚重边框，呼吸感拉满） */
 .tl-source-list {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  margin-top: 2px;
+  gap: 3px;
+  margin: -2px 0 2px;
   min-width: 0;
 }
 
@@ -15,21 +15,20 @@
   gap: 6px;
   width: 100%;
   min-width: 0;
-  padding: 5px 8px;
-  border: 1px solid #eceef6;
-  border-radius: 7px;
-  background: #f8f9fc;
-  color: #475467;
+  padding: 3px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #556076;
   font-size: 11px;
-  line-height: 1.35;
+  line-height: 1.4;
   text-align: left;
   cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .tl-source-link:hover {
   background: #f3f1fe;
-  border-color: #d6cff7;
   color: #4f46e5;
 }
 
@@ -37,14 +36,14 @@
   flex: 0 0 auto;
   padding: 1px 5px;
   border-radius: 4px;
-  background: #ede9fe;
-  color: #5b4cf0;
+  background: #f0edfe;
+  color: #6352d8;
   font-size: 10px;
-  font-weight: 700;
+  font-weight: 650;
 }
 
 .tl-source-link.is-product .tl-source-idx {
-  background: #eaf5f3;
+  background: #ebf7f4;
   color: #1f7a68;
 }
 
@@ -57,12 +56,12 @@
 }
 
 .tl-source-dir {
-  color: #8c95a6;
+  color: #8f98a8;
 }
 
 .tl-source-name {
-  color: #344054;
-  font-weight: 600;
+  color: #3d4759;
+  font-weight: 550;
 }
 
 .tl-source-link:hover .tl-source-name,
@@ -72,12 +71,15 @@
 
 .tl-source-arrow {
   flex: 0 0 auto;
-  color: #98a2b3;
-  font-size: 11px;
+  color: #b0b7c4;
+  font-size: 10px;
+  opacity: 0.7;
+  transition: opacity 0.15s ease, color 0.15s ease;
 }
 
 .tl-source-link:hover .tl-source-arrow {
   color: #5b4cf0;
+  opacity: 1;
 }
 
 .tl-source-more-row {
@@ -86,16 +88,40 @@
   gap: 6px;
   font-size: 10px;
   color: #8c95a6;
-  padding-left: 2px;
+  padding-left: 6px;
 }
 
-/* 确保卡片在网格视图下状态行与来源条绝对不会重叠挤压 */
+/* 关键排版：同排所有卡片的「投放框」与「底部操作栏」严格底对齐，彻底消除参差白边 */
+#page-assets:not(.asset-list-view) #assetGrid > .asset-card-lite {
+  display: flex;
+  flex-direction: column;
+}
+
+#page-assets:not(.asset-list-view) .asset-card-lite .asset-card-info {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  gap: 8px;
+  padding: 14px 16px 0;
+}
+
 #page-assets:not(.asset-list-view) .asset-card-lite .asset-state-row {
   flex-shrink: 0;
   min-height: 22px;
 }
 
 #page-assets:not(.asset-list-view) .asset-card-lite .tl-source-list {
+  flex-shrink: 0;
+}
+
+#page-assets:not(.asset-list-view) .asset-card-lite .perf-inline,
+#page-assets:not(.asset-list-view) .asset-card-lite .tl-pub-perf-box {
+  margin-top: auto !important;
+  margin-bottom: 10px !important;
+}
+
+#page-assets:not(.asset-list-view) .asset-card-lite .asset-card-actions {
+  margin: 0 -16px 0 !important;
   flex-shrink: 0;
 }
 
@@ -660,3 +686,407 @@
   font-size: 11px;
   color: #8c95a6;
 }
+
+/* 7. 公共素材卡片内嵌「累计衍生投放」小卡片（对齐原版 .perf-inline 极简克制美学） */
+.tl-pub-perf-box {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 82px;
+  margin: 2px 0 8px;
+  padding: 10px 12px;
+  border: 1px solid #eceaf6;
+  border-radius: 10px;
+  background: #f8f7fc;
+  text-align: left;
+  font: inherit;
+  color: #5c6274;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.tl-pub-perf-box:hover {
+  background: #f3effc;
+  border-color: #d6ccf2;
+}
+
+.tl-pub-perf-box.is-empty {
+  cursor: default;
+  background: #f8f9fc;
+  border-color: #eceef5;
+}
+
+.tl-pub-perf-box.is-empty:hover {
+  background: #f8f9fc;
+  border-color: #eceef5;
+}
+
+.tl-pub-perf-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11px;
+  color: #7d8597;
+}
+
+.tl-pub-perf-head-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.tl-pub-perf-hot-pill {
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: #fff1ea;
+  color: #d9531e;
+  font-size: 10px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.tl-pub-perf-more {
+  color: #7d6bb8;
+  font-size: 10px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.tl-pub-perf-empty-text {
+  flex: 1 1 auto;
+  display: grid;
+  place-items: center;
+  padding: 8px 0 4px;
+  font-size: 12px;
+  color: #8c93a5;
+}
+
+.tl-pub-perf-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 1.1fr 0.75fr;
+  gap: 0;
+  margin-top: 9px;
+}
+
+.tl-pub-perf-grid > div {
+  min-width: 0;
+  padding: 0 7px;
+  border-left: 1px solid #e7e6f0;
+}
+
+.tl-pub-perf-grid > div:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.tl-pub-perf-grid > div:last-child {
+  padding-right: 0;
+}
+
+.tl-pub-perf-grid small {
+  display: block;
+  font-size: 10px;
+  color: #939aa9;
+  margin-bottom: 3px;
+  white-space: nowrap;
+}
+
+.tl-pub-perf-grid b {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: #364054;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tl-pub-perf-grid .is-spend { color: #6955ce; }
+.tl-pub-perf-grid .is-roi { color: #149b90; }
+
+.tl-pub-perf-sub {
+  display: block;
+  margin-top: 2px;
+  font-size: 10px;
+  color: #949ba9;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#page-assets.asset-list-view .tl-pub-perf-box {
+  display: none;
+}
+
+/* 8. 公共素材「累计衍生投放详情」弹窗 */
+.tl-perf-modal {
+  width: min(1020px, calc(100vw - 32px));
+  max-height: calc(100vh - 40px);
+  padding: 0;
+  border: 1px solid #e6e8f0;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 24px 72px rgba(20, 24, 48, 0.2);
+  overflow: hidden;
+}
+
+.tl-perf-modal::backdrop {
+  background: rgba(20, 23, 46, 0.44);
+  backdrop-filter: blur(3px);
+}
+
+.tl-perf-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 24px;
+  border-bottom: 1px solid #eef0f6;
+  background: #fafbfe;
+}
+
+.tl-perf-modal-meta {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.tl-perf-modal-thumb {
+  width: 52px;
+  height: 52px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #f2f4f8;
+  border: 1px solid #e6e9f2;
+  flex: 0 0 auto;
+}
+
+.tl-perf-modal-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.tl-perf-modal-title-wrap {
+  min-width: 0;
+}
+
+.tl-perf-modal-title-wrap h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 750;
+  color: #1d2433;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tl-perf-modal-title-wrap p {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: #7c8596;
+}
+
+.tl-perf-modal-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 0 0 auto;
+}
+
+.tl-perf-modal-body {
+  padding: 20px 24px 24px;
+  max-height: calc(100vh - 140px);
+  overflow-y: auto;
+}
+
+.tl-perf-kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+@media (max-width: 820px) {
+  .tl-perf-kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.tl-perf-kpi-card {
+  padding: 13px 14px;
+  border: 1px solid #eaecf4;
+  border-radius: 11px;
+  background: #fbfcff;
+}
+
+.tl-perf-kpi-card span {
+  display: block;
+  font-size: 11px;
+  color: #7e8799;
+}
+
+.tl-perf-kpi-card strong {
+  display: block;
+  margin-top: 6px;
+  font-size: 20px;
+  font-weight: 750;
+  color: #222938;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.3px;
+}
+
+.tl-perf-kpi-card strong.is-spend { color: #6955ce; }
+.tl-perf-kpi-card strong.is-roi { color: #149b90; }
+.tl-perf-kpi-card strong.is-hot { color: #d9531e; }
+
+.tl-perf-kpi-card small {
+  display: block;
+  margin-top: 4px;
+  font-size: 11px;
+  color: #8f97a8;
+}
+
+.tl-perf-list-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.tl-perf-filter-tabs {
+  display: inline-flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.tl-perf-filter-tabs button,
+.tl-perf-sort-tabs button {
+  border: 1px solid #e3e6f0;
+  background: #fff;
+  color: #5d6678;
+  border-radius: 999px;
+  padding: 5px 12px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.tl-perf-filter-tabs button.active {
+  border-color: #6551ce;
+  background: #6551ce;
+  color: #fff;
+  font-weight: 600;
+}
+
+.tl-perf-sort-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tl-perf-sort-tabs button {
+  border-radius: 7px;
+  padding: 5px 10px;
+}
+
+.tl-perf-sort-tabs button.active {
+  border-color: #6551ce;
+  background: #f4f1fe;
+  color: #5b47c7;
+  font-weight: 650;
+}
+
+.tl-perf-rank-table-wrap {
+  border: 1px solid #eaecf3;
+  border-radius: 12px;
+  overflow-x: auto;
+  background: #fff;
+}
+
+.tl-perf-rank-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  text-align: left;
+}
+
+.tl-perf-rank-table th {
+  padding: 11px 14px;
+  background: #f8f9fc;
+  color: #8a92a3;
+  font-weight: 500;
+  border-bottom: 1px solid #eef0f6;
+  white-space: nowrap;
+}
+
+.tl-perf-rank-table td {
+  padding: 11px 14px;
+  border-bottom: 1px solid #f2f3f8;
+  color: #3a4354;
+  font-variant-numeric: tabular-nums;
+  vertical-align: middle;
+}
+
+.tl-perf-rank-table tr:last-child td { border-bottom: 0; }
+.tl-perf-rank-table tbody tr:hover { background: #fcfbff; }
+
+.tl-perf-rank-table .perf-place {
+  width: 28px;
+  height: 31px;
+  font-size: 14px;
+}
+
+.tl-pm-name-cell {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 220px;
+  max-width: 380px;
+}
+
+.tl-pm-kind {
+  flex: 0 0 auto;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  background: #f0eefb;
+  color: #6551ce;
+}
+
+.tl-pm-kind.is-video {
+  background: #eaf4ff;
+  color: #2563eb;
+}
+
+.tl-pm-hot {
+  flex: 0 0 auto;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 650;
+  background: #fff1ea;
+  color: #d9531e;
+}
+
+.tl-pm-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+  color: #283040;
+}
+
+.tl-pm-spend { font-weight: 700; color: #6955ce; white-space: nowrap; }
+.tl-pm-roi { font-weight: 700; color: #149b90; white-space: nowrap; }
+.tl-perf-rule-note { margin: 10px 2px 0; font-size: 11px; color: #949ba9; }
+
