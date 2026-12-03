@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="./video-tools.css?v=ceed74cc23bd" />
   <link rel="stylesheet" href="./platform-preview.css?v=53c77217cab5" />
   <link rel="stylesheet" href="./template-lineage.css?v=20261201e" />
+  <link rel="stylesheet" href="./qianchuan-auto-delivery.css?v=20261203g" />
   <style>
     /* =========================
        超韧AI Demo 样式总览
@@ -8891,11 +8892,11 @@
           </span>
           <span>工作台</span>
         </button>
-        <button class="nav-btn" data-page="review" title="审核中心">
+        <button class="nav-btn" data-page="review" title="流转中心">
           <span class="nav-icon" aria-hidden="true">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M7 3h10a2 2 0 0 1 2 2v16l-7-3-7 3V5a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m9 10 2 2 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </span>
-          <span>审核中心</span>
+          <span>流转中心</span>
           <span class="nav-count" id="reviewNavCount">0</span>
         </button>
         <button class="nav-btn" data-page="assets" title="素材库">
@@ -8917,6 +8918,7 @@
             <button class="sidebar-subnav-btn" type="button" data-settings-view="roles">角色管理</button>
             <button class="sidebar-subnav-btn" type="button" data-settings-view="quota">额度管理</button>
             <button class="sidebar-subnav-btn" type="button" data-settings-view="models">模型配置</button>
+            <button class="sidebar-subnav-btn" type="button" data-settings-view="qianchuan">投放账户</button>
             <button class="sidebar-subnav-btn" type="button" data-settings-view="logs">操作日志</button>
           </div>
         </div>
@@ -9400,6 +9402,8 @@
                     <option>WEBP（轻量高清）</option>
                   </select>
                 </div>
+
+                <div id="agentQianchuanConfigMount"></div>
               </div>
             </aside>
           </div>
@@ -9799,14 +9803,15 @@
           </div>
         </section>
 
-        <!-- 审核中心 -->
+        <!-- 流转中心 -->
         <section id="page-review" class="page review-page review-v2">
           <div class="review-page-shell">
-            <div class="review-page-header"><div class="review-page-heading"><h1>审核记录</h1><p id="reviewPageDescription">处理员工提交的图片和视频，支持单个和批量审核</p></div></div>
+            <div class="review-page-header"><div class="review-page-heading"><h1>流转中心</h1><p id="reviewPageDescription">统一管理 AI 素材审核、公共素材入库审核，以及千川自动/手动推送记录</p></div></div>
             <div class="rc-navigation">
-              <div class="rc-type-tabs" role="tablist" aria-label="审核类型">
+              <div class="rc-type-tabs" role="tablist" aria-label="流转类型">
                 <button type="button" role="tab" data-review-type="ai" aria-controls="reviewList">AI 生成审核 <span data-review-type-count="ai"></span></button>
                 <button type="button" role="tab" data-review-type="public" aria-controls="reviewList">公共素材上传审核 <span data-review-type-count="public"></span></button>
+                <button type="button" role="tab" data-review-type="qianchuan" aria-controls="qcReviewLogsPane">千川推送记录 <span data-review-type-count="qianchuan"></span></button>
               </div>
             </div>
             <div class="rc-media-tabs" role="group" aria-label="素材类型">
@@ -9823,6 +9828,7 @@
             </div>
             <div class="rc-result-bar"><button class="rc-select-all" id="toggleReviewSelection" type="button">一键全选</button><span id="reviewResultCount" aria-live="polite"></span></div>
             <div id="reviewList" class="rc-grid" role="tabpanel" aria-label="审核素材"></div>
+            <div id="qcReviewLogsPane" role="tabpanel" aria-label="千川推送记录" hidden></div>
           </div>
         </section>
 
@@ -10180,6 +10186,7 @@
             </section>
           </div>
 
+          <div id="qianchuanAuthView" hidden></div>
           <div class="operation-log-view" id="operationLogView" hidden>
             <div class="operation-log-header"><h1>操作日志</h1></div>
 
@@ -11253,7 +11260,7 @@
     let activeRoleDetailMode = "view";
     const NAVIGATION_STATE_KEY = "superai-navigation-state";
     const RESTORABLE_PAGES = new Set(["home", "workflows", "ai-apps", "workbench", "config", "session", "video-config", "review", "assets", "settings", "video-spend"]);
-    const RESTORABLE_SETTINGS_VIEWS = new Set(["users", "roles", "quota", "models", "logs"]);
+    const RESTORABLE_SETTINGS_VIEWS = new Set(["users", "roles", "quota", "models", "qianchuan", "logs"]);
     const REVIEW_DEMO_STATE_KEY = "chaoren-review-demo-state-v7";
     const REVIEW_IDENTITIES = {
       employee: { id: "user-3", label: "普通员工" },
@@ -12748,11 +12755,13 @@
       $("#quotaManagementView").hidden = view !== "quota";
       $("#quotaUsageRecordView").hidden = true;
       $("#modelListView").hidden = view !== "models";
+      if ($("#qianchuanAuthView")) $("#qianchuanAuthView").hidden = view !== "qianchuan";
       $("#operationLogView").hidden = view !== "logs";
       $("#userListView").hidden = view !== "users";
       $("#roleListView").hidden = view !== "roles";
       if (view === "roles") renderRoles();
       else if (view === "quota") renderQuotaManagement();
+      else if (view === "qianchuan") window.QianchuanAutoDelivery?.renderAuthView();
       else if (view === "models") renderModels();
       else if (view === "logs") renderOperationLogs();
       else renderUsers();
@@ -16715,7 +16724,7 @@
           <div class="asset-card-info">
             <h3 class="asset-card-title" title="${escapeHtml(item.name)}">${escapeHtml(item.name)}${window.AssetTags?.summary(item, kind) || ""}</h3>
             <div class="asset-state-row">
-              <span class="asset-status-pill ${isLocal ? "warn" : ""}">${isLocal ? "本地上传" : "AI生成"}</span>
+              <span style="display:inline-flex;align-items:center;gap:2px;"><span class="asset-status-pill ${isLocal ? "warn" : ""}">${isLocal ? "本地上传" : "AI生成"}</span>${window.QianchuanAutoDelivery?.assetStatusPillHtml(item, kind, index) || ""}</span>
               <span class="asset-card-date">${displayDate}</span>
             </div>
             ${window.TemplateLineage?.cardBadgesHtml(item, kind, index) || ""}
@@ -16728,7 +16737,7 @@
               <button class="link-btn" data-download-asset data-asset-kind="${kind}" data-asset-index="${index}" ${canUse ? "" : useRestriction}>⇩ 下载</button>
               ${document.querySelector('#page-assets').classList.contains('asset-list-view') ? `<button class="link-btn asset-delete-direct" type="button" data-delete-asset data-asset-kind="${kind}" data-asset-index="${index}">删除</button>` : `
               <button class="link-btn asset-card-more ${isMenuOpen ? "active" : ""}" data-asset-menu="${menuKey}" aria-label="更多操作" aria-expanded="${isMenuOpen}">···</button>
-              ${isMenuOpen ? `<div class="asset-card-menu" role="menu">${details}${performance}<button type="button" data-open-asset-drawer data-asset-kind="${kind}" data-asset-index="${index}" role="menuitem">查看详情与69码</button>${isFavoriteScope ? window.AssetTags?.action(item, kind) || "" : ""}<button type="button" data-delete-asset data-asset-kind="${kind}" data-asset-index="${index}" role="menuitem">删除</button></div>` : ""}`}
+              ${isMenuOpen ? `<div class="asset-card-menu" role="menu">${details}${performance}<button type="button" data-qc-open-push-single data-asset-kind="${kind}" data-asset-index="${index}" role="menuitem">推送到千川投放</button><button type="button" data-open-asset-drawer data-asset-kind="${kind}" data-asset-index="${index}" role="menuitem">查看详情与69码</button>${isFavoriteScope ? window.AssetTags?.action(item, kind) || "" : ""}<button type="button" data-delete-asset data-asset-kind="${kind}" data-asset-index="${index}" role="menuitem">删除</button></div>` : ""}`}
 
             </div>
           </div>
@@ -19345,6 +19354,7 @@
           <strong class="rc-submitter" title="提交人：${escapeHtml(submitter)}">提交人：${escapeHtml(submitter)}</strong>
           <div class="rc-card-meta"><span>审核人：${escapeHtml(record.reviewerName || '—')}</span><time>提交时间：${escapeHtml(time)}</time><time>审核时间：${escapeHtml(record.reviewedAt || '—')}</time></div>
           ${record.publicAssetId ? `<dl class="rc-asset-fields"><div><dt>存放位置：</dt><dd class="rc-location" title="${escapeHtml(record.destination || '未记录')}">${escapeHtml(record.destination || '未记录')}</dd></div><div><dt>标签：</dt><dd>${reviewTagMarkup(record, true)}</dd></div></dl>` : ''}
+          ${window.QianchuanAutoDelivery?.reviewCardHintHtml(record) || ''}
         </div>
         <footer class="rc-card-footer"><span class="review-status ${record.status}">${reviewStateLabel(record)}</span>${canDecide ? `<div><button class="review-mini-btn reject" type="button" data-review-reject="${record.id}" ${reviewDecisionBusy ? 'disabled' : ''}>驳回</button><button class="review-mini-btn approve" type="button" data-review-approve="${record.id}" ${reviewDecisionBusy ? 'disabled' : ''}>通过</button></div>` : `<button type="button" class="rc-text-button" data-review-preview="${record.id}">查看详情</button>`}</footer>
       </article>`;
@@ -19360,9 +19370,27 @@
       $$('[data-review-type]').forEach(button => {
         const type = button.dataset.reviewType, active = type === activeReviewType;
         button.classList.toggle('active', active); button.setAttribute('aria-selected', String(active));
+        if (type === 'qianchuan') {
+          const failed = window.QianchuanAutoDelivery?.failedLogCount?.() || 0;
+          button.querySelector('span').textContent = failed ? `${failed} 失败` : '';
+          button.querySelector('span').hidden = !failed;
+          return;
+        }
         const count = scope.filter(item => (type === 'public' ? Boolean(item.publicAssetId) : !item.publicAssetId) && item.status === 'pending').length;
         button.querySelector('span').textContent = count ? `${count} 待审` : ''; button.querySelector('span').hidden = !count;
       });
+      const isQcTab = activeReviewType === 'qianchuan';
+      const qcPane = $('#qcReviewLogsPane');
+      if (qcPane) qcPane.hidden = !isQcTab;
+      ['.rc-media-tabs', '.rc-filters', '.rc-result-bar', '#reviewList'].forEach(sel => {
+        const el = reviewPage.querySelector(sel);
+        if (el) el.hidden = isQcTab;
+      });
+      if (isQcTab) {
+        window.QianchuanAutoDelivery?.renderReviewLogsPane?.();
+        renderReviewNavigationCount();
+        return;
+      }
       $$('[data-review-media]').forEach(button => { const active = button.dataset.reviewMedia === activeReviewMedia; button.classList.toggle('active',active); button.setAttribute('aria-pressed',String(active)); });
       const status = $('#reviewStatusFilter').value;
       const records = recordsForReviewTab();
@@ -19526,6 +19554,7 @@
       try {
       let changed = await window.PublicAssets?.applyReviewDecision(ids, status, reason) || 0;
       if (currentReviewIdentity().id !== identity.id || !currentReviewIdentity().canReview) return;
+      const approvedRecords = [];
       reviewDemoState.records.forEach(record => {
         if (!ids.includes(record.id) || record.reviewerId !== identity.id || record.status !== "pending") return;
         record.status = status;
@@ -19536,9 +19565,11 @@
           linked.result.reviewStatus = status;
           linked.result.reviewReason = record.reason;
         }
+        if (status === "approved") approvedRecords.push(record);
         changed += 1;
       });
       if (!changed) return;
+      if (approvedRecords.length) window.QianchuanAutoDelivery?.onReviewApproved(approvedRecords);
       reviewSelectedIds.clear();
       saveReviewDemoState();
       renderAllGeneratedReviewCards();
@@ -19765,7 +19796,7 @@
   <script src="./video-spend.js"></script>
   <script src="./asset-tags.js?v=7db27a323c59"></script>
   <script src="./template-lineage.js?v=20261201d"></script>
-  <script src="./public-assets.js?v=20261201c"></script>
+  <script src="./public-assets.js?v=20261203a"></script>
   <script src="./asset-file-tools.js?v=fc4b61f06ee5"></script>
   <script src="./video-tools.js?v=b40e688b605c"></script>
   <script src="./image-tools.js?v=f8055344a2eb"></script>
@@ -19783,6 +19814,7 @@
   <script src="./material-performance.js?v=20261201d"></script>
   <script src="./workbench.js?v=3989a18900c0"></script>
   <script src="./qianchuan-review.js?v=f1838c893f9a"></script>
+  <script src="./qianchuan-auto-delivery.js?v=20261203q"></script>
   <script src="./batch-video-media/export-thumbnails.js?v=9c93c18a91fe"></script>
   <script src="./batch-video-results.js?v=20261107-product-images"></script>
   <script src="./batch-video.js?v=20261107-bulk-controls"></script>
