@@ -4,7 +4,8 @@
 (function () {
   "use strict";
 
-  const STORAGE_KEY = "chaoren_qc_auto_delivery_v1";
+  const STORAGE_KEY = "chaoren_qc_auto_delivery_v3";
+  const LEGACY_STORAGE_KEYS = ["chaoren_qc_auto_delivery_v2", "chaoren_qc_auto_delivery_v1"];
 
   const DEFAULT_DATA = {
     bpOrg: {
@@ -67,6 +68,8 @@
             adId: "1883063967263893",
             accountId: "179448974625",
             name: "【毛绒】小猪玩偶乘方主计划",
+            status: "投放中",
+            planTitle: "名创优品正版软萌小猪公仔，治愈手感送礼首选",
             mode: "uni",
             modeLabel: "商品乘方",
             budget: 300,
@@ -77,6 +80,8 @@
             adId: "1883063967263911",
             accountId: "178223410982",
             name: "【毛绒】小猪玩偶直客图文测图",
+            status: "投放中",
+            planTitle: "",
             mode: "standard",
             modeLabel: "标准商品卡·图文",
             budget: 300,
@@ -98,6 +103,8 @@
             adId: "1882882881629972",
             accountId: "180112945601",
             name: "【香薰】卧室治愈香薰乘方计划",
+            status: "投放中",
+            planTitle: "卧室氛围感神器，持久留香无火藤条香薰礼盒",
             mode: "uni",
             modeLabel: "商品乘方",
             budget: 500,
@@ -119,6 +126,8 @@
             adId: "1882799628270951",
             accountId: "179448974625",
             name: "【日百】气囊按摩梳乘方计划",
+            status: "投放中",
+            planTitle: "",
             mode: "uni",
             modeLabel: "商品乘方",
             budget: 300,
@@ -140,6 +149,8 @@
             adId: "1882992734482963",
             accountId: "179448974625",
             name: "【盲盒】YOYO萌动心愿乘方主力",
+            status: "投放中",
+            planTitle: "YOYO萌动心愿系列盲盒，桌面治愈潮玩手办",
             mode: "uni",
             modeLabel: "商品乘方",
             budget: 400,
@@ -150,6 +161,8 @@
             adId: "1882992734482999",
             accountId: "179448974625",
             name: "【盲盒】YOYO新品商品卡图文",
+            status: "投放中",
+            planTitle: "",
             mode: "standard",
             modeLabel: "标准商品卡·图文",
             budget: 200,
@@ -176,7 +189,7 @@
         planId: "1883063967263893",
         planName: "【毛绒】小猪玩偶乘方主计划",
         modeLabel: "商品乘方",
-        imageId: "qc_img_910281_a01",
+        imageId: "7398410293847102",
         pushedAt: "2026-12-02 15:20",
         reason: ""
       },
@@ -187,9 +200,20 @@
         planId: "1882882881629972",
         planName: "【香薰】卧室治愈香薰乘方计划",
         modeLabel: "商品乘方",
-        imageId: "qc_img_920514_b02",
+        imageId: "7398410582910466",
         pushedAt: "2026-12-02 17:45",
         reason: ""
+      },
+      "夏日萌兔盲盒主图": {
+        status: "failed",
+        accountId: "179448974625",
+        accountName: "【011】名创优品科技主户",
+        planId: "1882992734482999",
+        planName: "【盲盒】YOYO新品商品卡图文",
+        modeLabel: "标准商品卡·图文",
+        imageId: "",
+        pushedAt: "2026-12-03 10:15",
+        reason: "图片比例不符：需要 1:1 正方形图片（当前 16:9）"
       },
       "耳机场景主图": {
         status: "failed",
@@ -200,48 +224,81 @@
         modeLabel: "商品乘方",
         imageId: "",
         pushedAt: "2026-12-03 08:50",
-        reason: "原商品库存不足（请补货或切换在投计划后重试）"
+        reason: "图片清晰度不足：当前 540×720，需不低于 720×1280"
       }
     },
     logs: [
       {
-        id: "qc_log_101",
-        assetName: "抱枕场景图",
-        barcode: "6941856910281",
+        id: "qc_log_104",
+        assetName: "夏日萌兔盲盒主图",
+        mediaType: "image",
+        materialId: "MAT_261203_041",
+        barcode: "6941856940119",
+        thumbUrl: "./login-assets-v4/rabbit-hero.png",
+        spec: "1280×720 · 16:9",
+        specIssue: true,
         accountName: "【011】名创优品科技主户",
-        planName: "【毛绒】小猪玩偶乘方主计划",
-        modeLabel: "商品乘方 · 追加素材",
-        imageId: "qc_img_910281_a01",
-        triggerLabel: "审核通过自动推",
-        status: "pushed",
-        reason: "",
-        time: "2026-12-02 15:20"
+        planName: "【盲盒】YOYO新品商品卡图文",
+        modeLabel: "商品卡图文",
+        imageId: "",
+        triggerLabel: "自动推送",
+        status: "failed",
+        reason: "图片比例不符合要求，当前为 16:9，该计划需要 1:1 正方形图片",
+        time: "2026-12-03 10:15"
+      },
+      {
+        id: "qc_log_103",
+        assetName: "耳机场景主图",
+        mediaType: "image",
+        materialId: "MAT_261203_038",
+        barcode: "6941856930882",
+        thumbUrl: "./login-assets-v2/digital.png",
+        spec: "540×720 · 3:4",
+        specIssue: true,
+        accountName: "【011】名创优品科技主户",
+        planName: "【日百】气囊按摩梳乘方计划",
+        modeLabel: "商品乘方",
+        imageId: "",
+        triggerLabel: "手动推送",
+        status: "failed",
+        reason: "图片像素偏低，当前 540×720，建议替换更清晰的图片或竖版视频",
+        time: "2026-12-03 08:50"
       },
       {
         id: "qc_log_102",
         assetName: "护肤套装场景图",
+        mediaType: "image",
+        materialId: "MAT_261202_025",
         barcode: "6941856920514",
+        thumbUrl: "./login-assets-v4/carousel-diffuser.png",
+        spec: "1080×1920 · 9:16",
+        specIssue: false,
         accountName: "【015】名创香氛生活专卖户",
         planName: "【香薰】卧室治愈香薰乘方计划",
-        modeLabel: "商品乘方 · 追加素材",
-        imageId: "qc_img_920514_b02",
-        triggerLabel: "审核通过自动推",
+        modeLabel: "商品乘方",
+        imageId: "7398410582910466",
+        triggerLabel: "自动推送",
         status: "pushed",
         reason: "",
         time: "2026-12-02 17:45"
       },
       {
-        id: "qc_log_103",
-        assetName: "耳机场景主图",
-        barcode: "6941856930882",
+        id: "qc_log_101",
+        assetName: "抱枕场景图",
+        mediaType: "image",
+        materialId: "MAT_261202_019",
+        barcode: "6941856910281",
+        thumbUrl: "./login-assets-v2/teddy-after-photo.png",
+        spec: "1024×1024 · 1:1",
+        specIssue: false,
         accountName: "【011】名创优品科技主户",
-        planName: "【日百】气囊按摩梳乘方计划",
-        modeLabel: "商品乘方 · 追加素材",
-        imageId: "",
-        triggerLabel: "手动一键推送",
-        status: "failed",
-        reason: "原商品库存不足，千川 product/available/get 校验未通过",
-        time: "2026-12-03 08:50"
+        planName: "【毛绒】小猪玩偶乘方主计划",
+        modeLabel: "商品乘方",
+        imageId: "7398410293847102",
+        triggerLabel: "自动推送",
+        status: "pushed",
+        reason: "",
+        time: "2026-12-02 15:20"
       }
     ]
   };
@@ -250,6 +307,7 @@
   let activeAuthTab = "accounts";
   let erpKeyword = "";
   let pushModalItems = [];
+  let pendingReplaceLogId = "";
 
   function loadState() {
     try {
@@ -260,8 +318,104 @@
           return parsed;
         }
       }
+      // 兼容旧版本缓存：保留已配置的账户与 Agent 规则，升级推送日志与计划标题字段
+      for (const key of LEGACY_STORAGE_KEYS) {
+        const legacyRaw = localStorage.getItem(key);
+        if (legacyRaw) {
+          const legacy = JSON.parse(legacyRaw);
+          const fresh = JSON.parse(JSON.stringify(DEFAULT_DATA));
+          if (Array.isArray(legacy?.accounts) && legacy.accounts.length) fresh.accounts = legacy.accounts;
+          if (legacy?.agentConfigs && typeof legacy.agentConfigs === "object") fresh.agentConfigs = legacy.agentConfigs;
+          return fresh;
+        }
+      }
     } catch (_) {}
     return JSON.parse(JSON.stringify(DEFAULT_DATA));
+  }
+
+  function resolveFallbackThumb(name) {
+    const text = String(name || "");
+    if (/兔|盲盒|YOYO/i.test(text)) return "./login-assets-v4/rabbit-hero.png";
+    if (/香薰|护肤|精华/.test(text)) return "./login-assets-v4/carousel-diffuser.png";
+    if (/耳机|数码|梳/.test(text)) return "./login-assets-v2/digital.png";
+    if (/表/.test(text)) return "./watch-product.png";
+    if (/抱枕|猪|熊|玩偶|毛绒/.test(text)) return "./login-assets-v2/teddy-after-photo.png";
+    return "./login-assets-v2/home.png";
+  }
+
+  function gcd(a, b) {
+    let x = Math.abs(Math.round(a)) || 1;
+    let y = Math.abs(Math.round(b)) || 1;
+    while (y) {
+      const t = y;
+      y = x % y;
+      x = t;
+    }
+    return x;
+  }
+
+  function detectRatioLabel(w, h) {
+    if (!w || !h) return "1:1";
+    const r = w / h;
+    const presets = [
+      { label: "1:1", val: 1 },
+      { label: "9:16", val: 9 / 16 },
+      { label: "16:9", val: 16 / 9 },
+      { label: "3:4", val: 3 / 4 },
+      { label: "4:3", val: 4 / 3 },
+      { label: "3:2", val: 3 / 2 },
+      { label: "2:3", val: 2 / 3 }
+    ];
+    for (const p of presets) {
+      if (Math.abs(r - p.val) / p.val <= 0.025) return p.label;
+    }
+    const d = gcd(w, h);
+    return `${Math.round(w / d)}:${Math.round(h / d)}`;
+  }
+
+  function evaluateQianchuanSpec(w, h, sizeBytes, targetRatio) {
+    const ratio = detectRatioLabel(w, h);
+    const maxBytes = 5 * 1024 * 1024;
+    if (sizeBytes && sizeBytes > maxBytes) {
+      return {
+        pass: false,
+        ratio,
+        msg: `文件体积 ${(sizeBytes / 1024 / 1024).toFixed(2)} MB 超过千川图片上限（5 MB），上传 file/image/ad 将被拦截`
+      };
+    }
+    const isSquareOk = ratio === "1:1" && w >= 800 && h >= 800;
+    const isVertOk = ratio === "9:16" && w >= 720 && h >= 1280;
+    const isHorizOk = ratio === "16:9" && w >= 1280 && h >= 720;
+    if (targetRatio === "1:1" && !isSquareOk) {
+      return {
+        pass: false,
+        ratio,
+        msg: `当前为 ${w}×${h}（${ratio}），该商品卡计划要求 1:1 正方形且像素 ≥ 800×800`
+      };
+    }
+    if (!isSquareOk && !isVertOk && !isHorizOk) {
+      return {
+        pass: false,
+        ratio,
+        msg: `当前为 ${w}×${h}（${ratio}），千川主流版位要求 1:1（≥800×800）、9:16（≥720×1280）或 16:9（≥1280×720）`
+      };
+    }
+    return {
+      pass: true,
+      ratio,
+      msg: `规格校验通过：${w}×${h}（${ratio}），符合千川图片上传与计划追加标准`
+    };
+  }
+
+  function generateQcMaterialId() {
+    return `7398${Math.floor(100000000000 + Math.random() * 899999999999)}`;
+  }
+
+  function generateLocalMaterialId() {
+    const d = new Date();
+    const pad = n => String(n).padStart(2, "0");
+    const ymd = `${String(d.getFullYear()).slice(-2)}${pad(d.getMonth() + 1)}${pad(d.getDate())}`;
+    return `MAT_${ymd}_${Math.floor(100 + Math.random() * 900)}`;
   }
 
   function saveState() {
@@ -597,22 +751,35 @@
               <div class="qc-plan-picker-head">
                 <input type="search" placeholder="搜索本账户下的计划名称、商品名或 ID" value="${esc(agentPlanSearchKeyword)}" data-qc-agent-plan-search />
               </div>
-              <div class="qc-plan-picker-list" style="max-height:176px;">
+              <div class="qc-plan-picker-list" style="max-height:220px;">
                 ${filteredPlans.length ? filteredPlans.map(p => {
-                  const checked = d.boundPlanIds.includes(p.adId);
+                  const hasTitle = Boolean(String(p.planTitle || "").trim());
+                  const checked = hasTitle && d.boundPlanIds.includes(p.adId);
                   return `
-                    <label class="qc-plan-option ${checked ? "is-checked" : ""}">
-                      <input type="checkbox" data-qc-modal-plan-check="${esc(p.adId)}" ${checked ? "checked" : ""} />
-                      <div class="qc-plan-option-info">
-                        <div class="qc-plan-option-title">
-                          <span class="qc-tag ${p.mode === "uni" ? "is-purple" : "is-blue"}">${esc(p.modeLabel)}</span>
-                          <span>${esc(p.name)}</span>
+                    <div class="qc-plan-option-wrap ${!hasTitle ? "is-missing-title" : ""}">
+                      <label class="qc-plan-option ${checked ? "is-checked" : ""} ${!hasTitle ? "is-disabled" : ""}">
+                        <input type="checkbox" data-qc-modal-plan-check="${esc(p.adId)}" ${checked ? "checked" : ""} ${!hasTitle ? "disabled" : ""} />
+                        <div class="qc-plan-option-info">
+                          <div class="qc-plan-option-title">
+                            <span class="qc-tag is-green">${esc(p.status || "投放中")}</span>
+                            <span class="qc-tag ${p.mode === "uni" ? "is-purple" : "is-blue"}">${esc(p.modeLabel)}</span>
+                            <span>${esc(p.name)}</span>
+                          </div>
+                          <div class="qc-plan-option-sub">
+                            ${hasTitle
+                              ? `计划标题：${esc(p.planTitle)}`
+                              : `<span style="color:#c2410c;font-weight:500;">当前计划未配置标题，请先在下方填写标题后方可选择</span>`
+                            }
+                          </div>
                         </div>
-                        <div class="qc-plan-option-sub">
-                          商品：${esc(p.productName)} · 日预算 ¥${p.budget} · 目标 ROI ${p.roiGoal.toFixed(2)}
+                      </label>
+                      ${!hasTitle ? `
+                        <div class="qc-plan-title-fill">
+                          <input type="text" maxlength="30" placeholder="请输入计划标题（必填，5-30字）" data-qc-plan-title-input="${esc(p.adId)}" />
+                          <button type="button" class="qc-act-btn is-replace" data-qc-save-plan-title="${esc(p.adId)}">确认标题</button>
                         </div>
-                      </div>
-                    </label>
+                      ` : ""}
+                    </div>
                   `;
                 }).join("") : `<div style="padding:28px;text-align:center;color:#64748b;font-size:12.5px;">该千川账户下暂无匹配的在投计划</div>`}
               </div>
@@ -620,10 +787,10 @@
           </div>
         </div>
 
-        <div class="qc-agent-checks" style="background:#f8f9fc;border:1px solid #e7eaf2;border-radius:10px;padding:10px 14px;">
+        <div class="qc-agent-checks" style="background:#f8f9fc;border:1px solid #e7eaf2;border-radius:10px;padding:9px 12px;">
           <label class="qc-agent-check">
             <input type="checkbox" data-qc-modal-agent-field="autoCleanZero" ${d.autoCleanZero ? "checked" : ""} />
-            <span>素材池满时自动清理 0 消耗 / 拒审素材（绝不删除正在跑量的主力老图）</span>
+            <span>计划素材满时自动从计划内移除 0 消耗 / 拒审素材（不删素材库原图，不碰主力老图）</span>
           </label>
         </div>
       ` : `
@@ -695,7 +862,8 @@
       if (!record || record.publicAssetId) return;
       const route = resolveRouteForRecord(record);
       if (!route || !route.acc || !route.plan) return;
-      const imageId = `qc_img_${String(route.barcode).slice(-6)}_${Math.random().toString(36).slice(2, 6)}`;
+      const imageId = generateQcMaterialId();
+      const materialId = generateLocalMaterialId();
       const time = nowText();
       const modeLabel = route.cfg.trigger === "material_only"
         ? "仅同步千川素材库"
@@ -714,7 +882,15 @@
       state.logs.unshift({
         id: `qc_log_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
         assetName: record.title || "AI 生成素材",
+        materialId,
         barcode: route.barcode,
+        thumbUrl: record.image || resolveFallbackThumb(record.title),
+        spec: "1024 × 1024 · 1:1",
+        requiredSpec: "1:1 · ≥800×800",
+        targetWidth: 1024,
+        targetHeight: 1024,
+        targetRatio: "1:1",
+        specIssue: false,
         accountName: route.acc.name,
         planName: route.plan.name,
         modeLabel,
@@ -816,11 +992,11 @@
     if (!document.querySelector("#qcLogsModal")) {
       document.body.insertAdjacentHTML("beforeend", `
         <div class="qc-modal-mask" id="qcLogsModal" role="dialog" aria-modal="true" aria-labelledby="qcLogsModalTitle">
-          <div class="qc-modal" style="width:min(920px,100%);">
+          <div class="qc-modal" style="width:min(1080px,100%);">
             <div class="qc-modal-head">
               <div>
                 <h2 id="qcLogsModalTitle">千川投放记录</h2>
-                <p>查看素材推送至千川的状态；如遇推送失败，可直接查看原因并一键重试。</p>
+                <p>查看素材推送至千川的状态；支持下载原图修改尺寸比例，或直接替换合规素材后一键重推。</p>
               </div>
               <button class="qc-modal-close" type="button" data-qc-close-logs aria-label="关闭">✕</button>
             </div>
@@ -834,6 +1010,9 @@
           </div>
         </div>
       `);
+    }
+    if (!document.querySelector("#qcReplaceFileInput")) {
+      document.body.insertAdjacentHTML("beforeend", `<input id="qcReplaceFileInput" type="file" accept="image/*,video/*" hidden />`);
     }
     if (!document.querySelector("#qcAgentConfigModal")) {
       document.body.insertAdjacentHTML("beforeend", `
@@ -861,6 +1040,9 @@
 
   let logsFilterStatus = "all";
   let logsFilterTrigger = "all";
+  let logsFilterDatePreset = "all";
+  let logsFilterStartDate = "";
+  let logsFilterEndDate = "";
   let logsSearchKeyword = "";
   let logsPage = 1;
   let logsPageSize = 20;
@@ -869,13 +1051,53 @@
     return state.logs.filter(l => l.status === "failed").length;
   }
 
+  function formatDateYmd(d) {
+    const pad = n => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  }
+
+  function matchLogDateFilter(timeStr) {
+    if (logsFilterDatePreset === "all") return true;
+    const datePart = String(timeStr || "").slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(datePart)) return true;
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const todayStr = formatDateYmd(today);
+
+    if (logsFilterDatePreset === "today") {
+      return datePart === todayStr;
+    }
+    if (logsFilterDatePreset === "yesterday") {
+      const y = new Date(today);
+      y.setDate(y.getDate() - 1);
+      return datePart === formatDateYmd(y);
+    }
+    if (logsFilterDatePreset === "7d" || logsFilterDatePreset === "30d") {
+      const days = logsFilterDatePreset === "7d" ? 6 : 29;
+      const start = new Date(today);
+      start.setDate(start.getDate() - days);
+      const startStr = formatDateYmd(start);
+      return datePart >= startStr && datePart <= todayStr;
+    }
+    if (logsFilterDatePreset === "custom") {
+      if (logsFilterStartDate && datePart < logsFilterStartDate) return false;
+      if (logsFilterEndDate && datePart > logsFilterEndDate) return false;
+      return true;
+    }
+    return true;
+  }
+
   function buildLogsTableHtml() {
+    const allCount = state.logs.length;
+    const pushedCount = state.logs.filter(l => l.status === "pushed").length;
     const failedCount = failedLogCount();
     const kw = logsSearchKeyword.trim().toLowerCase();
     const filtered = state.logs.filter(l => {
       if (logsFilterStatus !== "all" && l.status !== logsFilterStatus) return false;
       if (logsFilterTrigger !== "all" && l.triggerLabel !== logsFilterTrigger) return false;
-      if (kw && !`${l.assetName} ${l.planName} ${l.accountName} ${l.imageId}`.toLowerCase().includes(kw)) return false;
+      if (!matchLogDateFilter(l.time)) return false;
+      if (kw && !`${l.assetName} ${l.barcode || ""} ${l.materialId || ""} ${l.imageId || ""} ${l.planName} ${l.accountName}`.toLowerCase().includes(kw)) return false;
       return true;
     });
 
@@ -897,69 +1119,145 @@
       .join("");
 
     return `
-      <div class="rc-filters" style="margin-bottom:14px;">
-        <label class="rc-search">
-          <span aria-hidden="true">⌕</span>
-          <input type="search" placeholder="搜索素材名、计划名或千川账户" value="${esc(logsSearchKeyword)}" data-qc-logs-search autocomplete="off" />
-        </label>
-        <label class="rc-status-select">推送状态
-          <select data-qc-logs-status-select aria-label="推送状态筛选">
-            <option value="all" ${logsFilterStatus === "all" ? "selected" : ""}>全部状态</option>
-            <option value="pushed" ${logsFilterStatus === "pushed" ? "selected" : ""}>已推千川</option>
-            <option value="failed" ${logsFilterStatus === "failed" ? "selected" : ""}>推送失败（${failedCount}）</option>
+      <div class="qc-logs-toolbar">
+        <div class="qc-logs-pills" role="tablist" aria-label="推送状态快捷筛选">
+          <button type="button" class="qc-logs-pill ${logsFilterStatus === "all" ? "is-active" : ""}" data-qc-status-pill="all">
+            全部记录 <span class="qc-pill-num">${allCount}</span>
+          </button>
+          <button type="button" class="qc-logs-pill ${logsFilterStatus === "pushed" ? "is-active" : ""}" data-qc-status-pill="pushed">
+            已推千川 <span class="qc-pill-num">${pushedCount}</span>
+          </button>
+          <button type="button" class="qc-logs-pill is-danger ${logsFilterStatus === "failed" ? "is-active" : ""}" data-qc-status-pill="failed">
+            异常待处理 <span class="qc-pill-num">${failedCount}</span>
+          </button>
+        </div>
+
+        <div class="qc-logs-controls">
+          <div class="qc-logs-search-box">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <input type="search" placeholder="搜索素材名称、69码、素材ID 或计划" value="${esc(logsSearchKeyword)}" data-qc-logs-search autocomplete="off" />
+          </div>
+          <select class="qc-logs-select" data-qc-logs-date-preset aria-label="推送时间筛选">
+            <option value="all" ${logsFilterDatePreset === "all" ? "selected" : ""}>全部时间</option>
+            <option value="today" ${logsFilterDatePreset === "today" ? "selected" : ""}>今天</option>
+            <option value="yesterday" ${logsFilterDatePreset === "yesterday" ? "selected" : ""}>昨天</option>
+            <option value="7d" ${logsFilterDatePreset === "7d" ? "selected" : ""}>近 7 天</option>
+            <option value="30d" ${logsFilterDatePreset === "30d" ? "selected" : ""}>近 30 天</option>
+            <option value="custom" ${logsFilterDatePreset === "custom" ? "selected" : ""}>自定义日期</option>
           </select>
-        </label>
-        <label class="rc-status-select">触发方式
-          <select data-qc-logs-trigger-select aria-label="触发方式筛选">
-            <option value="all" ${logsFilterTrigger === "all" ? "selected" : ""}>全部方式</option>
-            <option value="审核通过自动推" ${logsFilterTrigger === "审核通过自动推" ? "selected" : ""}>审核通过自动推</option>
-            <option value="手动一键推送" ${logsFilterTrigger === "手动一键推送" ? "selected" : ""}>手动一键推送</option>
+          ${logsFilterDatePreset === "custom" ? `
+            <div class="qc-date-range-group">
+              <input type="date" value="${esc(logsFilterStartDate)}" data-qc-logs-date-start aria-label="开始日期" />
+              <span>至</span>
+              <input type="date" value="${esc(logsFilterEndDate)}" data-qc-logs-date-end aria-label="结束日期" />
+            </div>
+          ` : ""}
+          <select class="qc-logs-select" data-qc-logs-trigger-select aria-label="推送方式筛选">
+            <option value="all" ${logsFilterTrigger === "all" ? "selected" : ""}>全部推送方式</option>
+            <option value="自动推送" ${logsFilterTrigger === "自动推送" ? "selected" : ""}>自动推送</option>
+            <option value="手动推送" ${logsFilterTrigger === "手动推送" ? "selected" : ""}>手动推送</option>
           </select>
-        </label>
-        ${failedCount ? `<button type="button" class="btn ${logsFilterStatus === "failed" ? "btn-primary" : ""}" style="min-height:34px;padding:0 12px;font-size:12.5px;" data-qc-logs-only-failed>${logsFilterStatus === "failed" ? "查看全部记录" : `仅看失败待处理（${failedCount}）`}</button>` : ""}
+        </div>
       </div>
 
-      <div class="qc-panel">
+      <div class="qc-logs-panel">
         <div class="qc-table-wrap">
-          <table class="qc-table">
+          <table class="qc-logs-table">
             <thead>
               <tr>
-                <th style="text-align:center;width:168px;">推送时间</th>
-                <th>状态与处理</th>
-                <th>素材名称</th>
-                <th>目标千川账户与计划</th>
-                <th>触发方式</th>
+                <th>素材</th>
+                <th>69码 / 素材ID</th>
+                <th>投放计划</th>
+                <th>推送状态</th>
+                <th>推送时间</th>
+                <th style="text-align:right;padding-right:20px;">操作</th>
               </tr>
             </thead>
             <tbody>
-              ${pageRows.length ? pageRows.map(log => `
-                <tr>
-                  <td class="qc-mono" style="text-align:center;">${esc(log.time)}</td>
-                  <td>
-                    ${log.status === "pushed"
-                      ? `<span class="qc-tag is-green">已推千川</span>`
-                      : `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                           <span class="qc-tag is-red">推送失败</span>
-                           <button class="btn" style="padding:3px 10px;font-size:12px;min-height:26px;" type="button" data-qc-retry-log="${esc(log.id)}">重试推送</button>
-                         </div>
-                         <span class="qc-subtext" style="color:#dc2626;">${esc(log.reason)}</span>`}
-                  </td>
-                  <td>
-                    <strong>${esc(log.assetName)}</strong>
-                    <span class="qc-subtext qc-mono">${esc(log.imageId || "未入库")}</span>
-                  </td>
-                  <td>
-                    <strong>${esc(log.planName)}</strong>
-                    <span class="qc-subtext">${esc(log.accountName)} · ${esc(log.modeLabel)}</span>
-                  </td>
-                  <td><span class="qc-tag is-purple">${esc(log.triggerLabel)}</span></td>
-                </tr>
-              `).join("") : `<tr><td colspan="5" style="text-align:center;color:#64748b;padding:32px;">暂无符合条件的推送记录</td></tr>`}
+              ${pageRows.length ? pageRows.map(log => {
+                const thumb = log.thumbUrl || resolveFallbackThumb(log.assetName);
+                const isVideo = log.mediaType === "video";
+                const barcode = log.barcode || "6941856910281";
+                const matId = log.imageId || log.materialId || "MAT_261203_001";
+                const specText = log.spec || "1024×1024 · 1:1";
+                const specClass = log.specIssue ? "is-bad" : (log.replaced ? "is-fixed" : "");
+                const isFailed = log.status !== "pushed";
+
+                return `
+                  <tr class="${isFailed ? "is-failed-row" : ""}">
+                    <td>
+                      <div class="qc-asset-cell">
+                        <div class="qc-asset-thumb-wrap" title="${isVideo ? "视频素材" : "点击查看大图"}">
+                          ${isVideo
+                            ? `<video src="${esc(thumb)}" muted playsinline preload="metadata" style="width:100%;height:100%;object-fit:cover;display:block;"></video><span class="qc-video-badge">▶ 视频</span>`
+                            : `<img data-image-preview src="${esc(thumb)}" alt="${esc(log.assetName)}" /><span class="qc-thumb-zoom">查看</span>`
+                          }
+                          ${log.replaced ? `<span class="qc-replaced-flag">已替换</span>` : ""}
+                        </div>
+                        <div class="qc-asset-meta">
+                          <span class="qc-asset-title" title="${esc(log.assetName)}">${esc(log.assetName)}</span>
+                          <span class="qc-spec-chip ${specClass}">${esc(specText)}</span>
+                        </div>
+                      </div>
+                    </td>
+                    <td>
+                      <div class="qc-codes-cell">
+                        <div class="qc-code-row" data-qc-copy="${esc(barcode)}" data-qc-copy-label="69码" title="点击复制 69 码">
+                          <span class="qc-code-label">69码</span>
+                          <span class="qc-code-val">${esc(barcode)}</span>
+                        </div>
+                        <div class="qc-code-row is-mat" data-qc-copy="${esc(matId)}" data-qc-copy-label="素材ID" title="点击复制素材 ID">
+                          <span class="qc-code-label">素材ID</span>
+                          <span class="qc-code-val">${esc(matId)}</span>
+                        </div>
+                      </div>
+                    </td>
+                    <td>
+                      <div class="qc-plan-cell">
+                        <strong>${esc(log.planName)}</strong>
+                        <div class="qc-plan-account-line">
+                          <span>${esc(log.accountName)}</span>
+                        </div>
+                      </div>
+                    </td>
+                    <td>
+                      <div class="qc-status-cell">
+                        ${!isFailed
+                          ? `<div class="qc-status-head">
+                               <span class="qc-status-dot-badge is-pushed">已推送</span>
+                             </div>`
+                          : `<div class="qc-status-head">
+                               <span class="qc-status-dot-badge is-failed">推送失败</span>
+                             </div>
+                             <div class="qc-error-box ${log.replaced ? "is-ready" : ""}">
+                               ${log.replaced
+                                 ? `已替换新素材，点击右侧「重推」即可重新提交`
+                                 : esc(log.reason)}
+                             </div>`
+                        }
+                      </div>
+                    </td>
+                    <td>
+                      <div class="qc-time-cell">
+                        <span class="qc-time-str">${esc(log.time)}</span>
+                        <span class="qc-tag is-purple">${esc(log.triggerLabel)}</span>
+                      </div>
+                    </td>
+                    <td style="text-align:right;padding-right:20px;">
+                      <div class="qc-row-actions">
+                        <button class="qc-act-btn" type="button" data-qc-download-log="${esc(log.id)}" title="下载素材到本地">⇩ 下载</button>
+                        <button class="qc-act-btn is-replace" type="button" data-qc-replace-log="${esc(log.id)}" title="直接选择本地图片或视频替换">⇄ 替换</button>
+                        ${isFailed ? `<button class="qc-act-btn is-retry" type="button" data-qc-retry-log="${esc(log.id)}" title="重新推送到千川">↻ 重推</button>` : ""}
+                      </div>
+                    </td>
+                  </tr>
+                `;
+              }).join("") : `<tr><td colspan="6" style="text-align:center;color:#64748b;padding:42px 16px;">暂无符合条件的推送记录</td></tr>`}
             </tbody>
           </table>
         </div>
 
-        <div class="agent-pagination" style="padding:12px 16px;border-top:1px solid #eef0f6;margin-top:0;">
+        <div class="agent-pagination" style="padding:12px 18px;border-top:1px solid #eef0f6;margin-top:0;">
           <div class="agent-pagination-info">
             <span>共 ${total} 条记录</span>
           </div>
@@ -980,6 +1278,130 @@
         </div>
       </div>
     `;
+  }
+
+  function downloadLogAsset(logId) {
+    const log = state.logs.find(l => l.id === logId);
+    if (!log) return;
+    const url = log.thumbUrl || resolveFallbackThumb(log.assetName);
+    const ext = log.mediaType === "video" ? "mp4" : "png";
+    const safeName = `${(log.assetName || "千川素材").replace(/[\\/:*?"<>|]/g, "_")}_${log.barcode || "asset"}.${ext}`;
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = safeName;
+    link.rel = "noopener";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    toast(`已开始下载「${log.assetName}」`);
+  }
+
+  function triggerDirectReplace(logId) {
+    const log = state.logs.find(l => l.id === logId);
+    if (!log) return;
+    ensureModals();
+    pendingReplaceLogId = logId;
+    const fileInput = document.querySelector("#qcReplaceFileInput");
+    if (fileInput) {
+      fileInput.value = "";
+      fileInput.click();
+    }
+  }
+
+  function finishDirectReplace(log, url, mediaType, specText) {
+    log.thumbUrl = url;
+    log.mediaType = mediaType;
+    log.spec = specText;
+    log.specIssue = false;
+    log.replaced = true;
+
+    if (typeof window.getAssetItem === "function") {
+      for (let i = 0; i < 40; i++) {
+        const it = window.getAssetItem(mediaType === "video" ? "video" : "image", i);
+        if (!it) break;
+        if (it.name === log.assetName) {
+          it.previewUrl = url;
+          it.size = specText;
+        }
+      }
+    }
+
+    saveState();
+    renderReviewLogsPane();
+    renderLogsModalBody();
+    if (typeof window.renderAssets === "function") window.renderAssets();
+    toast(`已替换为新${mediaType === "video" ? "视频" : "图片"}（${specText}），可点击「重推」重新提交`);
+  }
+
+  function handleDirectReplaceFile(file) {
+    if (!file || !pendingReplaceLogId) return;
+    const log = state.logs.find(l => l.id === pendingReplaceLogId);
+    pendingReplaceLogId = "";
+    if (!log) return;
+
+    const isVideo = file.type.startsWith("video/");
+    if (isVideo) {
+      const objUrl = URL.createObjectURL(file);
+      const video = document.createElement("video");
+      video.preload = "metadata";
+      video.onloadedmetadata = () => {
+        const w = video.videoWidth || 1080;
+        const h = video.videoHeight || 1920;
+        const dur = Math.max(1, Math.round(video.duration || 0));
+        const ratio = detectRatioLabel(w, h);
+        const specText = dur ? `${w}×${h} · ${ratio} · ${dur}s` : `${w}×${h} · ${ratio}`;
+        finishDirectReplace(log, objUrl, "video", specText);
+      };
+      video.onerror = () => {
+        finishDirectReplace(log, objUrl, "video", "视频素材");
+      };
+      video.src = objUrl;
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = String(reader.result || "");
+      const img = new Image();
+      img.onload = () => {
+        const w = img.naturalWidth || img.width || 1080;
+        const h = img.naturalHeight || img.height || 1080;
+        const ratio = detectRatioLabel(w, h);
+        finishDirectReplace(log, dataUrl, "image", `${w}×${h} · ${ratio}`);
+      };
+      img.onerror = () => {
+        finishDirectReplace(log, dataUrl, "image", "新替换图片");
+      };
+      img.src = dataUrl;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function savePlanTitle(adId, rawTitle) {
+    const title = String(rawTitle || "").trim();
+    if (title.length < 5) {
+      toast("计划标题至少需要输入 5 个字。");
+      return;
+    }
+    let updated = false;
+    state.erpMappings.forEach(m => {
+      (m.plans || []).forEach(p => {
+        if (p.adId === adId) {
+          p.planTitle = title;
+          updated = true;
+        }
+      });
+    });
+    if (updated) {
+      if (agentModalDraft) {
+        const set = new Set(agentModalDraft.boundPlanIds || []);
+        set.add(adId);
+        agentModalDraft.boundPlanIds = [...set];
+      }
+      saveState();
+      renderAgentConfigModalBody();
+      toast("已补充计划标题，并已自动选中该计划。");
+    }
   }
 
   function renderReviewLogsPane() {
@@ -1102,7 +1524,7 @@
               entry.selectedPlanId = allPlans[0]?.adId || "";
             }
             const matched = Boolean(mapping);
-            const thumb = entry.item?.previewUrl || entry.item?.coverUrl || "";
+            const thumb = entry.item?.previewUrl || entry.item?.coverUrl || resolveFallbackThumb(entry.item?.name);
             return `
               <div class="qc-match-item ${matched ? "" : "is-warn"}">
                 <img class="qc-match-thumb" src="${esc(thumb)}" alt="${esc(entry.item?.name || "")}" />
@@ -1157,7 +1579,8 @@
         : pushFormState.deliveryMode === "uni"
           ? "商品乘方 · 追加素材"
           : "标准商品卡·图文";
-      const imageId = `qc_img_${entry.selectedBarcode.slice(-6)}_${Math.random().toString(36).slice(2, 6)}`;
+      const imageId = generateQcMaterialId();
+      const materialId = generateLocalMaterialId();
 
       state.assetDeliveries[entry.item.name] = {
         status: "pushed",
@@ -1173,7 +1596,15 @@
       state.logs.unshift({
         id: `qc_log_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
         assetName: entry.item.name,
+        materialId,
         barcode: entry.selectedBarcode,
+        thumbUrl: entry.item?.previewUrl || entry.item?.coverUrl || resolveFallbackThumb(entry.item?.name),
+        spec: entry.item?.size?.includes("×") ? `${entry.item.size} · 1:1` : "1024 × 1024 · 1:1",
+        requiredSpec: "1:1 · ≥800×800",
+        targetWidth: 1024,
+        targetHeight: 1024,
+        targetRatio: "1:1",
+        specIssue: false,
         accountName: acc.name,
         planName,
         modeLabel,
@@ -1274,13 +1705,57 @@
       return;
     }
 
+    const copyEl = event.target.closest("[data-qc-copy]");
+    if (copyEl) {
+      const val = copyEl.dataset.qcCopy || "";
+      const label = copyEl.dataset.qcCopyLabel || "内容";
+      if (val && navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(val).catch(() => {});
+      }
+      toast(`已复制${label}：${val}`);
+      return;
+    }
+
+    const downloadLogBtn = event.target.closest("[data-qc-download-log]");
+    if (downloadLogBtn) {
+      downloadLogAsset(downloadLogBtn.dataset.qcDownloadLog);
+      return;
+    }
+
+    const replaceLogBtn = event.target.closest("[data-qc-replace-log]");
+    if (replaceLogBtn) {
+      triggerDirectReplace(replaceLogBtn.dataset.qcReplaceLog);
+      return;
+    }
+
+    const saveTitleBtn = event.target.closest("[data-qc-save-plan-title]");
+    if (saveTitleBtn) {
+      const adId = saveTitleBtn.dataset.qcSavePlanTitle;
+      const input = document.querySelector(`[data-qc-plan-title-input="${CSS.escape(adId)}"]`);
+      savePlanTitle(adId, input?.value || "");
+      return;
+    }
+
+    const statusPill = event.target.closest("[data-qc-status-pill]");
+    if (statusPill) {
+      logsFilterStatus = statusPill.dataset.qcStatusPill || "all";
+      logsPage = 1;
+      renderReviewLogsPane();
+      renderLogsModalBody();
+      return;
+    }
+
     const retryBtn = event.target.closest("[data-qc-retry-log]");
     if (retryBtn) {
       const log = state.logs.find(l => l.id === retryBtn.dataset.qcRetryLog);
       if (log) {
+        if (log.specIssue) {
+          toast("当前素材比例或清晰度不符合要求，请先点击「替换」上传新图片或视频后再重推。");
+          return;
+        }
         log.status = "pushed";
         log.reason = "";
-        log.imageId = `qc_img_retry_${Math.random().toString(36).slice(2, 7)}`;
+        log.imageId = generateQcMaterialId();
         log.time = nowText();
         if (state.assetDeliveries[log.assetName]) {
           state.assetDeliveries[log.assetName].status = "pushed";
@@ -1294,7 +1769,7 @@
         renderReviewLogsPane();
         updateLogsToolbarBtn();
         if (typeof window.renderAssets === "function") window.renderAssets();
-        toast(`素材「${log.assetName}」重新推送成功，已入池千川。`);
+        toast(`「${log.assetName}」已重新推送成功！`);
       }
       return;
     }
@@ -1400,9 +1875,14 @@
     if (event.target.closest("[data-qc-plan-select-all]") && agentModalDraft) {
       const accountPlans = getAllPlansForAccount(agentModalActiveAccountId);
       const set = new Set(agentModalDraft.boundPlanIds || []);
-      accountPlans.forEach(p => set.add(p.adId));
+      let skipped = 0;
+      accountPlans.forEach(p => {
+        if (String(p.planTitle || "").trim()) set.add(p.adId);
+        else skipped += 1;
+      });
       agentModalDraft.boundPlanIds = [...set];
       renderAgentConfigModalBody();
+      if (skipped) toast(`已全选可用计划；有 ${skipped} 条计划缺少标题，请先填写标题后再选。`);
       return;
     }
 
@@ -1478,6 +1958,12 @@
       return;
     }
 
+    if (event.target.matches("#qcReplaceFileInput")) {
+      const file = event.target.files?.[0];
+      if (file) handleDirectReplaceFile(file);
+      return;
+    }
+
     if (event.target.matches("[data-qc-logs-status-select]")) {
       logsFilterStatus = event.target.value;
       logsPage = 1;
@@ -1489,6 +1975,31 @@
       logsFilterTrigger = event.target.value;
       logsPage = 1;
       renderReviewLogsPane();
+      renderLogsModalBody();
+      return;
+    }
+
+    if (event.target.matches("[data-qc-logs-date-preset]")) {
+      logsFilterDatePreset = event.target.value;
+      logsPage = 1;
+      renderReviewLogsPane();
+      renderLogsModalBody();
+      return;
+    }
+
+    if (event.target.matches("[data-qc-logs-date-start]")) {
+      logsFilterStartDate = event.target.value;
+      logsPage = 1;
+      renderReviewLogsPane();
+      renderLogsModalBody();
+      return;
+    }
+
+    if (event.target.matches("[data-qc-logs-date-end]")) {
+      logsFilterEndDate = event.target.value;
+      logsPage = 1;
+      renderReviewLogsPane();
+      renderLogsModalBody();
       return;
     }
 
@@ -1572,6 +2083,14 @@
     const obs = new MutationObserver(() => syncAgentPanel());
     obs.observe(nameEl, { childList: true, characterData: true, subtree: true });
   }
+
+  document.addEventListener("keydown", event => {
+    if (event.key === "Enter" && event.target.matches("[data-qc-plan-title-input]")) {
+      event.preventDefault();
+      const adId = event.target.dataset.qcPlanTitleInput;
+      savePlanTitle(adId, event.target.value);
+    }
+  });
 
   window.QianchuanAutoDelivery = {
     renderAuthView,
