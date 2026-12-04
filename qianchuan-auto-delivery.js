@@ -1092,30 +1092,6 @@
     return { cfg, acc, accIds, barcode, plans, plan: plans[0] || null, sourceFolderName, isTempOverride };
   }
 
-  function reviewCardHintHtml(record) {
-    if (!record || record.publicAssetId) return "";
-    const existing = state.assetDeliveries[record.title];
-    if (record.status === "approved" && existing?.status === "pushed") {
-      return `<div class="qc-review-hint is-done"><span>✓</span><span>已自动推千川：${esc(existing.accountName)} · ${esc(existing.planName)}</span></div>`;
-    }
-    if (record.status === "approved" && existing?.status === "scheduled") {
-      return `<div class="qc-review-hint is-done"><span>⏱</span><span>已加入千川定时推送（${esc(existing.scheduledAt || "")}）：${esc(existing.planName)}</span></div>`;
-    }
-    if (record.status !== "pending") return "";
-    const route = resolveRouteForRecord(record);
-    if (!route || !route.acc || !route.plans.length) return "";
-    const prefix = route.isTempOverride
-      ? "临时指定 · "
-      : (route.sourceFolderName ? `文件夹「${route.sourceFolderName}」· ` : "");
-    const label = route.plans.length > 1
-      ? `${route.plans[0].name} 等 ${route.plans.length} 条计划`
-      : route.plans[0].name;
-    if (route.cfg.trigger === "scheduled") {
-      return `<div class="qc-review-hint"><span>⏱</span><span>${esc(prefix)}过审后 ${esc(formatScheduleLabel(route.cfg))} 定时推千川：${esc(label)}</span></div>`;
-    }
-    return `<div class="qc-review-hint"><span>⚡</span><span>${esc(prefix)}过审自动推千川：${esc(route.acc.name)} · ${esc(label)}</span></div>`;
-  }
-
   function onReviewApproved(records) {
     if (!Array.isArray(records) || !records.length) return 0;
     let pushedCount = 0;
@@ -2538,7 +2514,6 @@
     folderToolbarHtml,
     openFolderConfigModal,
     openBatchReviewModal,
-    reviewCardHintHtml,
     onReviewApproved,
     directPushAssets,
     assetStatusPillHtml,

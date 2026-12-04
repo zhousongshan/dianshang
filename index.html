@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="./video-tools.css?v=ceed74cc23bd" />
   <link rel="stylesheet" href="./platform-preview.css?v=53c77217cab5" />
   <link rel="stylesheet" href="./template-lineage.css?v=20261201e" />
-  <link rel="stylesheet" href="./qianchuan-auto-delivery.css?v=20261204l" />
+  <link rel="stylesheet" href="./qianchuan-auto-delivery.css?v=20261204m" />
   <style>
     /* =========================
        超韧AI Demo 样式总览
@@ -9883,10 +9883,10 @@
         <!-- 流转中心 -->
         <section id="page-review" class="page review-page review-v2">
           <div class="review-page-shell">
-            <div class="review-page-header"><div class="review-page-heading"><h1>流转中心</h1><p id="reviewPageDescription">统一管理 AI 素材审核、公共素材入库审核，以及千川自动/手动推送记录</p></div></div>
+            <div class="review-page-header"><div class="review-page-heading"><h1>流转中心</h1><p id="reviewPageDescription">统一管理 AI 生成与外部上传素材审核、公共素材入库审核，以及千川推送记录</p></div></div>
             <div class="rc-navigation">
               <div class="rc-type-tabs" role="tablist" aria-label="流转类型">
-                <button type="button" role="tab" data-review-type="ai" aria-controls="reviewList">AI 生成审核 <span data-review-type-count="ai"></span></button>
+                <button type="button" role="tab" data-review-type="ai" aria-controls="reviewList">素材审核 <span data-review-type-count="ai"></span></button>
                 <button type="button" role="tab" data-review-type="public" aria-controls="reviewList">公共素材上传审核 <span data-review-type-count="public"></span></button>
                 <button type="button" role="tab" data-review-type="qianchuan" aria-controls="qcReviewLogsPane">千川推送记录 <span data-review-type-count="qianchuan"></span></button>
               </div>
@@ -9899,6 +9899,7 @@
             <div class="rc-filters">
               <label class="rc-search"><span aria-hidden="true">⌕</span><input id="reviewSearchInput" type="search" placeholder="搜索提交人" aria-label="搜索提交人" autocomplete="off" /></label>
               <button class="btn" id="reviewSearchButton" type="button">搜索</button>
+              <label class="rc-status-select" id="reviewSourceFilterWrap">素材来源<select id="reviewSourceFilter" aria-label="素材来源筛选"><option value="all">全部来源</option><option value="ai">AI 生成</option><option value="local">外部上传</option></select></label>
               <label class="rc-status-select">审核状态<select id="reviewStatusFilter" aria-label="审核状态筛选"><option value="all">全部状态</option><option value="pending">未审核</option><option value="approved">已通过</option><option value="rejected">已驳回</option></select></label>
               <label class="rc-dates">首次提交时间 <input type="date" data-review-date="start" aria-label="首次提交开始日期" /><span>至</span><input type="date" data-review-date="end" aria-label="首次提交结束日期" /></label>
               <div class="rc-batch" id="reviewBatchActions"><span id="reviewSelectedCount">已选择 0 个素材</span><button class="review-mini-btn approve" id="batchApproveReview" type="button">批量通过</button><button class="review-mini-btn reject" id="batchRejectReview" type="button">批量驳回</button></div>
@@ -19640,11 +19641,13 @@
     }
     function recordsForReviewTab(ignoreStatus = false) {
       const status = $('#reviewStatusFilter').value;
+      const sourceFilter = $('#reviewSourceFilter')?.value || 'all';
       const keyword = $('#reviewSearchInput').value.trim().toLowerCase();
       const startDate = document.querySelector('[data-review-date="start"]').value;
       const endDate = document.querySelector('[data-review-date="end"]').value;
       return reviewScopeRecords()
         .filter(item => activeReviewType === 'public' ? Boolean(item.publicAssetId) : !item.publicAssetId)
+        .filter(item => activeReviewType === 'public' || sourceFilter === 'all' || (sourceFilter === 'local' ? item.source === 'local' : item.source !== 'local'))
         .filter(item => activeReviewMedia === 'all' || (item.kind || 'image') === activeReviewMedia)
         .filter(item => ignoreStatus || status === 'all' || item.status === status)
         .filter(item => !keyword || String(item.submitterName || '').toLowerCase().includes(keyword))
@@ -19684,10 +19687,12 @@
           ${record.kind === 'video' ? `<span class="rc-media-badge">▱ 视频</span><span class="rc-duration" ${reviewDurationLabel(record.duration) ? '' : 'hidden'}>${reviewDurationLabel(record.duration)}</span>` : ''}
         </div>
         <div class="rc-card-body">
-          <strong class="rc-submitter" title="提交人：${escapeHtml(submitter)}">提交人：${escapeHtml(submitter)}</strong>
+          <div class="rc-card-title-row">
+            <strong class="rc-submitter" title="提交人：${escapeHtml(submitter)}">提交人：${escapeHtml(submitter)}</strong>
+            ${!record.publicAssetId ? `<span class="rc-source-pill ${record.source === 'local' ? 'is-local' : 'is-ai'}">${record.source === 'local' ? '外部上传' : 'AI生成'}</span>` : ''}
+          </div>
           <div class="rc-card-meta"><span>审核人：${escapeHtml(record.reviewerName || '—')}</span><time>提交时间：${escapeHtml(time)}</time><time>审核时间：${escapeHtml(record.reviewedAt || '—')}</time></div>
           ${record.publicAssetId ? `<dl class="rc-asset-fields"><div><dt>存放位置：</dt><dd class="rc-location" title="${escapeHtml(record.destination || '未记录')}">${escapeHtml(record.destination || '未记录')}</dd></div><div><dt>标签：</dt><dd>${reviewTagMarkup(record, true)}</dd></div></dl>` : ''}
-          ${window.QianchuanAutoDelivery?.reviewCardHintHtml(record) || ''}
         </div>
         <footer class="rc-card-footer"><span class="review-status ${record.status}">${reviewStateLabel(record)}</span>${canDecide ? `<div><button class="review-mini-btn reject" type="button" data-review-reject="${record.id}" ${reviewDecisionBusy ? 'disabled' : ''}>驳回</button><button class="review-mini-btn approve" type="button" data-review-approve="${record.id}" ${reviewDecisionBusy ? 'disabled' : ''}>通过</button></div>` : `<button type="button" class="rc-text-button" data-review-preview="${record.id}">查看详情</button>`}</footer>
       </article>`;
@@ -19724,11 +19729,13 @@
         renderReviewNavigationCount();
         return;
       }
+      const sourceWrap = $('#reviewSourceFilterWrap');
+      if (sourceWrap) sourceWrap.hidden = activeReviewType === 'public';
       $$('[data-review-media]').forEach(button => { const active = button.dataset.reviewMedia === activeReviewMedia; button.classList.toggle('active',active); button.setAttribute('aria-pressed',String(active)); });
       const status = $('#reviewStatusFilter').value;
       const records = recordsForReviewTab();
       $('#reviewResultCount').textContent = `共 ${records.length} 个素材`;
-      $('#reviewList').innerHTML = records.length ? records.map(renderReviewRow).join('') : `<div class="rc-empty"><span aria-hidden="true">▧</span><h3>暂无${status === 'pending' ? '待审核' : '符合条件的'}${activeReviewType === 'public' ? '公共素材' : 'AI 生成内容'}</h3><p>${$('#reviewSearchInput').value || document.querySelector('[data-review-date="start"]').value || document.querySelector('[data-review-date="end"]').value ? '试试其他关键词或调整筛选条件' : activeReviewTab === 'mine' ? '提交审核后，可在这里查看处理进度' : '新的审核申请会显示在这里'}</p></div>`;
+      $('#reviewList').innerHTML = records.length ? records.map(renderReviewRow).join('') : `<div class="rc-empty"><span aria-hidden="true">▧</span><h3>暂无${status === 'pending' ? '待审核' : '符合条件的'}${activeReviewType === 'public' ? '公共素材' : '素材'}</h3><p>${$('#reviewSearchInput').value || document.querySelector('[data-review-date="start"]').value || document.querySelector('[data-review-date="end"]').value ? '试试其他关键词或调整筛选条件' : activeReviewTab === 'mine' ? '提交审核后，可在这里查看处理进度' : '新的审核申请会显示在这里'}</p></div>`;
       updateReviewBatchActions(); renderReviewNavigationCount();
     }
     function updateReviewBatchActions() {
@@ -20116,7 +20123,7 @@
       if (index < 0) return;
       activeReviewDetailId = recordId;
       const field = (label,value) => `<div><dt>${label}</dt><dd>${escapeHtml(value || '—')}</dd></div>`;
-      $('#reviewDetailBody').innerHTML = `<header class="rc-detail-heading"><span>${record.publicAssetId ? '公共素材上传审核' : 'AI 生成审核'}</span></header>
+      $('#reviewDetailBody').innerHTML = `<header class="rc-detail-heading"><span>${record.publicAssetId ? '公共素材上传审核' : (record.source === 'local' ? '外部上传素材审核' : 'AI 生成素材审核')}</span></header>
         <div class="rc-detail-grid"><div class="rc-detail-media">${reviewMediaMarkup(record,true)}</div><aside class="rc-detail-info">
           <span class="review-status ${record.status}">${reviewStateLabel(record)}</span>
           <dl>${field('提交人',record.submitterName)}${field('审核人',record.reviewerName)}${field('提交时间',record.latestSubmittedAt || record.submittedAt)}${record.status !== 'pending' ? field('审核时间',record.reviewedAt) : ''}${record.publicAssetId ? `${field('存放位置',record.destination)}<div class="rc-detail-tags"><dt>标签</dt><dd>${reviewTagMarkup(record)}</dd></div>` : ''}</dl>
@@ -20314,6 +20321,7 @@
       if (event.key === "Enter") { event.preventDefault(); reviewSelectedIds.clear(); renderReviewCenter(); }
     });
     $("#reviewStatusFilter").addEventListener("change", () => { reviewSelectedIds.clear(); renderReviewCenter(); });
+    $("#reviewSourceFilter")?.addEventListener("change", () => { reviewSelectedIds.clear(); renderReviewCenter(); });
     ['[data-review-date="start"]', '[data-review-date="end"]'].forEach(selector => {
       $$(selector).forEach(input => input.addEventListener("change", () => { reviewSelectedIds.clear(); renderReviewCenter(); }));
     });
@@ -20377,7 +20385,7 @@
   <script src="./material-performance.js?v=20261201d"></script>
   <script src="./workbench.js?v=3989a18900c0"></script>
   <script src="./qianchuan-review.js?v=f1838c893f9a"></script>
-  <script src="./qianchuan-auto-delivery.js?v=20261204p"></script>
+  <script src="./qianchuan-auto-delivery.js?v=20261204q"></script>
   <script src="./batch-video-media/export-thumbnails.js?v=9c93c18a91fe"></script>
   <script src="./batch-video-results.js?v=20261107-product-images"></script>
   <script src="./batch-video.js?v=20261107-bulk-controls"></script>
