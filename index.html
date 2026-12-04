@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="./video-tools.css?v=ceed74cc23bd" />
   <link rel="stylesheet" href="./platform-preview.css?v=53c77217cab5" />
   <link rel="stylesheet" href="./template-lineage.css?v=20261201e" />
-  <link rel="stylesheet" href="./qianchuan-auto-delivery.css?v=20261203j" />
+  <link rel="stylesheet" href="./qianchuan-auto-delivery.css?v=20261204h" />
   <style>
     /* =========================
        超韧AI Demo 样式总览
@@ -9764,6 +9764,7 @@
                         <label><input type="radio" name="videoViralRemake" value="true" /><span>是</span></label>
                       </div>
                     </div>
+                    <div id="videoAgentQianchuanConfigMount"></div>
                     <button class="video-capsule-resource" id="videoOpenResourceEmpty" type="button" aria-expanded="false" aria-controls="videoArtifactWorkspace">
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1" /><rect x="14" y="4" width="6" height="6" rx="1" /><rect x="4" y="14" width="6" height="6" rx="1" /><rect x="14" y="14" width="6" height="6" rx="1" /></svg>
                       <span>查看对话资源</span>
@@ -11163,6 +11164,12 @@
 
     // 资产库 mock 数据
     const mockAssets = [
+      { name: "小猪玩偶精修主图_V2", category: "图片素材", type: "product", source: "local", materialFolderId: "qc-folder-pig", previewUrl: "./login-assets-v2/teddy-after.png", tags: "本地上传、外部投流、6941856910281", model: "外部精修", size: "1080 × 1080", time: "10分钟前", assetDate: "2026-12-04" },
+      { name: "小猪卧室治愈场景图_外拍", category: "图片素材", type: "home", source: "local", materialFolderId: "qc-folder-pig", previewUrl: "./login-assets-v2/teddy-after-photo.png", tags: "本地上传、实拍精修、6941856910281", model: "外部实拍", size: "1080 × 1080", time: "25分钟前", assetDate: "2026-12-04" },
+      { name: "小猪公仔白底精修图", category: "图片素材", type: "product", source: "local", materialFolderId: "qc-folder-pig", previewUrl: "./login-assets-v2/teddy-before.png", tags: "本地上传、白底主图、6941856910281", model: "外部精修", size: "1080 × 1080", time: "1小时前", assetDate: "2026-12-04" },
+      { name: "YOYO奇境森林海报_精修", category: "图片素材", type: "product", source: "local", materialFolderId: "qc-folder-yoyo", previewUrl: "./login-assets-v4/carousel-fairy-tale.png", tags: "本地上传、盲盒测图、6941856940119", model: "外部精修", size: "1080 × 1080", time: "20分钟前", assetDate: "2026-12-04" },
+      { name: "YOYO夏日萌兔横版图", category: "图片素材", type: "product", source: "local", materialFolderId: "qc-folder-yoyo", previewUrl: "./login-assets-v4/rabbit-hero.png", tags: "本地上传、盲盒测图、6941856940119", model: "外部精修", size: "1280 × 720", time: "40分钟前", assetDate: "2026-12-04" },
+      { name: "YOYO潮玩质感详情图", category: "图片素材", type: "product", source: "local", materialFolderId: "qc-folder-yoyo", previewUrl: "./login-assets-v2/detail.png", tags: "本地上传、细节展示、6941856940119", model: "外部精修", size: "1080 × 1440", time: "2小时前", assetDate: "2026-12-04" },
       { name: "可爱小猪玩偶主图", category: "图片素材", type: "product", tags: "电商主图、清新可爱", model: "GPT 2.0", size: "1024 × 1024", time: "10小时前" },
       { name: "保温杯白底图", category: "图片素材", type: "bottle", tags: "白底图、极简", model: "SD 3.0", size: "1024 × 1024", time: "10小时前" },
       { name: "抱枕场景图", category: "图片素材", type: "home", tags: "场景图、家居用品", model: "GPT 2.0", size: "1024 × 1024", time: "12小时前" },
@@ -11261,7 +11268,7 @@
     const NAVIGATION_STATE_KEY = "superai-navigation-state";
     const RESTORABLE_PAGES = new Set(["home", "workflows", "ai-apps", "workbench", "config", "session", "video-config", "review", "assets", "settings", "video-spend"]);
     const RESTORABLE_SETTINGS_VIEWS = new Set(["users", "roles", "quota", "models", "qianchuan", "logs"]);
-    const REVIEW_DEMO_STATE_KEY = "chaoren-review-demo-state-v7";
+    const REVIEW_DEMO_STATE_KEY = "chaoren-review-demo-state-v8";
     const REVIEW_IDENTITIES = {
       employee: { id: "user-3", label: "普通员工" },
       supervisor: { id: "user-2", label: "审核主管" },
@@ -15957,9 +15964,18 @@
       return null;
     }
 
+    function assetSelectKey(kind, index) {
+      return `${kind}:${index}`;
+    }
+
+    function videoReviewStatusForAssetIndex(assetIndex) {
+      const key = `asset-video-${assetIndex}`;
+      const latest = [...reviewDemoState.records].reverse().find(r => r.resultKey === key);
+      return latest ? latest.status : "draft";
+    }
+
     function canPushAssetReview(kind, assetIndex) {
-      if (kind !== "image" || currentReviewIdentity().canReview) return false;
-      return ["draft", "rejected"].includes(generatedReviewStatusForAssetIndex(assetIndex));
+      return kind === "image" || kind === "video";
     }
 
     function canUseAsset(kind, index) {
@@ -16308,8 +16324,9 @@
       const previewClass = kind === "video" ? "video-preview" : "simple-poster-preview";
       const canUse = canUseAsset(kind, index);
       const favoriteDisabled = canUse ? "" : 'disabled title="审核通过后可收藏"';
+      const selectKey = assetSelectKey(kind, index);
       const kindBadge = reviewSelectable
-        ? `<span class="asset-kind-badge paired-kind">图片</span><label class="asset-kind-badge asset-review-badge" title="选择图片"><input type="checkbox" data-asset-review-select="${index}" ${assetReviewSelection.has(index) ? "checked" : ""} aria-label="选择${escapeHtml(item.name)}推送审核" /></label>`
+        ? `<span class="asset-kind-badge paired-kind">${kind === "video" ? "视频" : "图片"}</span><label class="asset-kind-badge asset-review-badge" title="选择${kind === "video" ? "视频" : "图片"}"><input type="checkbox" data-asset-review-select="${selectKey}" ${assetReviewSelection.has(selectKey) ? "checked" : ""} aria-label="选择${escapeHtml(item.name)}推送审核" /></label>`
         : `<span class="asset-kind-badge">${kind === "video" ? "视频" : "图片"}</span>`;
       if (item.previewUrl) {
         const coverPlay = kind === "video" && !$("#page-assets").classList.contains("asset-list-view");
@@ -16379,14 +16396,24 @@
         } catch { return fallback; }
       }
       const legacy = read('batch-video-folders:' + owner, []).filter(name => typeof name === 'string' && name !== '批量复刻');
-      personalFolders = read('material-folders:' + owner, legacy.map((name, i) => ({
-        id: 'legacy-personal-' + i, name, parentId: ROOT_FOLDER_ID
-      })));
+      const defaultPersonalFolders = legacy.length
+        ? legacy.map((name, i) => ({ id: 'legacy-personal-' + i, name, parentId: ROOT_FOLDER_ID }))
+        : [
+            { id: 'qc-folder-pig', name: '小猪玩偶-外部投流', parentId: ROOT_FOLDER_ID, updatedAt: '2026-12-04' },
+            { id: 'qc-folder-yoyo', name: 'YOYO盲盒-精修测图', parentId: ROOT_FOLDER_ID, updatedAt: '2026-12-04' }
+          ];
+      personalFolders = read('material-folders:' + owner, defaultPersonalFolders);
+      if (!personalFolders.length) personalFolders = defaultPersonalFolders;
       assetFolders = read('favorite-folders:' + owner, initialFavoriteFolders.map(folder => ({...folder})));
       const positions = new Map(read('material-positions:' + owner, []));
       for (const [item, key] of seedMaterialLocations) {
-        const id = positions.get(key);
-        item.materialFolderId = personalFolders.some(folder => folder.id === id) ? id : ROOT_FOLDER_ID;
+        if (positions.has(key)) {
+          const id = positions.get(key);
+          item.materialFolderId = personalFolders.some(folder => folder.id === id) ? id : ROOT_FOLDER_ID;
+        } else {
+          const presetId = item.materialFolderId || ROOT_FOLDER_ID;
+          item.materialFolderId = personalFolders.some(folder => folder.id === presetId) ? presetId : ROOT_FOLDER_ID;
+        }
       }
       activePersonalFolderId = activeFavoriteFolderId = ROOT_FOLDER_ID;
     }
@@ -16452,18 +16479,22 @@
       const listView = document.querySelector("#page-assets").classList.contains("asset-list-view");
       const assetCount = countAssetsInFolder(folder.id);
       const date = folder.updatedAt || folder.createdAt;
+      const isPersonalScope = activeAssetScope === "generated";
+      const qcBadge = isPersonalScope ? (window.QianchuanAutoDelivery?.folderBadgeHtml?.(folder.id, folder.name) || "") : "";
       return `
         <article class="asset-folder-card" data-open-folder="${folder.id}" aria-label="${escapeHtml(folder.name)}">
-          ${listView ? `<div class="asset-folder-actions"><button type="button" data-rename-folder data-folder-id="${folder.id}">重命名</button>${folder.system ? "" : `<button class="danger" type="button" data-delete-folder data-folder-id="${folder.id}">删除</button>`}</div>` : `
+          ${listView ? `<div class="asset-folder-actions">${isPersonalScope ? `<button type="button" data-qc-folder-push-review="${folder.id}" data-qc-folder-name="${escapeHtml(folder.name)}">推送审核</button><button type="button" data-qc-folder-config="${folder.id}" data-qc-folder-name="${escapeHtml(folder.name)}">千川规则</button>` : ""}<button type="button" data-rename-folder data-folder-id="${folder.id}">重命名</button>${folder.system ? "" : `<button class="danger" type="button" data-delete-folder data-folder-id="${folder.id}">删除</button>`}</div>` : `
           <button class="folder-more-btn ${isMenuOpen ? "active" : ""}" data-folder-menu="${folder.id}" aria-label="${escapeHtml(folder.name)}的更多操作" title="更多操作" aria-expanded="${isMenuOpen}">···</button>
           ${isMenuOpen ? `
             <div class="folder-menu" role="menu">
+              ${isPersonalScope ? `<button type="button" data-qc-folder-push-review="${folder.id}" data-qc-folder-name="${escapeHtml(folder.name)}" role="menuitem">推送审核</button><button type="button" data-qc-folder-config="${folder.id}" data-qc-folder-name="${escapeHtml(folder.name)}" role="menuitem">千川投放规则</button>` : ""}
               <button data-rename-folder data-folder-id="${folder.id}" role="menuitem">重命名</button>
               ${folder.system ? "" : `<button class="danger" data-delete-folder data-folder-id="${folder.id}" role="menuitem">删除文件夹</button>`}
             </div>
           ` : ""}
           `}
           ${libraryFolderFace(folder.name, assetCount + " 个素材", date)}
+          ${qcBadge}
           <span class="folder-drop-hint">移动到这里</span>
         </article>
       `;
@@ -16559,7 +16590,7 @@
       fileShell.classList.toggle("is-folder-root", resolvedFavoriteFolderId === ROOT_FOLDER_ID);
       $("#assetNewFolderBtn").hidden = false;
       $("#assetUploadBtn").hidden = isFavoriteScope;
-      $("#submitAssetReviewSelection").hidden = isFavoriteScope || currentReviewIdentity().canReview;
+      $("#submitAssetReviewSelection").hidden = isFavoriteScope;
       $(".asset-filter-controls").hidden = false;
       $("#assetSearchBtn").hidden = false;
       $("#assetSearch").placeholder = isFavoriteScope ? "搜索文件夹名称" : "搜索素材名称、关键词";
@@ -16594,7 +16625,11 @@
       const searching = Boolean(keyword || activeAssetDate || activeAssetReviewStatus !== "all");
       const folderRecords = activeAssetDate || activeAssetReviewStatus !== "all" ? [] :
         tree.filter(folder => keyword ? folder.name.toLowerCase().includes(keyword) : folder.parentId === activeFolderId);
-      pathbar.innerHTML = renderPathbar(activeFolderId, keyword, typeText);
+      const activeFolderObj = tree.find(f => f.id === activeFolderId);
+      const folderQcBar = (!isFavoriteScope && activeFolderId !== ROOT_FOLDER_ID)
+        ? (window.QianchuanAutoDelivery?.folderToolbarHtml?.(activeFolderId, activeFolderObj?.name || "") || "")
+        : "";
+      pathbar.innerHTML = `<div class="qc-pathbar-wrap"><div class="qc-pathbar-crumbs">${renderPathbar(activeFolderId, keyword, typeText)}</div>${folderQcBar}</div>`;
       records = records.filter(({item}) => {
         if (isFavoriteScope && !item.favorite) return false;
         const id = isFavoriteScope ? item.folderId : item.materialFolderId || ROOT_FOLDER_ID;
@@ -16638,7 +16673,7 @@
           const matchesDate = !activeAssetDate || getAssetRecordDate(item, index, kind) === activeAssetDate;
           return !item.deleted && source.includes(keyword) && matchesSource && matchesReviewStatus && matchesDate && canPushAssetReview(kind, index);
         })
-        .map(({ index }) => index);
+        .map(({ kind, index }) => assetSelectKey(kind, index));
     }
 
     function updateAssetReviewSelectionBar() {
@@ -16646,45 +16681,115 @@
       const submitButton = $("#submitAssetReviewSelection");
       if (!toggle || !submitButton) return;
       const available = availableAssetReviewIndexes();
-      assetReviewSelection = new Set([...assetReviewSelection].filter(index => available.includes(index)));
+      assetReviewSelection = new Set([...assetReviewSelection].filter(key => available.includes(key)));
       const selectedCount = assetReviewSelection.size;
       toggle.hidden = true;
       toggle.textContent = selectedCount === available.length && selectedCount ? "取消全选" : "全选";
       submitButton.disabled = selectedCount === 0;
+      submitButton.textContent = selectedCount > 0 ? `批量推送审核 (${selectedCount})` : "批量推送审核";
     }
 
     function toggleAssetReviewSelection() {
       const available = availableAssetReviewIndexes();
-      const allSelected = available.length && available.every(index => assetReviewSelection.has(index));
+      const allSelected = available.length && available.every(key => assetReviewSelection.has(key));
       assetReviewSelection = allSelected ? new Set() : new Set(available);
       renderAssets();
     }
 
-    function pushAssetReviews() {
+    function selectedReviewAssetEntries() {
+      return [...assetReviewSelection].map(key => {
+        const [kind, idxStr] = String(key).split(":");
+        const index = Number(idxStr);
+        const item = getAssetItem(kind, index);
+        return item && canPushAssetReview(kind, index) ? { kind, index, item } : null;
+      }).filter(Boolean);
+    }
+
+    function openBatchReviewConfirmModal() {
+      const entries = selectedReviewAssetEntries();
+      if (!entries.length) {
+        showToast("请先选择需要推送审核的图片或视频。");
+        return;
+      }
       const identity = currentReviewIdentity();
-      const indexes = [...assetReviewSelection].filter(index => canPushAssetReview("image", index));
-      if (!indexes.length) {
-        showToast("请先选择需要推送审核的图片。");
+      const reviewer = reviewSupervisorOptions(identity.id).find(item => item.id === reviewDemoState.defaultReviewerId)
+        || reviewSupervisorOptions().find(item => item.id === reviewDemoState.defaultReviewerId)
+        || reviewSupervisorOptions()[0]
+        || { id: "user-2", name: "运营账号01" };
+      const folderId = activeAssetScope === "generated" ? activePersonalFolderId : ROOT_FOLDER_ID;
+      const folderName = personalFolders.find(f => f.id === folderId)?.name || "";
+      if (window.QianchuanAutoDelivery?.openBatchReviewModal) {
+        window.QianchuanAutoDelivery.openBatchReviewModal({
+          entries,
+          reviewerName: reviewer.name,
+          folderId,
+          folderName,
+          onConfirm: qcOverride => pushAssetReviews(qcOverride)
+        });
+      } else {
+        pushAssetReviews(null);
+      }
+    }
+
+    function openFolderBatchReview(folderId, folderName) {
+      const entries = getAssetRecords()
+        .filter(({ item, index, kind }) => !item.deleted && item.materialFolderId === folderId && canPushAssetReview(kind, index))
+        .map(({ kind, index, item }) => ({ kind, index, item }));
+      if (!entries.length) {
+        showToast(`文件夹「${folderName || "当前文件夹"}」暂无待审核素材。`);
         return;
       }
-      const reviewer = reviewSupervisorOptions(identity.id).find(item => item.id === reviewDemoState.defaultReviewerId);
-      if (!reviewer) {
-        showToast("请先在账号设置中设置一位启用的审核主管。");
+      const identity = currentReviewIdentity();
+      const reviewer = reviewSupervisorOptions(identity.id).find(item => item.id === reviewDemoState.defaultReviewerId)
+        || reviewSupervisorOptions().find(item => item.id === reviewDemoState.defaultReviewerId)
+        || reviewSupervisorOptions()[0]
+        || { id: "user-2", name: "运营账号01" };
+      if (window.QianchuanAutoDelivery?.openBatchReviewModal) {
+        window.QianchuanAutoDelivery.openBatchReviewModal({
+          entries,
+          reviewerName: reviewer.name,
+          folderId,
+          folderName: folderName || "",
+          onConfirm: qcOverride => pushAssetReviews(qcOverride, entries)
+        });
+      } else {
+        pushAssetReviews(null, entries);
+      }
+    }
+
+    function pushAssetReviews(qcOverride = null, customEntries = null) {
+      const identity = currentReviewIdentity();
+      const entries = Array.isArray(customEntries) ? customEntries : selectedReviewAssetEntries();
+      if (!entries.length) {
+        showToast("请先选择需要推送审核的图片或视频。");
         return;
       }
+      const reviewer = reviewSupervisorOptions(identity.id).find(item => item.id === reviewDemoState.defaultReviewerId)
+        || reviewSupervisorOptions().find(item => item.id === reviewDemoState.defaultReviewerId)
+        || reviewSupervisorOptions()[0]
+        || { id: "user-2", name: "运营账号01" };
       const submittedAt = formatAgentDateTime();
       const batchId = `B${Date.now().toString().slice(-8)}`;
-      indexes.forEach((assetIndex, offset) => {
-        const asset = mockAssets[assetIndex];
-        const linked = generatedResultForAssetIndex(assetIndex);
+      entries.forEach(({ kind, index: assetIndex, item: asset }, offset) => {
+        const linked = kind === "image" ? generatedResultForAssetIndex(assetIndex) : null;
+        const folderId = asset?.materialFolderId || ROOT_FOLDER_ID;
+        const folderName = personalFolders.find(f => f.id === folderId)?.name || "";
+        const resultKey = kind === "video"
+          ? `asset-video-${assetIndex}`
+          : (linked ? resultReviewKey(linked.round.id, linked.result.id) : assetReviewKey(assetIndex));
         reviewDemoState.records.push({
           id: `review-asset-${Date.now()}-${offset}`,
           batchId,
-          resultKey: linked ? resultReviewKey(linked.round.id, linked.result.id) : assetReviewKey(assetIndex),
-          title: asset?.name || "图片素材",
+          resultKey,
+          kind,
+          title: asset?.name || (kind === "video" ? "视频素材" : "图片素材"),
           image: asset?.previewUrl || PRODUCT_IMAGE_URL,
           lineage: asset?.lineage || linked?.result?.lineage || null,
-          requirement: linked?.result.prompt || "已生成图片，提交审核后方可正式使用。",
+          source: asset?.source || "ai",
+          materialFolderId: folderId,
+          materialFolderName: folderName,
+          qcRuleOverride: qcOverride ? JSON.parse(JSON.stringify(qcOverride)) : null,
+          requirement: linked?.result.prompt || (asset?.source === "local" ? `外部上传${kind === "video" ? "视频" : "图片"}素材${folderName ? `（文件夹：${folderName}）` : ""}，审核通过后可正式投放。` : "已生成素材，提交审核后方可正式使用。"),
           referenceImages: [],
           submitterId: identity.id,
           submitterName: identity.name,
@@ -16704,7 +16809,10 @@
       renderAssets();
       renderAllGeneratedReviewCards();
       renderReviewCenter();
-      showToast(`已推送 ${indexes.length} 张图片给${reviewer.name}审核。`);
+      const extraHint = qcOverride?.enabled
+        ? (qcOverride.trigger === "scheduled" ? `（已临时指定定时推送：${qcOverride.scheduledAt || ""}）` : "（已指定过审自动推千川）")
+        : "";
+      showToast(`已推送 ${entries.length} 个素材给${reviewer.name}审核${extraHint}。`);
     }
 
     function renderAssetCard(item, index, kind, isFavoriteScope) {
@@ -17030,7 +17138,10 @@
       });
 
       renderAssets();
-      showToast(`已上传到「${getFolderName(targetFolderId)}」。`);
+      const uploadedFolderName = activeAssetScope === "generated"
+        ? (personalFolders.find(f => f.id === activePersonalFolderId)?.name || "我的素材")
+        : getFolderName(targetFolderId);
+      showToast(`已上传到「${uploadedFolderName}」，勾选后可点击「批量推送审核」。`);
     }
 
     // 打开资产详情抽屉
@@ -18054,7 +18165,7 @@
       }
 
       if (event.target.closest("#submitAssetReviewSelection")) {
-        pushAssetReviews();
+        openBatchReviewConfirmModal();
         return;
       }
 
@@ -18140,6 +18251,18 @@
       if (moveFolderOption) {
         selectedMoveFolderId = moveFolderOption.dataset.selectMoveFolder;
         renderMoveFolderOptions();
+        return;
+      }
+
+      const folderPushBtn = event.target.closest("[data-qc-folder-push-review]");
+      if (folderPushBtn) {
+        openFolderMenuId = null;
+        openFolderBatchReview(folderPushBtn.dataset.qcFolderPushReview, folderPushBtn.dataset.qcFolderName || "");
+        return;
+      }
+
+      if (event.target.closest("[data-qc-folder-config]") || event.target.closest("[data-qc-folder-switch]")) {
+        openFolderMenuId = null;
         return;
       }
 
@@ -19075,6 +19198,46 @@
         defaultReviewerId: "user-2",
         records: [
           {
+            id: "review-seed-ext-1",
+            batchId: "batch-ext-1",
+            resultKey: null,
+            title: "小猪玩偶精修主图_V2",
+            image: "./login-assets-v2/teddy-after.png",
+            source: "local",
+            materialFolderId: "qc-folder-pig",
+            materialFolderName: "小猪玩偶-外部投流",
+            requirement: "外部上传精修素材（文件夹：小猪玩偶-外部投流），审核通过后按文件夹定时策略自动推送千川。",
+            referenceImages: [],
+            submitterId: "user-3",
+            submitterName: "设计师账号",
+            reviewerId: "user-2",
+            reviewerName: "运营账号01",
+            status: "pending",
+            submittedAt: "2026-12-04 10:15",
+            reviewedAt: "",
+            reason: ""
+          },
+          {
+            id: "review-seed-ext-2",
+            batchId: "batch-ext-2",
+            resultKey: null,
+            title: "YOYO奇境森林海报_精修",
+            image: "./login-assets-v4/carousel-fairy-tale.png",
+            source: "local",
+            materialFolderId: "qc-folder-yoyo",
+            materialFolderName: "YOYO盲盒-精修测图",
+            requirement: "外部上传盲盒测图素材（文件夹：YOYO盲盒-精修测图），审核通过后立即自动推送千川主力计划。",
+            referenceImages: [],
+            submitterId: "user-3",
+            submitterName: "设计师账号",
+            reviewerId: "user-2",
+            reviewerName: "运营账号01",
+            status: "pending",
+            submittedAt: "2026-12-04 10:42",
+            reviewedAt: "",
+            reason: ""
+          },
+          {
             id: "review-seed-1",
             batchId: "batch-seed-1",
             resultKey: null,
@@ -19727,9 +19890,9 @@
 
     document.addEventListener("change", event => {
       if (event.target.matches("[data-asset-review-select]")) {
-        const assetIndex = Number(event.target.dataset.assetReviewSelect);
-        if (event.target.checked) assetReviewSelection.add(assetIndex);
-        else assetReviewSelection.delete(assetIndex);
+        const selectKey = event.target.dataset.assetReviewSelect;
+        if (event.target.checked) assetReviewSelection.add(selectKey);
+        else assetReviewSelection.delete(selectKey);
         updateAssetReviewSelectionBar();
       }
       if (event.target.matches("[data-generated-review-select]")) {
@@ -19814,7 +19977,7 @@
   <script src="./material-performance.js?v=20261201d"></script>
   <script src="./workbench.js?v=3989a18900c0"></script>
   <script src="./qianchuan-review.js?v=f1838c893f9a"></script>
-  <script src="./qianchuan-auto-delivery.js?v=20261203t"></script>
+  <script src="./qianchuan-auto-delivery.js?v=20261204i"></script>
   <script src="./batch-video-media/export-thumbnails.js?v=9c93c18a91fe"></script>
   <script src="./batch-video-results.js?v=20261107-product-images"></script>
   <script src="./batch-video.js?v=20261107-bulk-controls"></script>

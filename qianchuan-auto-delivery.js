@@ -4,8 +4,8 @@
 (function () {
   "use strict";
 
-  const STORAGE_KEY = "chaoren_qc_auto_delivery_v3";
-  const LEGACY_STORAGE_KEYS = ["chaoren_qc_auto_delivery_v2", "chaoren_qc_auto_delivery_v1"];
+  const STORAGE_KEY = "chaoren_qc_auto_delivery_v6";
+  const LEGACY_STORAGE_KEYS = ["chaoren_qc_auto_delivery_v5", "chaoren_qc_auto_delivery_v4", "chaoren_qc_auto_delivery_v3", "chaoren_qc_auto_delivery_v2", "chaoren_qc_auto_delivery_v1"];
 
   const DEFAULT_DATA = {
     bpOrg: {
@@ -176,8 +176,29 @@
       "电商内容创作 Agent": {
         enabled: true,
         trigger: "on_approve",
+        scheduleType: "daily",
+        scheduleTime: "20:00",
+        scheduleDatetime: "2026-12-05T09:00",
         accountIds: ["179448974625"],
         boundPlanIds: ["1883063967263893"]
+      },
+      "folder:qc-folder-pig": {
+        enabled: true,
+        trigger: "scheduled",
+        scheduleType: "daily",
+        scheduleTime: "20:00",
+        scheduleDatetime: "2026-12-05T09:00",
+        accountIds: ["179448974625"],
+        boundPlanIds: ["1883063967263893"]
+      },
+      "folder:qc-folder-yoyo": {
+        enabled: true,
+        trigger: "on_approve",
+        scheduleType: "daily",
+        scheduleTime: "20:00",
+        scheduleDatetime: "2026-12-05T09:00",
+        accountIds: ["179448974625"],
+        boundPlanIds: ["1882992734482963"]
       }
     },
     // 按素材名/标识记录最近推送状态
@@ -228,6 +249,62 @@
       }
     },
     logs: [
+      {
+        id: "qc_log_108",
+        assetName: "小猪卧室治愈场景图_外拍",
+        mediaType: "image",
+        materialId: "MAT_261204_058",
+        barcode: "6941856910281",
+        thumbUrl: "./login-assets-v2/teddy-after-photo.png",
+        spec: "1080×1080 · 1:1",
+        specIssue: false,
+        accountName: "【011】名创优品科技主户",
+        planName: "【毛绒】小猪玩偶乘方主计划",
+        modeLabel: "商品乘方",
+        imageId: "",
+        triggerLabel: "定时推送",
+        status: "scheduled",
+        scheduledAt: "2026-12-04 20:00",
+        reason: "",
+        time: "2026-12-04 11:05"
+      },
+      {
+        id: "qc_log_107",
+        assetName: "小猪公仔白底精修图",
+        mediaType: "image",
+        materialId: "MAT_261204_055",
+        barcode: "6941856910281",
+        thumbUrl: "./login-assets-v2/teddy-before.png",
+        spec: "1080×1080 · 1:1",
+        specIssue: false,
+        accountName: "【011】名创优品科技主户",
+        planName: "【毛绒】小猪玩偶乘方主计划",
+        modeLabel: "商品乘方",
+        imageId: "",
+        triggerLabel: "定时推送",
+        status: "scheduled",
+        scheduledAt: "2026-12-05 09:00",
+        reason: "",
+        time: "2026-12-04 10:30"
+      },
+      {
+        id: "qc_log_106",
+        assetName: "YOYO奇境森林海报_精修",
+        mediaType: "image",
+        materialId: "MAT_261204_049",
+        barcode: "6941856940119",
+        thumbUrl: "./login-assets-v4/carousel-fairy-tale.png",
+        spec: "1080×1080 · 1:1",
+        specIssue: false,
+        accountName: "【011】名创优品科技主户",
+        planName: "【盲盒】YOYO萌动心愿乘方主力",
+        modeLabel: "商品乘方",
+        imageId: "7398410992817364",
+        triggerLabel: "自动推送",
+        status: "pushed",
+        reason: "",
+        time: "2026-12-04 09:40"
+      },
       {
         id: "qc_log_104",
         assetName: "夏日萌兔盲盒主图",
@@ -299,6 +376,42 @@
         status: "pushed",
         reason: "",
         time: "2026-12-02 15:20"
+      },
+      {
+        id: "qc_log_100",
+        assetName: "复古智能手表主图_精修",
+        mediaType: "image",
+        materialId: "MAT_261128_012",
+        barcode: "6941856930882",
+        thumbUrl: "./watch-product.png",
+        spec: "1024×1024 · 1:1",
+        specIssue: false,
+        accountName: "【008】名创优品直客主户",
+        planName: "【日百】气囊按摩梳乘方计划",
+        modeLabel: "商品乘方",
+        imageId: "7398409112834510",
+        triggerLabel: "手动推送",
+        status: "pushed",
+        reason: "",
+        time: "2026-11-28 14:10"
+      },
+      {
+        id: "qc_log_099",
+        assetName: "家居生活场景氛围图",
+        mediaType: "image",
+        materialId: "MAT_261125_008",
+        barcode: "6941856920514",
+        thumbUrl: "./login-assets-v2/home.png",
+        spec: "1080×1440 · 3:4",
+        specIssue: false,
+        accountName: "【015】名创香氛生活专卖户",
+        planName: "【香薰】卧室治愈香薰乘方计划",
+        modeLabel: "商品乘方",
+        imageId: "7398408771920411",
+        triggerLabel: "自动推送",
+        status: "pushed",
+        reason: "",
+        time: "2026-11-25 16:35"
       }
     ]
   };
@@ -325,7 +438,9 @@
           const legacy = JSON.parse(legacyRaw);
           const fresh = JSON.parse(JSON.stringify(DEFAULT_DATA));
           if (Array.isArray(legacy?.accounts) && legacy.accounts.length) fresh.accounts = legacy.accounts;
-          if (legacy?.agentConfigs && typeof legacy.agentConfigs === "object") fresh.agentConfigs = legacy.agentConfigs;
+          if (legacy?.agentConfigs && typeof legacy.agentConfigs === "object") {
+            fresh.agentConfigs = { ...legacy.agentConfigs, ...fresh.agentConfigs };
+          }
           return fresh;
         }
       }
@@ -526,11 +641,17 @@
       state.agentConfigs[key] = {
         enabled: false,
         trigger: "on_approve",
+        scheduleType: "daily",
+        scheduleTime: "20:00",
+        scheduleDatetime: "2026-12-05T09:00",
         accountIds: defaultAccId ? [defaultAccId] : [],
         boundPlanIds: defaultPlans[0] ? [defaultPlans[0].adId] : []
       };
     }
     const cfg = state.agentConfigs[key];
+    if (!cfg.scheduleType) cfg.scheduleType = "daily";
+    if (!cfg.scheduleTime) cfg.scheduleTime = "20:00";
+    if (!cfg.scheduleDatetime) cfg.scheduleDatetime = "2026-12-05T09:00";
     if (!Array.isArray(cfg.boundPlanIds)) {
       cfg.boundPlanIds = cfg.boundPlanId ? [cfg.boundPlanId] : [];
     }
@@ -538,6 +659,93 @@
       cfg.accountIds = cfg.accountId ? [cfg.accountId] : (state.accounts[0] ? [state.accounts[0].id] : []);
     }
     return cfg;
+  }
+
+  function formatScheduleLabel(cfg) {
+    if (!cfg || cfg.trigger !== "scheduled") return "";
+    if (cfg.scheduleType === "once" && cfg.scheduleDatetime) {
+      return cfg.scheduleDatetime.replace("T", " ");
+    }
+    return `每天 ${cfg.scheduleTime || "20:00"}`;
+  }
+
+  function computeScheduledAtText(cfg) {
+    if (!cfg) return nowText();
+    if (cfg.scheduleType === "once" && cfg.scheduleDatetime) {
+      return cfg.scheduleDatetime.replace("T", " ");
+    }
+    const d = new Date();
+    const pad = n => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${cfg.scheduleTime || "20:00"}`;
+  }
+
+  function folderConfigKey(folderId) {
+    return `folder:${folderId}`;
+  }
+
+  function folderBadgeHtml(folderId, folderName) {
+    if (!folderId) return "";
+    const key = folderConfigKey(folderId);
+    const cfg = getAgentConfig(key);
+    const enabled = Boolean(cfg && cfg.enabled);
+    const plansMap = getAllPlansMap();
+    const selectedPlans = (cfg.boundPlanIds || []).map(id => plansMap.get(id)).filter(Boolean);
+    const isScheduled = cfg.trigger === "scheduled";
+    const isMaterialOnly = cfg.trigger === "material_only";
+    const modeTagClass = isScheduled ? "is-scheduled" : "is-auto";
+    const modeTagText = isScheduled
+      ? `定时 · ${formatScheduleLabel(cfg)}`
+      : isMaterialOnly
+        ? "同步千川素材库"
+        : "过审自动推千川";
+    const planText = isMaterialOnly
+      ? `目标账户：${(cfg.accountIds || []).length || 1} 个千川户`
+      : selectedPlans.length === 0
+        ? "暂未绑定计划"
+        : selectedPlans.length === 1
+          ? selectedPlans[0].name
+          : `${selectedPlans[0].name} 等 ${selectedPlans.length} 条计划`;
+    const fullPlansTitle = selectedPlans.map(p => p.name).join("、") || planText;
+
+    return `
+      <label class="qc-folder-top-switch" data-qc-folder-switch title="${enabled ? "关闭千川自动投放（仅保留内部审核）" : "开启千川自动投放"}">
+        <span class="qc-folder-switch-label">千川</span>
+        <span class="qc-switch is-sm">
+          <input type="checkbox" data-qc-agent-field="enabled" data-qc-agent-key="${esc(key)}" ${enabled ? "checked" : ""} />
+          <span class="qc-switch-slider"></span>
+        </span>
+      </label>
+      <div class="qc-folder-rule-summary">
+        <div class="qc-folder-rule-row">
+          ${enabled
+            ? `<span class="qc-folder-mode-tag ${modeTagClass}">${esc(modeTagText)}</span>`
+            : `<span class="qc-folder-mode-tag is-off">未开启自动推</span>`
+          }
+          <button type="button" class="qc-folder-push-link" data-qc-folder-push-review="${esc(folderId)}" data-qc-folder-name="${esc(folderName || "")}">推送审核</button>
+          ${enabled ? `<button type="button" class="qc-folder-edit-link" data-qc-folder-config="${esc(folderId)}" data-qc-folder-name="${esc(folderName || "")}">修改规则</button>` : ""}
+        </div>
+        ${enabled ? `<div class="qc-folder-plan-line" title="${esc(fullPlansTitle)}">计划：${esc(planText)}</div>` : ""}
+      </div>
+    `;
+  }
+
+  function folderToolbarHtml(folderId, folderName) {
+    if (!folderId || folderId === "root") return "";
+    const key = folderConfigKey(folderId);
+    const cfg = getAgentConfig(key);
+    if (!cfg || !cfg.enabled) return "";
+    const plansMap = getAllPlansMap();
+    const selectedPlans = (cfg.boundPlanIds || []).map(id => plansMap.get(id)).filter(Boolean);
+    const scheduleText = cfg.trigger === "scheduled" ? ` · ${formatScheduleLabel(cfg)}` : "";
+    const summaryText = cfg.trigger === "material_only"
+      ? `同步 ${(cfg.accountIds || []).length || 1} 个千川户`
+      : `已绑 ${selectedPlans.length} 条计划${scheduleText}`;
+
+    return `
+      <button type="button" class="qc-folder-bar-cfg" data-qc-open-agent-modal data-qc-agent-key="${esc(key)}" data-qc-modal-title="文件夹「${esc(folderName || "当前文件夹")}」千川投放规则">
+        ${esc(summaryText)} <span aria-hidden="true">›</span>
+      </button>
+    `;
   }
 
   /* ========================================================================
@@ -603,14 +811,14 @@
      二、Agent 右侧设置面板（极简摘要卡 + 多账户×多计划级联弹窗）
      ======================================================================== */
   let agentModalDraft = null;
+  let agentModalTargetKey = "";
   let agentModalActiveAccountId = "";
   let agentPlanSearchKeyword = "";
+  let agentPlanBarcodeFilter = "";
 
-  function syncAgentPanel() {
-    const mount = document.querySelector("#agentQianchuanConfigMount");
+  function renderAgentCardInto(mount, agentKey, isVideoCapsule) {
     if (!mount) return;
-    const agentName = getCurrentAgentName();
-    const cfg = getAgentConfig(agentName);
+    const cfg = getAgentConfig(agentKey);
     const plansMap = getAllPlansMap();
     const selectedPlans = (cfg.boundPlanIds || []).map(id => plansMap.get(id)).filter(Boolean);
     const selectedAccIds = cfg.trigger === "material_only"
@@ -632,15 +840,39 @@
           ? selectedPlans[0].name
           : `共 ${selectedPlans.length} 条计划（${selectedPlans[0].name} 等）`;
 
+    if (isVideoCapsule) {
+      const compactSummary = cfg.trigger === "material_only"
+        ? (selectedAccIds.length ? `同步 ${selectedAccIds.length} 个账户` : "去配置")
+        : (selectedPlans.length ? `已选 ${selectedPlans.length} 条计划` : "去配置");
+      mount.innerHTML = `
+        <div class="qc-video-capsule-block" data-qc-agent-card data-qc-agent-key="${esc(agentKey)}">
+          <div class="video-capsule-row">
+            <span class="video-capsule-label">千川自动投放</span>
+            <label class="qc-switch" title="开启或关闭千川自动投放">
+              <input type="checkbox" data-qc-agent-field="enabled" data-qc-agent-key="${esc(agentKey)}" ${cfg.enabled ? "checked" : ""} />
+              <span class="qc-switch-slider"></span>
+            </label>
+          </div>
+          ${cfg.enabled ? `
+            <button class="qc-video-config-row" type="button" data-qc-open-agent-modal data-qc-agent-key="${esc(agentKey)}">
+              <span>投放规则配置</span>
+              <span class="qc-video-config-val">${esc(compactSummary)} <span aria-hidden="true">›</span></span>
+            </button>
+          ` : ""}
+        </div>
+      `;
+      return;
+    }
+
     mount.innerHTML = `
-      <div class="qc-agent-card" data-qc-agent-card>
+      <div class="qc-agent-card" data-qc-agent-card data-qc-agent-key="${esc(agentKey)}">
         <div class="qc-agent-head">
           <div class="qc-agent-head-title">
             <strong>千川自动投放 <span class="qc-tag is-purple">Agent 专属</span></strong>
             <span>不同品配不同计划，过审自动入池</span>
           </div>
           <label class="qc-switch" title="开启或关闭此 Agent 的千川自动投放">
-            <input type="checkbox" data-qc-agent-field="enabled" ${cfg.enabled ? "checked" : ""} />
+            <input type="checkbox" data-qc-agent-field="enabled" data-qc-agent-key="${esc(agentKey)}" ${cfg.enabled ? "checked" : ""} />
             <span class="qc-switch-slider"></span>
           </label>
         </div>
@@ -651,25 +883,50 @@
             <div><strong>时机：</strong>${esc(triggerShort)}</div>
             <div><strong>计划：</strong>${esc(planShort)}</div>
           </div>
-          <button class="btn qc-agent-config-btn" type="button" data-qc-open-agent-modal>⚙ 配置投放规则</button>
+          <button class="btn qc-agent-config-btn" type="button" data-qc-open-agent-modal data-qc-agent-key="${esc(agentKey)}">⚙ 配置投放规则</button>
         </div>
       </div>
     `;
   }
 
-  function openAgentConfigModal() {
+  function syncAgentPanel() {
+    renderAgentCardInto(document.querySelector("#agentQianchuanConfigMount"), getCurrentAgentName(), false);
+    renderAgentCardInto(document.querySelector("#videoAgentQianchuanConfigMount"), "视频创作 Agent", true);
+  }
+
+  function openAgentConfigModal(agentKey, customTitle) {
     ensureModals();
-    const cfg = getAgentConfig();
+    agentModalTargetKey = agentKey || getCurrentAgentName();
+    const cfg = getAgentConfig(agentModalTargetKey);
     agentModalDraft = JSON.parse(JSON.stringify(cfg));
     if (!Array.isArray(agentModalDraft.boundPlanIds)) agentModalDraft.boundPlanIds = [];
     if (!Array.isArray(agentModalDraft.accountIds)) agentModalDraft.accountIds = [];
+    if (!agentModalDraft.scheduleType) agentModalDraft.scheduleType = "daily";
+    if (!agentModalDraft.scheduleTime) agentModalDraft.scheduleTime = "20:00";
+    if (!agentModalDraft.scheduleDatetime) agentModalDraft.scheduleDatetime = "2026-12-05T09:00";
     const firstActiveAcc = agentModalDraft.accountIds[0] || state.accounts[0]?.id || "";
     agentModalActiveAccountId = state.accounts.some(a => a.id === firstActiveAcc)
       ? firstActiveAcc
       : (state.accounts[0]?.id || "");
     agentPlanSearchKeyword = "";
+    agentPlanBarcodeFilter = "";
+    const titleEl = document.querySelector("#qcAgentConfigModalTitle");
+    if (titleEl) {
+      titleEl.textContent = customTitle || (agentModalTargetKey.startsWith("folder:") ? "配置文件夹千川投放规则" : "配置千川自动投放规则");
+    }
     renderAgentConfigModalBody();
     document.querySelector("#qcAgentConfigModal").classList.add("show");
+  }
+
+  function openFolderConfigModal(folderId, folderName) {
+    if (!folderId) return;
+    const key = folderConfigKey(folderId);
+    const cfg = getAgentConfig(key);
+    if (!cfg.enabled) {
+      cfg.enabled = true;
+      saveState();
+    }
+    openAgentConfigModal(key, `文件夹「${folderName || "外部素材"}」千川投放规则`);
   }
 
   function renderAgentConfigModalBody() {
@@ -687,8 +944,23 @@
 
     const activeAcc = getAccount(agentModalActiveAccountId);
     const activePlans = getAllPlansForAccount(agentModalActiveAccountId);
+    const availableBarcodes = [];
+    const seenBarcodes = new Set();
+    activePlans.forEach(p => {
+      if (p.barcode && !seenBarcodes.has(p.barcode)) {
+        seenBarcodes.add(p.barcode);
+        availableBarcodes.push({ barcode: p.barcode, productName: p.productName || "" });
+      }
+    });
+    if (agentPlanBarcodeFilter && !seenBarcodes.has(agentPlanBarcodeFilter)) {
+      agentPlanBarcodeFilter = "";
+    }
     const kw = agentPlanSearchKeyword.trim().toLowerCase();
-    const filteredPlans = activePlans.filter(p => !kw || `${p.name} ${p.productName} ${p.adId} ${p.modeLabel}`.toLowerCase().includes(kw));
+    const filteredPlans = activePlans.filter(p => {
+      if (agentPlanBarcodeFilter && p.barcode !== agentPlanBarcodeFilter) return false;
+      if (kw && !`${p.name} ${p.barcode || ""} ${p.productName} ${p.adId} ${p.modeLabel}`.toLowerCase().includes(kw)) return false;
+      return true;
+    });
 
     // 计算每个账户已勾选的计划数
     const planCountByAcc = {};
@@ -709,13 +981,26 @@
     body.innerHTML = `
       <div class="qc-form-item">
         <label>触发时机</label>
-        <select data-qc-modal-agent-field="trigger">
-          <option value="on_approve" ${d.trigger === "on_approve" ? "selected" : ""}>审核通过后自动推送计划（推荐）</option>
-          <option value="material_only" ${d.trigger === "material_only" ? "selected" : ""}>过审后仅同步至千川素材库</option>
-        </select>
+        <div class="qc-trigger-row">
+          <select data-qc-modal-agent-field="trigger" style="flex:1;min-width:220px;">
+            <option value="on_approve" ${d.trigger === "on_approve" ? "selected" : ""}>审核通过后立即自动推送（推荐）</option>
+            <option value="scheduled" ${d.trigger === "scheduled" ? "selected" : ""}>审核通过后定时推送（设定时间）</option>
+            <option value="material_only" ${d.trigger === "material_only" ? "selected" : ""}>过审后仅同步至千川素材库</option>
+          </select>
+          ${d.trigger === "scheduled" ? `
+            <select data-qc-modal-agent-field="scheduleType" style="width:136px;flex-shrink:0;" aria-label="定时周期">
+              <option value="daily" ${d.scheduleType !== "once" ? "selected" : ""}>每天固定时间</option>
+              <option value="once" ${d.scheduleType === "once" ? "selected" : ""}>指定日期时间</option>
+            </select>
+            ${d.scheduleType === "once"
+              ? `<input type="datetime-local" data-qc-modal-agent-field="scheduleDatetime" value="${esc(d.scheduleDatetime || "2026-12-05T09:00")}" style="width:186px;flex-shrink:0;" aria-label="指定推送日期时间" />`
+              : `<input type="time" data-qc-modal-agent-field="scheduleTime" value="${esc(d.scheduleTime || "20:00")}" style="width:124px;flex-shrink:0;" aria-label="每日推送时间" />`
+            }
+          ` : ""}
+        </div>
       </div>
 
-      ${d.trigger === "on_approve" ? `
+      ${d.trigger !== "material_only" ? `
         <div class="qc-form-item">
           <label>选择千川账户与目标投放计划（支持跨账户多选）</label>
           <div class="qc-cascade-box">
@@ -748,8 +1033,12 @@
                   <button type="button" class="link-btn" style="font-size:12px;color:#64748b;" data-qc-plan-clear-all>清空</button>
                 </div>
               </div>
-              <div class="qc-plan-picker-head">
-                <input type="search" placeholder="搜索本账户下的计划名称、商品名或 ID" value="${esc(agentPlanSearchKeyword)}" data-qc-agent-plan-search />
+              <div class="qc-plan-picker-head" style="display:flex;gap:8px;">
+                <select style="width:176px;flex-shrink:0;height:32px;border:1px solid #dce1ec;border-radius:7px;padding:0 8px;font-size:12px;color:#334155;background:#ffffff;" data-qc-agent-barcode-filter aria-label="按69码筛选计划">
+                  <option value="">全部 69 码（${availableBarcodes.length}）</option>
+                  ${availableBarcodes.map(b => `<option value="${esc(b.barcode)}" ${b.barcode === agentPlanBarcodeFilter ? "selected" : ""}>${esc(b.barcode)} · ${esc(b.productName.slice(0, 8))}</option>`).join("")}
+                </select>
+                <input type="search" style="flex:1;min-width:0;" placeholder="搜索计划名称、69码、商品名或 ID" value="${esc(agentPlanSearchKeyword)}" data-qc-agent-plan-search />
               </div>
               <div class="qc-plan-picker-list" style="max-height:220px;">
                 ${filteredPlans.length ? filteredPlans.map(p => {
@@ -766,6 +1055,7 @@
                             <span>${esc(p.name)}</span>
                           </div>
                           <div class="qc-plan-option-sub">
+                            ${p.barcode ? `<span class="qc-mono" style="color:#5b4bff;margin-right:6px;">69码：${esc(p.barcode)}</span>` : ""}
                             ${hasTitle
                               ? `计划标题：${esc(p.planTitle)}`
                               : `<span style="color:#c2410c;font-weight:500;">当前计划未配置标题，请先在下方填写标题后方可选择</span>`
@@ -823,16 +1113,33 @@
      三、流转中心：过审自动推送提示条 + 通过回调（支持多账户多计划）
      ======================================================================== */
   function resolveRouteForRecord(record) {
-    const cfg = getAgentConfig(record?.agentName || "电商内容创作 Agent");
+    // 优先级：1. 本次提审临时指定的计划与定时 > 2. 所属文件夹默认规则 > 3. 来源 Agent 规则
+    let cfg = null;
+    let sourceFolderName = record?.materialFolderName || "";
+    let isTempOverride = false;
+    if (record?.qcRuleOverride && typeof record.qcRuleOverride === "object") {
+      if (!record.qcRuleOverride.enabled) return null;
+      cfg = record.qcRuleOverride;
+      isTempOverride = true;
+    }
+    if (!cfg && record?.materialFolderId && record.materialFolderId !== "root") {
+      const folderCfg = state.agentConfigs[folderConfigKey(record.materialFolderId)];
+      if (folderCfg && folderCfg.enabled) {
+        cfg = folderCfg;
+      }
+    }
+    if (!cfg) {
+      cfg = getAgentConfig(record?.agentName || "电商内容创作 Agent");
+    }
     if (!cfg.enabled) return null;
     const plansMap = getAllPlansMap();
-    const barcode = inferBarcodeFromAsset(record, record?.kind || "image", 0) || "6941856910281";
     const plans = (cfg.boundPlanIds || []).map(id => plansMap.get(id)).filter(Boolean);
+    const barcode = plans[0]?.barcode || inferBarcodeFromAsset(record, record?.kind || "image", 0) || "6941856910281";
     const accIds = cfg.trigger === "material_only"
       ? (cfg.accountIds || [])
       : [...new Set(plans.map(p => p.accountId))];
     const acc = getAccount(accIds[0]);
-    return { cfg, acc, accIds, barcode, plans, plan: plans[0] || null };
+    return { cfg, acc, accIds, barcode, plans, plan: plans[0] || null, sourceFolderName, isTempOverride };
   }
 
   function reviewCardHintHtml(record) {
@@ -841,78 +1148,103 @@
     if (record.status === "approved" && existing?.status === "pushed") {
       return `<div class="qc-review-hint is-done"><span>✓</span><span>已自动推千川：${esc(existing.accountName)} · ${esc(existing.planName)}</span></div>`;
     }
+    if (record.status === "approved" && existing?.status === "scheduled") {
+      return `<div class="qc-review-hint is-done"><span>⏱</span><span>已加入千川定时推送（${esc(existing.scheduledAt || "")}）：${esc(existing.planName)}</span></div>`;
+    }
     if (record.status !== "pending") return "";
     const route = resolveRouteForRecord(record);
     if (!route || !route.acc) return "";
+    const prefix = route.isTempOverride
+      ? "临时指定 · "
+      : (route.sourceFolderName ? `文件夹「${route.sourceFolderName}」· ` : "");
     if (route.cfg.trigger === "material_only") {
-      return `<div class="qc-review-hint"><span>⚡</span><span>过审自动同步至千川素材库：${esc(route.acc.name)}</span></div>`;
+      return `<div class="qc-review-hint"><span>⚡</span><span>${esc(prefix)}过审同步至千川素材库：${esc(route.acc.name)}</span></div>`;
     }
     if (!route.plans.length) return "";
     const label = route.plans.length > 1
       ? `${route.plans[0].name} 等 ${route.plans.length} 条计划`
       : route.plans[0].name;
-    return `<div class="qc-review-hint"><span>⚡</span><span>过审自动推千川：${esc(route.acc.name)} · ${esc(label)}</span></div>`;
+    if (route.cfg.trigger === "scheduled") {
+      return `<div class="qc-review-hint"><span>⏱</span><span>${esc(prefix)}过审后 ${esc(formatScheduleLabel(route.cfg))} 定时推千川：${esc(label)}</span></div>`;
+    }
+    return `<div class="qc-review-hint"><span>⚡</span><span>${esc(prefix)}过审自动推千川：${esc(route.acc.name)} · ${esc(label)}</span></div>`;
   }
 
   function onReviewApproved(records) {
     if (!Array.isArray(records) || !records.length) return 0;
     let pushedCount = 0;
+    let scheduledCount = 0;
     const planNames = new Set();
+    let firstScheduleStr = "";
     records.forEach(record => {
       if (!record || record.publicAssetId) return;
       const route = resolveRouteForRecord(record);
-      if (!route || !route.acc || !route.plan) return;
-      const imageId = generateQcMaterialId();
+      if (!route || !route.acc) return;
+      if (route.cfg.trigger !== "material_only" && !route.plan) return;
+      const isScheduled = route.cfg.trigger === "scheduled";
+      const imageId = isScheduled ? "" : generateQcMaterialId();
       const materialId = generateLocalMaterialId();
       const time = nowText();
+      const scheduledAt = isScheduled ? computeScheduledAtText(route.cfg) : "";
+      const planName = route.cfg.trigger === "material_only" ? "千川素材库" : route.plan.name;
       const modeLabel = route.cfg.trigger === "material_only"
         ? "仅同步千川素材库"
-        : `${route.plan.modeLabel} · 追加素材`;
+        : `${route.plan.modeLabel}`;
       state.assetDeliveries[record.title] = {
-        status: "pushed",
+        status: isScheduled ? "scheduled" : "pushed",
         accountId: route.acc.id,
         accountName: route.acc.name,
-        planId: route.plan.adId,
-        planName: route.plan.name,
-        modeLabel: route.plan.modeLabel,
+        planId: route.plan?.adId || "",
+        planName,
+        modeLabel: route.plan?.modeLabel || "素材库",
         imageId,
+        scheduledAt,
         pushedAt: time,
         reason: ""
       };
       state.logs.unshift({
         id: `qc_log_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
-        assetName: record.title || "AI 生成素材",
+        assetName: record.title || "素材",
+        mediaType: record.kind === "video" ? "video" : "image",
         materialId,
         barcode: route.barcode,
         thumbUrl: record.image || resolveFallbackThumb(record.title),
-        spec: "1024 × 1024 · 1:1",
-        requiredSpec: "1:1 · ≥800×800",
-        targetWidth: 1024,
-        targetHeight: 1024,
-        targetRatio: "1:1",
+        spec: "1080×1080 · 1:1",
         specIssue: false,
         accountName: route.acc.name,
-        planName: route.plan.name,
+        planName,
         modeLabel,
         imageId,
-        triggerLabel: "审核通过自动推",
-        status: "pushed",
+        triggerLabel: isScheduled ? "定时推送" : "自动推送",
+        status: isScheduled ? "scheduled" : "pushed",
+        scheduledAt,
         reason: "",
         time
       });
-      route.plan.materialCount = (route.plan.materialCount || 0) + 1;
-      planNames.add(route.plan.name);
-      pushedCount += 1;
+      if (route.plan) route.plan.materialCount = (route.plan.materialCount || 0) + 1;
+      planNames.add(planName);
+      if (isScheduled) {
+        scheduledCount += 1;
+        if (!firstScheduleStr) firstScheduleStr = scheduledAt;
+      } else {
+        pushedCount += 1;
+      }
     });
-    if (pushedCount) {
+    if (pushedCount || scheduledCount) {
       saveState();
       if (typeof window.renderAssets === "function") window.renderAssets();
+      renderReviewLogsPane();
+      updateLogsToolbarBtn();
       const firstPlan = [...planNames][0] || "千川计划";
       setTimeout(() => {
-        toast(`已自动推送 ${pushedCount} 个过审素材至千川「${firstPlan}」`);
+        if (scheduledCount && !pushedCount) {
+          toast(`已审核通过，${scheduledCount} 个素材已加入千川定时推送（预计 ${firstScheduleStr}）。`);
+        } else {
+          toast(`已自动推送 ${pushedCount + scheduledCount} 个过审素材至千川「${firstPlan}」`);
+        }
       }, 260);
     }
-    return pushedCount;
+    return pushedCount + scheduledCount;
   }
 
   /* ========================================================================
@@ -1014,6 +1346,29 @@
     if (!document.querySelector("#qcReplaceFileInput")) {
       document.body.insertAdjacentHTML("beforeend", `<input id="qcReplaceFileInput" type="file" accept="image/*,video/*" hidden />`);
     }
+    if (!document.querySelector("#qcBatchReviewModal")) {
+      document.body.insertAdjacentHTML("beforeend", `
+        <div class="qc-modal-mask" id="qcBatchReviewModal" role="dialog" aria-modal="true" aria-labelledby="qcBatchReviewTitle">
+          <div class="qc-modal" style="width:min(760px,100%);">
+            <div class="qc-modal-head">
+              <div>
+                <h2 id="qcBatchReviewTitle">推送审核</h2>
+                <p id="qcBatchReviewSubtitle"></p>
+              </div>
+              <button class="qc-modal-close" type="button" data-qc-close-batch-review aria-label="关闭">✕</button>
+            </div>
+            <div class="qc-modal-body" id="qcBatchReviewBody"></div>
+            <div class="qc-modal-foot">
+              <span class="qc-foot-hint" id="qcBatchReviewFootHint"></span>
+              <div class="qc-foot-actions">
+                <button class="btn" type="button" data-qc-close-batch-review>取消</button>
+                <button class="btn btn-primary" type="button" id="qcConfirmBatchReviewBtn">确认推送审核</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `);
+    }
     if (!document.querySelector("#qcAgentConfigModal")) {
       document.body.insertAdjacentHTML("beforeend", `
         <div class="qc-modal-mask" id="qcAgentConfigModal" role="dialog" aria-modal="true" aria-labelledby="qcAgentConfigModalTitle">
@@ -1091,6 +1446,7 @@
   function buildLogsTableHtml() {
     const allCount = state.logs.length;
     const pushedCount = state.logs.filter(l => l.status === "pushed").length;
+    const scheduledCount = state.logs.filter(l => l.status === "scheduled").length;
     const failedCount = failedLogCount();
     const kw = logsSearchKeyword.trim().toLowerCase();
     const filtered = state.logs.filter(l => {
@@ -1127,6 +1483,9 @@
           <button type="button" class="qc-logs-pill ${logsFilterStatus === "pushed" ? "is-active" : ""}" data-qc-status-pill="pushed">
             已推千川 <span class="qc-pill-num">${pushedCount}</span>
           </button>
+          <button type="button" class="qc-logs-pill ${logsFilterStatus === "scheduled" ? "is-active" : ""}" data-qc-status-pill="scheduled">
+            待定时推送 <span class="qc-pill-num">${scheduledCount}</span>
+          </button>
           <button type="button" class="qc-logs-pill is-danger ${logsFilterStatus === "failed" ? "is-active" : ""}" data-qc-status-pill="failed">
             异常待处理 <span class="qc-pill-num">${failedCount}</span>
           </button>
@@ -1155,6 +1514,7 @@
           <select class="qc-logs-select" data-qc-logs-trigger-select aria-label="推送方式筛选">
             <option value="all" ${logsFilterTrigger === "all" ? "selected" : ""}>全部推送方式</option>
             <option value="自动推送" ${logsFilterTrigger === "自动推送" ? "selected" : ""}>自动推送</option>
+            <option value="定时推送" ${logsFilterTrigger === "定时推送" ? "selected" : ""}>定时推送</option>
             <option value="手动推送" ${logsFilterTrigger === "手动推送" ? "selected" : ""}>手动推送</option>
           </select>
         </div>
@@ -1181,7 +1541,8 @@
                 const matId = log.imageId || log.materialId || "MAT_261203_001";
                 const specText = log.spec || "1024×1024 · 1:1";
                 const specClass = log.specIssue ? "is-bad" : (log.replaced ? "is-fixed" : "");
-                const isFailed = log.status !== "pushed";
+                const isFailed = log.status === "failed";
+                const isScheduled = log.status === "scheduled";
 
                 return `
                   <tr class="${isFailed ? "is-failed-row" : ""}">
@@ -1222,11 +1583,8 @@
                     </td>
                     <td>
                       <div class="qc-status-cell">
-                        ${!isFailed
+                        ${isFailed
                           ? `<div class="qc-status-head">
-                               <span class="qc-status-dot-badge is-pushed">已推送</span>
-                             </div>`
-                          : `<div class="qc-status-head">
                                <span class="qc-status-dot-badge is-failed">推送失败</span>
                              </div>
                              <div class="qc-error-box ${log.replaced ? "is-ready" : ""}">
@@ -1234,13 +1592,21 @@
                                  ? `已替换新素材，点击右侧「重推」即可重新提交`
                                  : esc(log.reason)}
                              </div>`
+                          : isScheduled
+                            ? `<div class="qc-status-head">
+                                 <span class="qc-status-dot-badge is-scheduled">待定时推送</span>
+                               </div>
+                               <div class="qc-scheduled-sub">预计 ${esc(log.scheduledAt || "20:00")} 自动推送</div>`
+                            : `<div class="qc-status-head">
+                                 <span class="qc-status-dot-badge is-pushed">已推送</span>
+                               </div>`
                         }
                       </div>
                     </td>
                     <td>
                       <div class="qc-time-cell">
                         <span class="qc-time-str">${esc(log.time)}</span>
-                        <span class="qc-tag is-purple">${esc(log.triggerLabel)}</span>
+                        <span class="qc-tag ${isScheduled ? "is-blue" : "is-purple"}">${esc(log.triggerLabel)}</span>
                       </div>
                     </td>
                     <td style="text-align:right;padding-right:20px;">
@@ -1248,6 +1614,7 @@
                         <button class="qc-act-btn" type="button" data-qc-download-log="${esc(log.id)}" title="下载素材到本地">⇩ 下载</button>
                         <button class="qc-act-btn is-replace" type="button" data-qc-replace-log="${esc(log.id)}" title="直接选择本地图片或视频替换">⇄ 替换</button>
                         ${isFailed ? `<button class="qc-act-btn is-retry" type="button" data-qc-retry-log="${esc(log.id)}" title="重新推送到千川">↻ 重推</button>` : ""}
+                        ${isScheduled ? `<button class="qc-act-btn is-retry" type="button" data-qc-push-now-log="${esc(log.id)}" title="不等定时，立即推送到千川">立即推送</button>` : ""}
                       </div>
                     </td>
                   </tr>
@@ -1398,10 +1765,239 @@
         set.add(adId);
         agentModalDraft.boundPlanIds = [...set];
       }
+      if (batchReviewState?.draft) {
+        const set = new Set(batchReviewState.draft.boundPlanIds || []);
+        set.add(adId);
+        batchReviewState.draft.boundPlanIds = [...set];
+      }
       saveState();
       renderAgentConfigModalBody();
+      renderBatchReviewModalBody();
       toast("已补充计划标题，并已自动选中该计划。");
     }
+  }
+
+  let batchReviewState = null;
+
+  function buildQuickDatetime(daysOffset, hourStr) {
+    const d = new Date();
+    d.setDate(d.getDate() + daysOffset);
+    const pad = n => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${hourStr}`;
+  }
+
+  function openBatchReviewModal({ entries, reviewerName, folderId, folderName, onConfirm }) {
+    ensureModals();
+    const imgCount = (entries || []).filter(e => e.kind === "image").length;
+    const vidCount = (entries || []).filter(e => e.kind === "video").length;
+    const parts = [];
+    if (imgCount) parts.push(`${imgCount} 张图片`);
+    if (vidCount) parts.push(`${vidCount} 个视频`);
+
+    const folderCfg = folderId && folderId !== "root" ? state.agentConfigs[folderConfigKey(folderId)] : null;
+    const inherited = Boolean(folderCfg && folderCfg.enabled);
+    const folderExplicitlyOff = Boolean(folderCfg && !folderCfg.enabled);
+    const defaultAccId = state.accounts[0]?.id || "";
+    const defaultPlans = getAllPlansForAccount(defaultAccId).filter(p => String(p.planTitle || "").trim());
+
+    const draft = inherited
+      ? {
+          enabled: true,
+          trigger: folderCfg.trigger === "material_only" ? "on_approve" : (folderCfg.trigger || "on_approve"),
+          scheduleType: "once",
+          scheduleDatetime: folderCfg.trigger === "scheduled" && folderCfg.scheduleType === "once"
+            ? (folderCfg.scheduleDatetime || buildQuickDatetime(0, "20:00"))
+            : buildQuickDatetime(0, folderCfg.scheduleTime || "20:00"),
+          accountIds: [...(folderCfg.accountIds || [])],
+          boundPlanIds: [...(folderCfg.boundPlanIds || [])]
+        }
+      : {
+          enabled: !folderExplicitlyOff,
+          trigger: "scheduled",
+          scheduleType: "once",
+          scheduleDatetime: buildQuickDatetime(0, "20:00"),
+          accountIds: defaultAccId ? [defaultAccId] : [],
+          boundPlanIds: defaultPlans[0] ? [defaultPlans[0].adId] : []
+        };
+
+    const firstAcc = draft.accountIds[0] || defaultAccId;
+    batchReviewState = {
+      entries: entries || [],
+      reviewerName: reviewerName || "审核主管",
+      folderId: folderId || "root",
+      folderName: folderName || "",
+      inherited,
+      activeAccountId: state.accounts.some(a => a.id === firstAcc) ? firstAcc : defaultAccId,
+      searchKeyword: "",
+      barcodeFilter: "",
+      draft,
+      onConfirm
+    };
+
+    const sub = document.querySelector("#qcBatchReviewSubtitle");
+    if (sub) {
+      sub.textContent = `已选 ${entries.length} 个素材（${parts.join(" · ") || `${entries.length} 个`}） · 审核人：${batchReviewState.reviewerName}`;
+    }
+    renderBatchReviewModalBody();
+    document.querySelector("#qcBatchReviewModal")?.classList.add("show");
+  }
+
+  function renderBatchReviewModalBody() {
+    const body = document.querySelector("#qcBatchReviewBody");
+    const footHint = document.querySelector("#qcBatchReviewFootHint");
+    if (!body || !batchReviewState) return;
+    const st = batchReviewState;
+    const d = st.draft;
+    const plansMap = getAllPlansMap();
+    d.boundPlanIds = (d.boundPlanIds || []).filter(id => plansMap.has(id));
+
+    if (!state.accounts.some(a => a.id === st.activeAccountId)) {
+      st.activeAccountId = state.accounts[0]?.id || "";
+    }
+    const activeAcc = getAccount(st.activeAccountId);
+    const activePlans = getAllPlansForAccount(st.activeAccountId);
+
+    const availableBarcodes = [];
+    const seenBarcodes = new Set();
+    activePlans.forEach(p => {
+      if (p.barcode && !seenBarcodes.has(p.barcode)) {
+        seenBarcodes.add(p.barcode);
+        availableBarcodes.push({ barcode: p.barcode, productName: p.productName || "" });
+      }
+    });
+    if (st.barcodeFilter && !seenBarcodes.has(st.barcodeFilter)) st.barcodeFilter = "";
+
+    const kw = st.searchKeyword.trim().toLowerCase();
+    const filteredPlans = activePlans.filter(p => {
+      if (st.barcodeFilter && p.barcode !== st.barcodeFilter) return false;
+      if (kw && !`${p.name} ${p.barcode || ""} ${p.productName} ${p.adId}`.toLowerCase().includes(kw)) return false;
+      return true;
+    });
+
+    const planCountByAcc = {};
+    d.boundPlanIds.forEach(pid => {
+      const p = plansMap.get(pid);
+      if (p) planCountByAcc[p.accountId] = (planCountByAcc[p.accountId] || 0) + 1;
+    });
+
+    const today20 = buildQuickDatetime(0, "20:00");
+    const tomorrow09 = buildQuickDatetime(1, "09:00");
+
+    if (footHint) {
+      footHint.textContent = d.enabled
+        ? `仅对本次提交的 ${st.entries.length} 个素材生效，不影响文件夹原规则（已选 ${d.boundPlanIds.length} 条计划）`
+        : `本次仅提交内部审核，过审后不自动推送千川`;
+    }
+
+    body.innerHTML = `
+      <div class="qc-batch-toggle-bar">
+        <div class="qc-batch-toggle-copy">
+          <strong>过审后推送千川</strong>
+          <span>${st.inherited ? `已继承文件夹「${esc(st.folderName)}」规则，本次可临时修改` : "可为本次勾选的素材临时指定投放计划与定时时间"}</span>
+        </div>
+        <label class="qc-switch">
+          <input type="checkbox" data-qc-br-field="enabled" ${d.enabled ? "checked" : ""} />
+          <span class="qc-switch-slider"></span>
+        </label>
+      </div>
+
+      ${d.enabled ? `
+        <div class="qc-batch-timing-box">
+          <div class="qc-batch-timing-row">
+            <span class="qc-batch-timing-label">推送时机</span>
+            <div class="qc-batch-seg-group">
+              <button type="button" class="qc-batch-seg ${d.trigger === "on_approve" ? "is-active" : ""}" data-qc-br-trigger="on_approve">过审立即推送</button>
+              <button type="button" class="qc-batch-seg ${d.trigger === "scheduled" ? "is-active" : ""}" data-qc-br-trigger="scheduled">定时推送</button>
+            </div>
+          </div>
+
+          ${d.trigger === "scheduled" ? `
+            <div class="qc-batch-timing-row" style="margin-top:10px;">
+              <span class="qc-batch-timing-label">推送时间</span>
+              <div class="qc-batch-time-picks">
+                <button type="button" class="qc-time-chip ${d.scheduleDatetime === today20 ? "is-active" : ""}" data-qc-br-quick-time="${today20}">今天 20:00</button>
+                <button type="button" class="qc-time-chip ${d.scheduleDatetime === tomorrow09 ? "is-active" : ""}" data-qc-br-quick-time="${tomorrow09}">明天 09:00</button>
+                <input type="datetime-local" class="qc-batch-datetime-input" data-qc-br-field="scheduleDatetime" value="${esc(d.scheduleDatetime || today20)}" aria-label="自定义定时推送时间" />
+              </div>
+            </div>
+          ` : ""}
+        </div>
+
+        <div class="qc-form-item">
+          <label>选择千川账户与目标投放计划（支持跨账户多选）</label>
+          <div class="qc-cascade-box">
+            <div class="qc-cascade-left">
+              <div class="qc-cascade-col-head"><span>千川账户（${state.accounts.length}）</span></div>
+              <div class="qc-acc-list">
+                ${state.accounts.map(acc => {
+                  const cnt = planCountByAcc[acc.id] || 0;
+                  const active = acc.id === st.activeAccountId;
+                  return `
+                    <button type="button" class="qc-acc-item ${active ? "is-active" : ""}" data-qc-br-select-acc="${esc(acc.id)}">
+                      <div class="qc-acc-item-main">
+                        <strong title="${esc(acc.name)}">${esc(acc.name)}</strong>
+                        <small title="${esc(acc.shopName)}">${esc(acc.shopName)}</small>
+                      </div>
+                      ${cnt ? `<span class="qc-tag is-purple">${cnt} 条</span>` : ""}
+                    </button>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+
+            <div class="qc-cascade-right">
+              <div class="qc-cascade-col-head">
+                <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(activeAcc?.name || "在投计划")}</span>
+                <div style="display:flex;gap:10px;flex-shrink:0;">
+                  <button type="button" class="link-btn" style="font-size:12px;color:#5b4bff;" data-qc-br-select-all>全选</button>
+                  <button type="button" class="link-btn" style="font-size:12px;color:#64748b;" data-qc-br-clear-all>清空</button>
+                </div>
+              </div>
+              <div class="qc-plan-picker-head" style="display:flex;gap:8px;">
+                <select style="width:170px;flex-shrink:0;height:32px;border:1px solid #dce1ec;border-radius:7px;padding:0 8px;font-size:12px;color:#334155;background:#ffffff;" data-qc-br-barcode-filter aria-label="按69码筛选计划">
+                  <option value="">全部 69 码（${availableBarcodes.length}）</option>
+                  ${availableBarcodes.map(b => `<option value="${esc(b.barcode)}" ${b.barcode === st.barcodeFilter ? "selected" : ""}>${esc(b.barcode)} · ${esc(b.productName.slice(0, 8))}</option>`).join("")}
+                </select>
+                <input type="search" style="flex:1;min-width:0;" placeholder="搜索计划名称、69码、商品名或 ID" value="${esc(st.searchKeyword)}" data-qc-br-plan-search />
+              </div>
+              <div class="qc-plan-picker-list" style="max-height:205px;">
+                ${filteredPlans.length ? filteredPlans.map(p => {
+                  const hasTitle = Boolean(String(p.planTitle || "").trim());
+                  const checked = hasTitle && d.boundPlanIds.includes(p.adId);
+                  return `
+                    <div class="qc-plan-option-wrap ${!hasTitle ? "is-missing-title" : ""}">
+                      <label class="qc-plan-option ${checked ? "is-checked" : ""} ${!hasTitle ? "is-disabled" : ""}">
+                        <input type="checkbox" data-qc-br-plan-check="${esc(p.adId)}" ${checked ? "checked" : ""} ${!hasTitle ? "disabled" : ""} />
+                        <div class="qc-plan-option-info">
+                          <div class="qc-plan-option-title">
+                            <span class="qc-tag is-green">${esc(p.status || "投放中")}</span>
+                            <span class="qc-tag ${p.mode === "uni" ? "is-purple" : "is-blue"}">${esc(p.modeLabel)}</span>
+                            <span>${esc(p.name)}</span>
+                          </div>
+                          <div class="qc-plan-option-sub">
+                            ${p.barcode ? `<span class="qc-mono" style="color:#5b4bff;margin-right:6px;">69码：${esc(p.barcode)}</span>` : ""}
+                            ${hasTitle
+                              ? `计划标题：${esc(p.planTitle)}`
+                              : `<span style="color:#c2410c;font-weight:500;">当前计划未配置标题，请先填写标题后方可选择</span>`
+                            }
+                          </div>
+                        </div>
+                      </label>
+                      ${!hasTitle ? `
+                        <div class="qc-plan-title-fill">
+                          <input type="text" maxlength="30" placeholder="请输入计划标题（必填，5-30字）" data-qc-plan-title-input="${esc(p.adId)}" />
+                          <button type="button" class="qc-act-btn is-replace" data-qc-save-plan-title="${esc(p.adId)}">确认标题</button>
+                        </div>
+                      ` : ""}
+                    </div>
+                  `;
+                }).join("") : `<div style="padding:26px;text-align:center;color:#64748b;font-size:12.5px;">该千川账户下暂无匹配的在投计划</div>`}
+              </div>
+            </div>
+          </div>
+        </div>
+      ` : ""}
+    `;
   }
 
   function renderReviewLogsPane() {
@@ -1823,8 +2419,39 @@
       return;
     }
 
-    if (event.target.closest("[data-qc-open-agent-modal]")) {
-      openAgentConfigModal();
+    const pushNowBtn = event.target.closest("[data-qc-push-now-log]");
+    if (pushNowBtn) {
+      const log = state.logs.find(l => l.id === pushNowBtn.dataset.qcPushNowLog);
+      if (log) {
+        log.status = "pushed";
+        log.scheduledAt = "";
+        log.imageId = generateQcMaterialId();
+        log.time = nowText();
+        if (state.assetDeliveries[log.assetName]) {
+          state.assetDeliveries[log.assetName].status = "pushed";
+          state.assetDeliveries[log.assetName].scheduledAt = "";
+          state.assetDeliveries[log.assetName].imageId = log.imageId;
+          state.assetDeliveries[log.assetName].pushedAt = log.time;
+        }
+        saveState();
+        renderReviewLogsPane();
+        renderLogsModalBody();
+        if (typeof window.renderAssets === "function") window.renderAssets();
+        toast(`「${log.assetName}」已立即推送至千川！`);
+      }
+      return;
+    }
+
+    const folderCfgBtn = event.target.closest("[data-qc-folder-config]");
+    if (folderCfgBtn) {
+      event.stopPropagation();
+      openFolderConfigModal(folderCfgBtn.dataset.qcFolderConfig, folderCfgBtn.dataset.qcFolderName || "");
+      return;
+    }
+
+    const openAgentModalBtn = event.target.closest("[data-qc-open-agent-modal]");
+    if (openAgentModalBtn) {
+      openAgentConfigModal(openAgentModalBtn.dataset.qcAgentKey || "", openAgentModalBtn.dataset.qcModalTitle || "");
       return;
     }
 
@@ -1835,7 +2462,7 @@
 
     if (event.target.closest("#qcSaveAgentConfigBtn")) {
       if (agentModalDraft) {
-        if (agentModalDraft.trigger === "on_approve" && (!agentModalDraft.boundPlanIds || !agentModalDraft.boundPlanIds.length)) {
+        if (agentModalDraft.trigger !== "material_only" && (!agentModalDraft.boundPlanIds || !agentModalDraft.boundPlanIds.length)) {
           toast("请至少勾选 1 条目标投放计划。");
           return;
         }
@@ -1843,7 +2470,7 @@
           toast("请至少勾选 1 个千川账户。");
           return;
         }
-        const key = getCurrentAgentName();
+        const key = agentModalTargetKey || getCurrentAgentName();
         const plansMap = getAllPlansMap();
         const derivedAccIds = agentModalDraft.trigger === "material_only"
           ? agentModalDraft.accountIds
@@ -1851,14 +2478,18 @@
         state.agentConfigs[key] = {
           ...getAgentConfig(key),
           trigger: agentModalDraft.trigger,
+          scheduleType: agentModalDraft.scheduleType || "daily",
+          scheduleTime: agentModalDraft.scheduleTime || "20:00",
+          scheduleDatetime: agentModalDraft.scheduleDatetime || "2026-12-05T09:00",
           accountIds: derivedAccIds,
           boundPlanIds: agentModalDraft.boundPlanIds || [],
           autoCleanZero: Boolean(agentModalDraft.autoCleanZero)
         };
         saveState();
         syncAgentPanel();
+        if (typeof window.renderAssets === "function") window.renderAssets();
         if (typeof window.renderReviewCenter === "function") window.renderReviewCenter();
-        toast("已保存该 Agent 的千川自动投放规则。");
+        toast(key.startsWith("folder:") ? "已保存该文件夹的千川投放规则。" : "已保存该 Agent 的千川自动投放规则。");
       }
       document.querySelector("#qcAgentConfigModal")?.classList.remove("show");
       return;
@@ -1911,16 +2542,92 @@
       document.querySelector("#qcLogsModal")?.classList.remove("show");
       return;
     }
+
+    if (event.target.closest("[data-qc-close-batch-review]") || event.target === document.querySelector("#qcBatchReviewModal")) {
+      document.querySelector("#qcBatchReviewModal")?.classList.remove("show");
+      batchReviewState = null;
+      return;
+    }
+
+    const brTriggerBtn = event.target.closest("[data-qc-br-trigger]");
+    if (brTriggerBtn && batchReviewState) {
+      batchReviewState.draft.trigger = brTriggerBtn.dataset.qcBrTrigger;
+      renderBatchReviewModalBody();
+      return;
+    }
+
+    const brQuickTimeBtn = event.target.closest("[data-qc-br-quick-time]");
+    if (brQuickTimeBtn && batchReviewState) {
+      batchReviewState.draft.scheduleDatetime = brQuickTimeBtn.dataset.qcBrQuickTime;
+      renderBatchReviewModalBody();
+      return;
+    }
+
+    const brAccBtn = event.target.closest("[data-qc-br-select-acc]");
+    if (brAccBtn && batchReviewState) {
+      batchReviewState.activeAccountId = brAccBtn.dataset.qcBrSelectAcc;
+      batchReviewState.searchKeyword = "";
+      batchReviewState.barcodeFilter = "";
+      renderBatchReviewModalBody();
+      return;
+    }
+
+    if (event.target.closest("[data-qc-br-select-all]") && batchReviewState) {
+      const accountPlans = getAllPlansForAccount(batchReviewState.activeAccountId);
+      const set = new Set(batchReviewState.draft.boundPlanIds || []);
+      let skipped = 0;
+      accountPlans.forEach(p => {
+        if (String(p.planTitle || "").trim()) set.add(p.adId);
+        else skipped += 1;
+      });
+      batchReviewState.draft.boundPlanIds = [...set];
+      renderBatchReviewModalBody();
+      if (skipped) toast(`已全选可用计划；有 ${skipped} 条计划缺少标题，请先填写标题后再选。`);
+      return;
+    }
+
+    if (event.target.closest("[data-qc-br-clear-all]") && batchReviewState) {
+      const accPlanIds = new Set(getAllPlansForAccount(batchReviewState.activeAccountId).map(p => p.adId));
+      batchReviewState.draft.boundPlanIds = (batchReviewState.draft.boundPlanIds || []).filter(id => !accPlanIds.has(id));
+      renderBatchReviewModalBody();
+      return;
+    }
+
+    if (event.target.closest("#qcConfirmBatchReviewBtn") && batchReviewState) {
+      const d = batchReviewState.draft;
+      if (d.enabled && (!d.boundPlanIds || !d.boundPlanIds.length)) {
+        toast("请至少勾选 1 条目标投放计划，或关闭「过审后推送千川」。");
+        return;
+      }
+      const plansMap = getAllPlansMap();
+      const derivedAccIds = [...new Set((d.boundPlanIds || []).map(id => plansMap.get(id)?.accountId).filter(Boolean))];
+      const overridePayload = {
+        enabled: Boolean(d.enabled),
+        trigger: d.trigger || "on_approve",
+        scheduleType: "once",
+        scheduleDatetime: d.scheduleDatetime || buildQuickDatetime(0, "20:00"),
+        scheduledAt: (d.scheduleDatetime || buildQuickDatetime(0, "20:00")).replace("T", " "),
+        accountIds: derivedAccIds,
+        boundPlanIds: [...(d.boundPlanIds || [])]
+      };
+      const cb = batchReviewState.onConfirm;
+      document.querySelector("#qcBatchReviewModal")?.classList.remove("show");
+      batchReviewState = null;
+      if (typeof cb === "function") cb(overridePayload);
+      return;
+    }
   });
 
   document.addEventListener("change", event => {
     const agentField = event.target.closest("[data-qc-agent-field]");
     if (agentField) {
       const key = agentField.dataset.qcAgentField;
-      const cfg = getAgentConfig();
+      const targetAgentKey = agentField.dataset.qcAgentKey || agentField.closest("[data-qc-agent-key]")?.dataset.qcAgentKey || getCurrentAgentName();
+      const cfg = getAgentConfig(targetAgentKey);
       cfg[key] = agentField.type === "checkbox" ? agentField.checked : agentField.value;
       saveState();
       syncAgentPanel();
+      if (typeof window.renderAssets === "function") window.renderAssets();
       if (typeof window.renderReviewCenter === "function") window.renderReviewCenter();
       return;
     }
@@ -1954,6 +2661,37 @@
       if (modalAccCheck.checked) set.add(accId);
       else set.delete(accId);
       agentModalDraft.accountIds = [...set];
+      renderAgentConfigModalBody();
+      return;
+    }
+
+    const brField = event.target.closest("[data-qc-br-field]");
+    if (brField && batchReviewState) {
+      const key = brField.dataset.qcBrField;
+      batchReviewState.draft[key] = brField.type === "checkbox" ? brField.checked : brField.value;
+      renderBatchReviewModalBody();
+      return;
+    }
+
+    const brPlanCheck = event.target.closest("[data-qc-br-plan-check]");
+    if (brPlanCheck && batchReviewState) {
+      const adId = brPlanCheck.dataset.qcBrPlanCheck;
+      const set = new Set(batchReviewState.draft.boundPlanIds || []);
+      if (brPlanCheck.checked) set.add(adId);
+      else set.delete(adId);
+      batchReviewState.draft.boundPlanIds = [...set];
+      renderBatchReviewModalBody();
+      return;
+    }
+
+    if (event.target.matches("[data-qc-br-barcode-filter]") && batchReviewState) {
+      batchReviewState.barcodeFilter = event.target.value;
+      renderBatchReviewModalBody();
+      return;
+    }
+
+    if (event.target.matches("[data-qc-agent-barcode-filter]")) {
+      agentPlanBarcodeFilter = event.target.value;
       renderAgentConfigModalBody();
       return;
     }
@@ -2050,6 +2788,16 @@
   });
 
   document.addEventListener("input", event => {
+    if (event.target.matches("[data-qc-br-plan-search]") && batchReviewState) {
+      batchReviewState.searchKeyword = event.target.value;
+      renderBatchReviewModalBody();
+      const input = document.querySelector("[data-qc-br-plan-search]");
+      if (input) {
+        input.focus();
+        input.setSelectionRange(input.value.length, input.value.length);
+      }
+      return;
+    }
     if (event.target.matches("[data-qc-agent-plan-search]")) {
       agentPlanSearchKeyword = event.target.value;
       renderAgentConfigModalBody();
@@ -2095,6 +2843,10 @@
   window.QianchuanAutoDelivery = {
     renderAuthView,
     syncAgentPanel,
+    folderBadgeHtml,
+    folderToolbarHtml,
+    openFolderConfigModal,
+    openBatchReviewModal,
     reviewCardHintHtml,
     onReviewApproved,
     assetStatusPillHtml,

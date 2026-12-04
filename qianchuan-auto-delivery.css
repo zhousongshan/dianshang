@@ -1598,3 +1598,363 @@
   border-color: #5b4bff;
   box-shadow: 0 0 0 2px rgba(91, 75, 255, 0.12);
 }
+
+/* 生视频 Agent 悬浮胶囊内的原生极简行样式 */
+.qc-video-capsule-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.qc-video-config-row {
+  appearance: none;
+  border: 0;
+  background: #f5f6fa;
+  border-radius: 9px;
+  padding: 8px 11px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12.5px;
+  color: #334155;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.qc-video-config-row:hover {
+  background: #eceff7;
+  color: #111827;
+}
+
+.qc-video-config-val {
+  color: #5b4bff;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* 触发时机 + 定时时间行 */
+.qc-trigger-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* 素材库文件夹千川自动投放标识与路径栏开关条 */
+.qc-folder-rule-summary {
+  width: 100%;
+  box-sizing: border-box;
+  padding-left: calc(var(--icon-size, 44px) + var(--icon-gap, 22px));
+  padding-right: 34px;
+  margin-top: 2px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.qc-folder-rule-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.qc-folder-mode-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.qc-folder-mode-tag.is-scheduled {
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+/* 文件夹卡片右上角极简千川开关 */
+.qc-folder-top-switch {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.qc-folder-switch-label {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: #64748b;
+}
+
+.qc-switch.is-sm {
+  width: 32px;
+  height: 18px;
+}
+
+.qc-switch.is-sm .qc-switch-slider::before {
+  width: 14px;
+  height: 14px;
+  left: 2px;
+  top: 2px;
+}
+
+.qc-switch.is-sm input:checked + .qc-switch-slider::before {
+  transform: translateX(14px);
+}
+
+.subfolders .qc-folder-top-switch {
+  display: none;
+}
+
+.qc-folder-mode-tag.is-off {
+  background: #f1f5f9;
+  color: #64748b;
+}
+
+.qc-folder-mode-tag.is-auto {
+  background: #ecfdf3;
+  color: #0f7a44;
+}
+
+.qc-folder-push-link {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #5b4bff;
+  cursor: pointer;
+}
+
+.qc-folder-push-link:hover {
+  text-decoration: underline;
+}
+
+.qc-folder-edit-link {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: #64748b;
+  cursor: pointer;
+}
+
+.qc-folder-edit-link:hover {
+  color: #5b4bff;
+  text-decoration: underline;
+}
+
+.qc-folder-plan-line {
+  font-size: 12px;
+  color: #475569;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.subfolders .qc-folder-rule-summary {
+  display: none;
+}
+
+.qc-pathbar-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  flex-wrap: wrap;
+}
+
+.qc-pathbar-crumbs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.qc-folder-inline-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid #e5e8f0;
+}
+
+.qc-folder-bar-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.qc-folder-bar-cfg {
+  appearance: none;
+  border: 0;
+  background: #f4f5f9;
+  color: #5b4bff;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.qc-folder-bar-cfg:hover {
+  background: #eae8ff;
+}
+
+/* 待定时推送状态胶囊 */
+.qc-status-dot-badge.is-scheduled {
+  background: #eff6ff;
+  color: #2563eb;
+  border: 1px solid #bfdbfe;
+}
+
+.qc-status-dot-badge.is-scheduled::before {
+  background: #3b82f6;
+}
+
+.qc-scheduled-sub {
+  font-size: 12px;
+  color: #475569;
+}
+
+/* 批量推送审核：临时指定千川计划与定时推送弹窗 */
+.qc-batch-toggle-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #f8f9fc;
+  border: 1px solid #e7eaf2;
+}
+
+.qc-batch-toggle-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.qc-batch-toggle-copy strong {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #1e2433;
+}
+
+.qc-batch-toggle-copy span {
+  font-size: 12px;
+  color: #64748b;
+}
+
+.qc-batch-timing-box {
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid #e7eaf2;
+  background: #ffffff;
+}
+
+.qc-batch-timing-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.qc-batch-timing-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #334155;
+  min-width: 56px;
+}
+
+.qc-batch-seg-group {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 9px;
+  background: #f1f4f9;
+  gap: 4px;
+}
+
+.qc-batch-seg {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 5px 12px;
+  border-radius: 7px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #64748b;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.qc-batch-seg.is-active {
+  background: #ffffff;
+  color: #5b4bff;
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+}
+
+.qc-batch-time-picks {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.qc-time-chip {
+  appearance: none;
+  height: 32px;
+  padding: 0 11px;
+  border-radius: 8px;
+  border: 1px solid #dce2ee;
+  background: #ffffff;
+  color: #334155;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.qc-time-chip:hover {
+  border-color: #b8c2d8;
+}
+
+.qc-time-chip.is-active {
+  border-color: #5b4bff;
+  background: #f5f3ff;
+  color: #5b4bff;
+  font-weight: 600;
+}
+
+.qc-batch-datetime-input {
+  height: 32px;
+  border: 1px solid #dce2ee;
+  border-radius: 8px;
+  padding: 0 10px;
+  font-size: 12.5px;
+  color: #1e2433;
+  background: #ffffff;
+}
+
+.qc-batch-datetime-input:focus {
+  outline: none;
+  border-color: #5b4bff;
+}
