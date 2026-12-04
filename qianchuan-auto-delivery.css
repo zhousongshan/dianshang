@@ -1879,3 +1879,83 @@
   outline: none;
   border-color: #5b4bff;
 }
+
+/* ---------- 12. 列表药丸防换行 + 单图推送千川按钮 + 线上同款图片生成设置 ---------- */
+#page-assets.asset-list-view .asset-source-badge,
+#page-assets .qc-asset-pill {
+  white-space: nowrap;
+  flex-shrink: 0;
+  word-break: keep-all;
+}
+
+#page-assets.asset-list-view .asset-card-tags {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.generated-actions .btn.qc-direct-push-btn {
+  border-color: #5b4bff;
+  background: #5b4bff;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.generated-actions .btn.qc-direct-push-btn:hover {
+  border-color: #4938eb;
+  background: #4938eb;
+  color: #ffffff;
+}
+
+.settings-header.is-split {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.settings-seg-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border: 1px solid #e2e6f2;
+  border-radius: 999px;
+  background: #f5f6fb;
+  gap: 2px;
+}
+
+.settings-seg-pill button {
+  border: 0;
+  background: transparent;
+  color: #667085;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  line-height: 1.2;
+  transition: all 0.15s ease;
+}
+
+.settings-seg-pill button.active {
+  background: #ffffff;
+  color: #5b4bff;
+  box-shadow: 0 1px 3px rgba(91, 75, 255, 0.16);
+  border: 1px solid #d5ceff;
+}
+
+.setting-inline-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.setting-label-sub {
+  display: block;
+  font-size: 11px;
+  color: #98a2b3;
+  font-weight: 400;
+  margin-top: 2px;
+}

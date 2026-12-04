@@ -285,7 +285,7 @@
     sortLabel.hidden = !active;
     if (!active) return false;
     if (folderId !== ROOT && !folder(folderId)) folderId = ROOT;
-    q('#assetNewFolderBtn').hidden = true; q('#assetUploadBtn').hidden = true; q('#submitAssetReviewSelection').hidden = true; if (q('#toggleAssetReviewSelection')) q('#toggleAssetReviewSelection').hidden = true;
+    q('#assetNewFolderBtn').hidden = true; q('#assetUploadBtn').hidden = true; q('#submitAssetReviewSelection').hidden = true; if (q('#toggleAssetReviewSelection')) q('#toggleAssetReviewSelection').hidden = true; if (q('#downloadAssetSelection')) q('#downloadAssetSelection').hidden = true;
     q('.asset-filter-controls').hidden = false; q('#assetSectionTitle').hidden = true;
     q('.asset-review-status-control').hidden = true;
     q('#assetSourceFilter').closest('label').hidden = true;

@@ -688,7 +688,7 @@
     return `folder:${folderId}`;
   }
 
-  function folderBadgeHtml(folderId, folderName) {
+  function folderBadgeHtml(folderId, folderName, isSupervisor = false) {
     if (!folderId) return "";
     const key = folderConfigKey(folderId);
     const cfg = getAgentConfig(key);
@@ -702,7 +702,7 @@
       ? `定时 · ${formatScheduleLabel(cfg)}`
       : isMaterialOnly
         ? "同步千川素材库"
-        : "过审自动推千川";
+        : (isSupervisor ? "直推千川" : "过审自动推千川");
     const planText = isMaterialOnly
       ? `目标账户：${(cfg.accountIds || []).length || 1} 个千川户`
       : selectedPlans.length === 0
@@ -711,9 +711,12 @@
           ? selectedPlans[0].name
           : `${selectedPlans[0].name} 等 ${selectedPlans.length} 条计划`;
     const fullPlansTitle = selectedPlans.map(p => p.name).join("、") || planText;
+    const actionBtnHtml = isSupervisor
+      ? (enabled ? `<button type="button" class="qc-folder-push-link" data-qc-folder-push-review="${esc(folderId)}" data-qc-folder-name="${esc(folderName || "")}">推送千川</button>` : "")
+      : `<button type="button" class="qc-folder-push-link" data-qc-folder-push-review="${esc(folderId)}" data-qc-folder-name="${esc(folderName || "")}">推送审核</button>`;
 
     return `
-      <label class="qc-folder-top-switch" data-qc-folder-switch title="${enabled ? "关闭千川自动投放（仅保留内部审核）" : "开启千川自动投放"}">
+      <label class="qc-folder-top-switch" data-qc-folder-switch title="${enabled ? "关闭千川自动投放" : "开启千川自动投放"}">
         <span class="qc-folder-switch-label">千川</span>
         <span class="qc-switch is-sm">
           <input type="checkbox" data-qc-agent-field="enabled" data-qc-agent-key="${esc(key)}" ${enabled ? "checked" : ""} />
@@ -726,7 +729,7 @@
             ? `<span class="qc-folder-mode-tag ${modeTagClass}">${esc(modeTagText)}</span>`
             : `<span class="qc-folder-mode-tag is-off">未开启自动推</span>`
           }
-          <button type="button" class="qc-folder-push-link" data-qc-folder-push-review="${esc(folderId)}" data-qc-folder-name="${esc(folderName || "")}">推送审核</button>
+          ${actionBtnHtml}
           ${enabled ? `<button type="button" class="qc-folder-edit-link" data-qc-folder-config="${esc(folderId)}" data-qc-folder-name="${esc(folderName || "")}">修改规则</button>` : ""}
         </div>
         ${enabled ? `<div class="qc-folder-plan-line" title="${esc(fullPlansTitle)}">计划：${esc(planText)}</div>` : ""}
@@ -2421,6 +2424,8 @@
       syncAgentPanel();
       if (typeof window.renderAssets === "function") window.renderAssets();
       if (typeof window.renderReviewCenter === "function") window.renderReviewCenter();
+      if (typeof window.renderAllGeneratedReviewCards === "function") window.renderAllGeneratedReviewCards();
+      if (typeof window.syncVideoPushButtons === "function") window.syncVideoPushButtons();
       return;
     }
 
@@ -2580,9 +2585,21 @@
     }
   });
 
+  function isAgentEnabled(agentKey) {
+    const key = agentKey || getCurrentAgentName();
+    return Boolean(getAgentConfig(key)?.enabled);
+  }
+
+  function isFolderEnabled(folderId) {
+    if (!folderId || folderId === "root") return false;
+    return Boolean(state.agentConfigs[folderConfigKey(folderId)]?.enabled);
+  }
+
   window.QianchuanAutoDelivery = {
     renderAuthView,
     syncAgentPanel,
+    isAgentEnabled,
+    isFolderEnabled,
     folderBadgeHtml,
     folderToolbarHtml,
     openFolderConfigModal,
@@ -2600,6 +2617,9 @@
     syncAgentPanel();
     observeAgentName();
     updateLogsToolbarBtn();
+    if (typeof window.renderAssets === "function") window.renderAssets();
+    if (typeof window.renderAllGeneratedReviewCards === "function") window.renderAllGeneratedReviewCards();
+    if (typeof window.syncVideoPushButtons === "function") window.syncVideoPushButtons();
     const authView = document.querySelector("#qianchuanAuthView");
     if (authView && !authView.hidden) {
       renderAuthView();

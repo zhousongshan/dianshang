@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="./video-tools.css?v=ceed74cc23bd" />
   <link rel="stylesheet" href="./platform-preview.css?v=53c77217cab5" />
   <link rel="stylesheet" href="./template-lineage.css?v=20261201e" />
-  <link rel="stylesheet" href="./qianchuan-auto-delivery.css?v=20261204k" />
+  <link rel="stylesheet" href="./qianchuan-auto-delivery.css?v=20261204l" />
   <style>
     /* =========================
        超韧AI Demo 样式总览
@@ -9295,18 +9295,46 @@
             </div>
 
             <aside class="section-card config-panel">
-              <div class="settings-header">
+              <div class="settings-header is-split">
                 <h2 class="panel-title">图片生成设置</h2>
+                <div class="settings-seg-pill" id="configMarketGroup" data-choice-group>
+                  <button class="choice active" type="button">国内</button>
+                  <button class="choice" type="button">跨境</button>
+                </div>
               </div>
 
               <div class="settings-body">
                 <div class="setting-block">
                   <div class="setting-label-row">
+                    <label class="label">图片命名分类</label>
+                  </div>
+                  <select class="select" id="imageCategorySelect">
+                    <option>其他毛绒</option>
+                    <option>盲盒</option>
+                    <option>香薰</option>
+                    <option>日百</option>
+                    <option>数码</option>
+                    <option>家居</option>
+                  </select>
+                </div>
+
+                <div class="setting-block">
+                  <div class="setting-inline-row">
+                    <label class="label">是否为爆款复刻</label>
+                    <div class="settings-seg-pill" id="configHotReplicaGroup" data-choice-group>
+                      <button class="choice active" type="button">否</button>
+                      <button class="choice" type="button">是</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="setting-block">
+                  <div class="setting-label-row">
                     <label class="label">图片目标</label>
                   </div>
                   <select class="select" id="imageGoalSelect">
+                    <option>商品主图</option>
                     <option>营销海报/活动宣传</option>
-                    <option>电商商品主图</option>
                     <option>详情页场景图</option>
                     <option>社媒种草图</option>
                   </select>
@@ -9317,10 +9345,10 @@
                     <label class="label">生成数量</label>
                   </div>
                   <div class="choice-grid count-grid" id="generationCountGroup" data-choice-group>
-                    <button class="choice active">1</button>
-                    <button class="choice">2</button>
-                    <button class="choice">3</button>
-                    <button class="choice">4</button>
+                    <button class="choice active" type="button">1</button>
+                    <button class="choice" type="button">2</button>
+                    <button class="choice" type="button">3</button>
+                    <button class="choice" type="button">4</button>
                   </div>
                 </div>
 
@@ -9328,13 +9356,13 @@
                   <div class="setting-label-row">
                     <label class="label">图片比例</label>
                   </div>
-                  <div class="choice-grid ratios" id="imageRatioGroup" data-choice-group>
-                    <button class="choice active"><span class="ratio-icon"></span>1:1</button>
-                    <button class="choice"><span class="ratio-icon ratio-34"></span>3:4</button>
-                    <button class="choice"><span class="ratio-icon ratio-43"></span>4:3</button>
-                    <button class="choice"><span class="ratio-icon ratio-916"></span>9:16</button>
-                    <button class="choice"><span class="ratio-icon ratio-169"></span>16:9</button>
-                  </div>
+                  <select class="select" id="imageRatioSelect">
+                    <option value="1:1">1:1</option>
+                    <option value="3:4">3:4</option>
+                    <option value="4:3">4:3</option>
+                    <option value="9:16">9:16</option>
+                    <option value="16:9">16:9</option>
+                  </select>
                 </div>
 
                 <div class="setting-block">
@@ -9342,10 +9370,10 @@
                     <label class="label">图片风格</label>
                   </div>
                   <select class="select" id="imageStyleSelect">
+                    <option>节日促销</option>
                     <option>清新可爱</option>
                     <option>写实风格</option>
                     <option>高级极简</option>
-                    <option>节日促销</option>
                     <option>柔和家居</option>
                   </select>
                 </div>
@@ -9363,7 +9391,10 @@
 
                 <div class="setting-block">
                   <div class="setting-switch-row">
-                    <label class="label">水印 Logo</label>
+                    <div>
+                      <label class="label">水印 Logo</label>
+                      <span class="setting-label-sub">本地自定义贴图</span>
+                    </div>
                     <button class="toggle-switch" id="configWatermarkToggle" aria-label="水印 Logo 开关" aria-pressed="false"></button>
                   </div>
                   <div class="logo-row">
@@ -9379,9 +9410,9 @@
                     <label class="label">水印位置</label>
                   </div>
                   <select class="select" id="watermarkPositionSelect">
+                    <option>右上角</option>
                     <option>右下角</option>
                     <option>左上角</option>
-                    <option>右上角</option>
                     <option>左下角</option>
                     <option>居中</option>
                   </select>
@@ -9392,8 +9423,8 @@
                     <label class="label">Agent 设定</label>
                   </div>
                   <div class="textarea-wrap">
-                    <textarea class="textarea" id="agentSettingTextarea" maxlength="1000" style="min-height: 92px" placeholder="请输入角色身份、工作流步骤、生成约束、风格要求等内容。"></textarea>
-                    <span class="count-mark"><span id="agentSettingCount">0</span>/1000</span>
+                    <textarea class="textarea" id="agentSettingTextarea" maxlength="2000" style="min-height: 82px" placeholder="请输入角色身份、工作流步骤、生成约束、风格要求。"></textarea>
+                    <span class="count-mark"><span id="agentSettingCount">0</span>/2000</span>
                   </div>
                 </div>
 
@@ -9520,16 +9551,42 @@
             </div>
 
             <aside class="section-card config-panel session-settings-panel" aria-label="会话图片生成设置">
-              <div class="settings-header">
+              <div class="settings-header is-split">
                 <h2 class="panel-title">图片生成设置</h2>
+                <div class="settings-seg-pill" id="sessionMarketGroup" data-choice-group>
+                  <button class="choice active" type="button">国内</button>
+                  <button class="choice" type="button">跨境</button>
+                </div>
               </div>
 
               <div class="settings-body">
                 <div class="setting-block">
+                  <div class="setting-label-row"><label class="label">图片命名分类</label></div>
+                  <select class="select" id="sessionImageCategorySelect">
+                    <option>其他毛绒</option>
+                    <option>盲盒</option>
+                    <option>香薰</option>
+                    <option>日百</option>
+                    <option>数码</option>
+                    <option>家居</option>
+                  </select>
+                </div>
+
+                <div class="setting-block">
+                  <div class="setting-inline-row">
+                    <label class="label">是否为爆款复刻</label>
+                    <div class="settings-seg-pill" id="sessionHotReplicaGroup" data-choice-group>
+                      <button class="choice active" type="button">否</button>
+                      <button class="choice" type="button">是</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="setting-block">
                   <div class="setting-label-row"><label class="label">图片目标</label></div>
                   <select class="select" id="sessionImageGoalSelect">
+                    <option>商品主图</option>
                     <option>营销海报/活动宣传</option>
-                    <option>电商商品主图</option>
                     <option>详情页场景图</option>
                     <option>社媒种草图</option>
                   </select>
@@ -9538,31 +9595,31 @@
                 <div class="setting-block">
                   <div class="setting-label-row"><label class="label">生成数量</label></div>
                   <div class="choice-grid count-grid" id="sessionGenerationCountGroup" data-choice-group>
-                    <button class="choice active">1</button>
-                    <button class="choice">2</button>
-                    <button class="choice">3</button>
-                    <button class="choice">4</button>
+                    <button class="choice active" type="button">1</button>
+                    <button class="choice" type="button">2</button>
+                    <button class="choice" type="button">3</button>
+                    <button class="choice" type="button">4</button>
                   </div>
                 </div>
 
                 <div class="setting-block">
                   <div class="setting-label-row"><label class="label">图片比例</label></div>
-                  <div class="choice-grid ratios" id="sessionImageRatioGroup" data-choice-group>
-                    <button class="choice active"><span class="ratio-icon"></span>1:1</button>
-                    <button class="choice"><span class="ratio-icon ratio-34"></span>3:4</button>
-                    <button class="choice"><span class="ratio-icon ratio-43"></span>4:3</button>
-                    <button class="choice"><span class="ratio-icon ratio-916"></span>9:16</button>
-                    <button class="choice"><span class="ratio-icon ratio-169"></span>16:9</button>
-                  </div>
+                  <select class="select" id="sessionImageRatioSelect">
+                    <option value="1:1">1:1</option>
+                    <option value="3:4">3:4</option>
+                    <option value="4:3">4:3</option>
+                    <option value="9:16">9:16</option>
+                    <option value="16:9">16:9</option>
+                  </select>
                 </div>
 
                 <div class="setting-block">
                   <div class="setting-label-row"><label class="label">图片风格</label></div>
                   <select class="select" id="sessionImageStyleSelect">
+                    <option>节日促销</option>
                     <option>清新可爱</option>
                     <option>写实风格</option>
                     <option>高级极简</option>
-                    <option>节日促销</option>
                     <option>柔和家居</option>
                   </select>
                 </div>
@@ -9578,7 +9635,10 @@
 
                 <div class="setting-block">
                   <div class="setting-switch-row">
-                    <label class="label">水印 Logo</label>
+                    <div>
+                      <label class="label">水印 Logo</label>
+                      <span class="setting-label-sub">本地自定义贴图</span>
+                    </div>
                     <button class="toggle-switch" id="sessionWatermarkToggle" aria-label="会话水印 Logo 开关" aria-pressed="false"></button>
                   </div>
                   <div class="logo-row">
@@ -9592,9 +9652,9 @@
                 <div class="setting-block">
                   <div class="setting-label-row"><label class="label">水印位置</label></div>
                   <select class="select" id="sessionWatermarkPositionSelect">
+                    <option>右上角</option>
                     <option>右下角</option>
                     <option>左上角</option>
-                    <option>右上角</option>
                     <option>左下角</option>
                     <option>居中</option>
                   </select>
@@ -9603,8 +9663,8 @@
                 <div class="setting-block">
                   <div class="setting-label-row"><label class="label">Agent 设定</label></div>
                   <div class="textarea-wrap">
-                    <textarea class="textarea" id="sessionAgentSettingTextarea" maxlength="1000" style="min-height: 92px" placeholder="请输入角色身份、工作流步骤、生成约束、风格要求等内容。"></textarea>
-                    <span class="count-mark"><span id="sessionAgentSettingCount">0</span>/1000</span>
+                    <textarea class="textarea" id="sessionAgentSettingTextarea" maxlength="2000" style="min-height: 82px" placeholder="请输入角色身份、工作流步骤、生成约束、风格要求。"></textarea>
+                    <span class="count-mark"><span id="sessionAgentSettingCount">0</span>/2000</span>
                   </div>
                 </div>
 
@@ -9860,6 +9920,7 @@
               <button class="btn btn-primary asset-upload-primary" id="assetNewFolderBtn" data-create-folder hidden>＋ 新建文件夹</button>
               <button class="btn btn-primary" id="assetUploadBtn" type="button" data-upload-local>↥ 上传文件</button>
               <button class="btn" id="toggleAssetReviewSelection" type="button">一键全选</button>
+              <button class="btn" id="downloadAssetSelection" type="button" disabled>⇩ 批量下载</button>
               <button class="btn btn-primary review-submit-btn" id="submitAssetReviewSelection" type="button" disabled>批量推送审核</button>
               <input id="assetUploadFile" type="file" accept="image/*,video/*" multiple hidden />
             </div>
@@ -13543,16 +13604,19 @@
     }
 
     function getGenerationSettings() {
-      const ratio = $("#imageRatioGroup .choice.active")?.textContent.trim() || "1:1";
+      const ratio = $("#imageRatioSelect")?.value || "1:1";
       const count = $("#generationCountGroup .choice.active")?.textContent.trim() || "1";
       const quality = $("#imageQualityGroup .choice.active")?.textContent.trim() || "高清";
       return {
         model: $("#configModel")?.value || "GPT 2.0",
-        goal: $("#imageGoalSelect")?.value || "营销海报/活动宣传",
-        style: $("#imageStyleSelect")?.value || "清新可爱",
+        market: getChoiceGroupValue("#configMarketGroup") || "国内",
+        category: $("#imageCategorySelect")?.value || "其他毛绒",
+        hotReplica: getChoiceGroupValue("#configHotReplicaGroup") || "否",
+        goal: $("#imageGoalSelect")?.value || "商品主图",
+        style: $("#imageStyleSelect")?.value || "节日促销",
         format: $("#outputFormatSelect")?.value || "PNG（高质量）",
         watermark: $("#configWatermarkToggle")?.classList.contains("active") || false,
-        watermarkPosition: $("#watermarkPositionSelect")?.value || "右下角",
+        watermarkPosition: $("#watermarkPositionSelect")?.value || "右上角",
         agentSetting: $("#agentSettingTextarea")?.value.trim() || "",
         ratio,
         count,
@@ -13581,7 +13645,9 @@
 
     function syncSessionGenerationSettings() {
       const selectPairs = [
+        ["#imageCategorySelect", "#sessionImageCategorySelect"],
         ["#imageGoalSelect", "#sessionImageGoalSelect"],
+        ["#imageRatioSelect", "#sessionImageRatioSelect"],
         ["#imageStyleSelect", "#sessionImageStyleSelect"],
         ["#watermarkPositionSelect", "#sessionWatermarkPositionSelect"],
         ["#outputFormatSelect", "#sessionOutputFormatSelect"]
@@ -13591,8 +13657,9 @@
         const sessionControl = $(sessionSelector);
         if (configControl && sessionControl) sessionControl.value = configControl.value;
       });
+      setChoiceGroupValue("#sessionMarketGroup", getChoiceGroupValue("#configMarketGroup") || "国内");
+      setChoiceGroupValue("#sessionHotReplicaGroup", getChoiceGroupValue("#configHotReplicaGroup") || "否");
       setChoiceGroupValue("#sessionGenerationCountGroup", getChoiceGroupValue("#generationCountGroup"));
-      setChoiceGroupValue("#sessionImageRatioGroup", getChoiceGroupValue("#imageRatioGroup"));
       setChoiceGroupValue("#sessionImageQualityGroup", getChoiceGroupValue("#imageQualityGroup") || "高清");
       const agentSetting = $("#agentSettingTextarea")?.value || "";
       if ($("#sessionAgentSettingTextarea")) $("#sessionAgentSettingTextarea").value = agentSetting;
@@ -15051,7 +15118,7 @@
            ${lineageBadges ? `<div style="padding:8px 12px 0">${lineageBadges}</div>` : ""}
            <div class="video-chat-result-footer">
              <span>${escapeHtml(round.modelLabel)} · ${escapeHtml(round.ratio)}</span>
-              <div class="video-result-actions">${currentReviewIdentity().canReview ? `<button class="btn btn-primary" type="button" data-video-round-direct-push="${round.id}" data-video-round-kind="image" data-video-round-title="${escapeHtml(autoName || `视频首帧-${round.id}`)}">推送千川</button>` : `<button class="btn btn-primary" type="button" data-video-round-push-review="${round.id}" data-video-round-kind="image" data-video-round-title="${escapeHtml(autoName || `视频首帧-${round.id}`)}">推送审核</button>`}<button class="btn" type="button" data-video-round-download data-video-round-id="${round.id}" data-video-round-kind="image">下载</button><button class="btn danger" type="button" data-video-round-delete data-video-round-id="${round.id}">删除</button><button class="btn video-use-frame-btn" type="button" data-use-generated-video-frame="${round.id}">用作视频首帧</button></div>
+              <div class="video-result-actions">${currentReviewIdentity().canReview ? `<button class="btn btn-primary" type="button" data-video-round-direct-push="${round.id}" data-video-round-kind="image" data-video-round-title="${escapeHtml(autoName || `视频首帧-${round.id}`)}" ${window.QianchuanAutoDelivery?.isAgentEnabled?.("视频创作 Agent") ? "" : "hidden"}>推送千川</button>` : `<button class="btn btn-primary" type="button" data-video-round-push-review="${round.id}" data-video-round-kind="image" data-video-round-title="${escapeHtml(autoName || `视频首帧-${round.id}`)}">推送审核</button>`}<button class="btn" type="button" data-video-round-download data-video-round-id="${round.id}" data-video-round-kind="image">下载</button><button class="btn danger" type="button" data-video-round-delete data-video-round-id="${round.id}">删除</button><button class="btn video-use-frame-btn" type="button" data-use-generated-video-frame="${round.id}">用作视频首帧</button></div>
            </div>
           </div>
         `;
@@ -15065,7 +15132,7 @@
            ${lineageBadges ? `<div style="padding:8px 12px 0">${lineageBadges}</div>` : ""}
            <div class="video-chat-result-footer">
              <span>${escapeHtml(round.modelLabel)} · ${escapeHtml(round.ratio)} · ${escapeHtml(durationMeta)}</span>
-              <div class="video-result-actions">${currentReviewIdentity().canReview ? `<button class="btn btn-primary" type="button" data-video-round-direct-push="${round.id}" data-video-round-kind="video" data-video-round-title="${escapeHtml(autoName || `生成视频-${round.id}`)}" data-asset-index="${savedAssetIndex}">推送千川</button>` : `<button class="btn btn-primary" type="button" data-video-round-push-review="${round.id}" data-video-round-kind="video" data-video-round-title="${escapeHtml(autoName || `生成视频-${round.id}`)}" data-asset-index="${savedAssetIndex}">推送审核</button>`}<button class="btn" type="button" data-video-round-download data-video-round-id="${round.id}" data-video-round-kind="video">下载</button><button class="btn danger" type="button" data-video-round-delete data-video-round-id="${round.id}">删除</button></div>
+              <div class="video-result-actions">${currentReviewIdentity().canReview ? `<button class="btn btn-primary" type="button" data-video-round-direct-push="${round.id}" data-video-round-kind="video" data-video-round-title="${escapeHtml(autoName || `生成视频-${round.id}`)}" data-asset-index="${savedAssetIndex}" ${window.QianchuanAutoDelivery?.isAgentEnabled?.("视频创作 Agent") ? "" : "hidden"}>推送千川</button>` : `<button class="btn btn-primary" type="button" data-video-round-push-review="${round.id}" data-video-round-kind="video" data-video-round-title="${escapeHtml(autoName || `生成视频-${round.id}`)}" data-asset-index="${savedAssetIndex}">推送审核</button>`}<button class="btn" type="button" data-video-round-download data-video-round-id="${round.id}" data-video-round-kind="video">下载</button><button class="btn danger" type="button" data-video-round-delete data-video-round-id="${round.id}">删除</button></div>
            </div>
           </div>
         `;
@@ -15894,9 +15961,9 @@
           </div>
          ${window.MaterialPerformance?.inline(resultAsset, "image") || ""}
          <div class="generated-actions">
-            ${currentReviewIdentity().canReview && !result.isGenerating ? `<button class="btn btn-primary" data-direct-push-generated data-round-id="${round.id}" data-result-id="${result.id}">推送千川</button>` : ""}
-            ${canSubmitReview ? `<button class="btn btn-primary review-submit-btn" data-submit-generated-review data-round-id="${round.id}" data-result-id="${result.id}">${pushLabel}</button>` : ""}
-            ${canUseImage ? `<button class="btn" data-download-generated data-round-id="${round.id}" data-result-id="${result.id}">⇩ 下载</button>` : ""}
+            ${currentReviewIdentity().canReview && !result.isGenerating && window.QianchuanAutoDelivery?.isAgentEnabled?.() ? `<button class="btn qc-direct-push-btn" type="button" data-direct-push-generated data-round-id="${round.id}" data-result-id="${result.id}">推送千川</button>` : ""}
+            ${canSubmitReview ? `<button class="btn btn-primary review-submit-btn" type="button" data-submit-generated-review data-round-id="${round.id}" data-result-id="${result.id}">${pushLabel}</button>` : ""}
+            ${canUseImage ? `<button class="btn" type="button" data-download-generated data-round-id="${round.id}" data-result-id="${result.id}">⇩ 下载</button>` : ""}
            <button class="btn" data-rename-generated data-round-id="${round.id}" data-result-id="${result.id}">✎ 重命名</button>
            <button class="btn" data-edit-generated data-round-id="${round.id}" data-result-id="${result.id}">✎ 重新编辑</button>
            <button class="btn" data-regenerate-generated data-round-id="${round.id}" data-result-id="${result.id}" ${result.isGenerating ? "disabled" : ""}>↻ 再次生成</button>
@@ -16092,8 +16159,8 @@
       }
       setChoiceGroupValue("#generationCountGroup", "1");
       setChoiceGroupValue("#sessionGenerationCountGroup", "1");
-      setChoiceGroupValue("#imageRatioGroup", settings.ratio);
-      setChoiceGroupValue("#sessionImageRatioGroup", settings.ratio);
+      if ($("#imageRatioSelect") && settings.ratio) $("#imageRatioSelect").value = settings.ratio;
+      if ($("#sessionImageRatioSelect") && settings.ratio) $("#sessionImageRatioSelect").value = settings.ratio;
       setChoiceGroupValue("#imageQualityGroup", settings.quality || "高清");
       setChoiceGroupValue("#sessionImageQualityGroup", settings.quality || "高清");
       const agentSetting = settings.agentSetting || "";
@@ -16497,14 +16564,22 @@
       const assetCount = countAssetsInFolder(folder.id);
       const date = folder.updatedAt || folder.createdAt;
       const isPersonalScope = activeAssetScope === "generated";
-      const qcBadge = isPersonalScope ? (window.QianchuanAutoDelivery?.folderBadgeHtml?.(folder.id, folder.name) || "") : "";
+      const isSupervisor = currentReviewIdentity().canReview;
+      const folderQcEnabled = Boolean(window.QianchuanAutoDelivery?.isFolderEnabled?.(folder.id));
+      const qcBadge = isPersonalScope ? (window.QianchuanAutoDelivery?.folderBadgeHtml?.(folder.id, folder.name, isSupervisor) || "") : "";
+      const listPushBtn = isSupervisor
+        ? (folderQcEnabled ? `<button type="button" data-qc-folder-push-review="${folder.id}" data-qc-folder-name="${escapeHtml(folder.name)}">推送千川</button>` : "")
+        : `<button type="button" data-qc-folder-push-review="${folder.id}" data-qc-folder-name="${escapeHtml(folder.name)}">推送审核</button>`;
+      const menuPushBtn = isSupervisor
+        ? (folderQcEnabled ? `<button type="button" data-qc-folder-push-review="${folder.id}" data-qc-folder-name="${escapeHtml(folder.name)}" role="menuitem">推送千川</button>` : "")
+        : `<button type="button" data-qc-folder-push-review="${folder.id}" data-qc-folder-name="${escapeHtml(folder.name)}" role="menuitem">推送审核</button>`;
       return `
         <article class="asset-folder-card" data-open-folder="${folder.id}" aria-label="${escapeHtml(folder.name)}">
-          ${listView ? `<div class="asset-folder-actions">${isPersonalScope ? `<button type="button" data-qc-folder-push-review="${folder.id}" data-qc-folder-name="${escapeHtml(folder.name)}">推送审核</button><button type="button" data-qc-folder-config="${folder.id}" data-qc-folder-name="${escapeHtml(folder.name)}">千川规则</button>` : ""}<button type="button" data-rename-folder data-folder-id="${folder.id}">重命名</button>${folder.system ? "" : `<button class="danger" type="button" data-delete-folder data-folder-id="${folder.id}">删除</button>`}</div>` : `
+          ${listView ? `<div class="asset-folder-actions">${isPersonalScope ? `${listPushBtn}<button type="button" data-qc-folder-config="${folder.id}" data-qc-folder-name="${escapeHtml(folder.name)}">千川规则</button>` : ""}<button type="button" data-rename-folder data-folder-id="${folder.id}">重命名</button>${folder.system ? "" : `<button class="danger" type="button" data-delete-folder data-folder-id="${folder.id}">删除</button>`}</div>` : `
           <button class="folder-more-btn ${isMenuOpen ? "active" : ""}" data-folder-menu="${folder.id}" aria-label="${escapeHtml(folder.name)}的更多操作" title="更多操作" aria-expanded="${isMenuOpen}">···</button>
           ${isMenuOpen ? `
             <div class="folder-menu" role="menu">
-              ${isPersonalScope ? `<button type="button" data-qc-folder-push-review="${folder.id}" data-qc-folder-name="${escapeHtml(folder.name)}" role="menuitem">推送审核</button><button type="button" data-qc-folder-config="${folder.id}" data-qc-folder-name="${escapeHtml(folder.name)}" role="menuitem">千川投放规则</button>` : ""}
+              ${isPersonalScope ? `${menuPushBtn}<button type="button" data-qc-folder-config="${folder.id}" data-qc-folder-name="${escapeHtml(folder.name)}" role="menuitem">千川投放规则</button>` : ""}
               <button data-rename-folder data-folder-id="${folder.id}" role="menuitem">重命名</button>
               ${folder.system ? "" : `<button class="danger" data-delete-folder data-folder-id="${folder.id}" role="menuitem">删除文件夹</button>`}
             </div>
@@ -16607,6 +16682,7 @@
       fileShell.classList.toggle("is-folder-root", resolvedFavoriteFolderId === ROOT_FOLDER_ID);
       $("#assetNewFolderBtn").hidden = false;
       $("#assetUploadBtn").hidden = isFavoriteScope;
+      if ($("#downloadAssetSelection")) $("#downloadAssetSelection").hidden = isFavoriteScope;
       $("#submitAssetReviewSelection").hidden = isFavoriteScope;
       $(".asset-filter-controls").hidden = false;
       $("#assetSearchBtn").hidden = false;
@@ -16695,16 +16771,41 @@
 
     function updateAssetReviewSelectionBar() {
       const toggle = $("#toggleAssetReviewSelection");
+      const downloadBtn = $("#downloadAssetSelection");
       const submitButton = $("#submitAssetReviewSelection");
       if (!toggle || !submitButton) return;
       const available = availableAssetReviewIndexes();
       assetReviewSelection = new Set([...assetReviewSelection].filter(key => available.includes(key)));
       const selectedCount = assetReviewSelection.size;
       const isFavoriteScope = activeAssetScope === "favorites";
+      const isSupervisor = currentReviewIdentity().canReview;
       toggle.hidden = isFavoriteScope || available.length === 0;
       toggle.textContent = selectedCount === available.length && selectedCount ? "取消全选" : "一键全选";
+      if (downloadBtn) {
+        downloadBtn.hidden = isFavoriteScope;
+        downloadBtn.disabled = selectedCount === 0;
+        downloadBtn.textContent = selectedCount > 0 ? `⇩ 批量下载 (${selectedCount})` : "⇩ 批量下载";
+      }
       submitButton.disabled = selectedCount === 0;
-      submitButton.textContent = selectedCount > 0 ? `批量推送审核 (${selectedCount})` : "批量推送审核";
+      const actionLabel = isSupervisor ? "批量推送千川" : "批量推送审核";
+      submitButton.textContent = selectedCount > 0 ? `${actionLabel} (${selectedCount})` : actionLabel;
+    }
+
+    function downloadSelectedAssets() {
+      const entries = selectedReviewAssetEntries();
+      if (!entries.length) {
+        showToast("请先勾选需要下载的图片或视频。");
+        return;
+      }
+      entries.forEach(({ item }) => {
+        if (item?.previewUrl) {
+          const a = document.createElement("a");
+          a.href = item.previewUrl;
+          a.download = item.name || "素材";
+          a.click();
+        }
+      });
+      showToast(`已开始批量下载 ${entries.length} 个素材。`);
     }
 
     function toggleAssetReviewSelection() {
@@ -16731,13 +16832,30 @@
     function openBatchReviewConfirmModal() {
       const entries = selectedReviewAssetEntries();
       if (!entries.length) {
-        showToast("请先选择需要推送审核的图片或视频。");
+        showToast("请先选择需要处理的图片或视频。");
+        return;
+      }
+      const isSupervisor = currentReviewIdentity().canReview;
+      const folderId = activeAssetScope === "generated" ? activePersonalFolderId : ROOT_FOLDER_ID;
+      const folderName = personalFolders.find(f => f.id === folderId)?.name || "";
+      if (isSupervisor) {
+        if (window.QianchuanAutoDelivery?.openBatchReviewModal) {
+          window.QianchuanAutoDelivery.openBatchReviewModal({
+            mode: "direct_push",
+            entries,
+            folderId,
+            folderName,
+            onConfirm: qcOverride => {
+              window.QianchuanAutoDelivery?.directPushAssets({ entries, qcRuleOverride: qcOverride });
+              assetReviewSelection.clear();
+              renderAssets();
+            }
+          });
+        }
         return;
       }
       const reviewers = getAllReviewersForModal();
       const defaultRev = reviewers.find(item => item.id === reviewDemoState.defaultReviewerId) || reviewers[0];
-      const folderId = activeAssetScope === "generated" ? activePersonalFolderId : ROOT_FOLDER_ID;
-      const folderName = personalFolders.find(f => f.id === folderId)?.name || "";
       if (window.QianchuanAutoDelivery?.openBatchReviewModal) {
         window.QianchuanAutoDelivery.openBatchReviewModal({
           entries,
@@ -16758,7 +16876,27 @@
         .filter(({ item, index, kind }) => !item.deleted && item.materialFolderId === folderId && canPushAssetReview(kind, index))
         .map(({ kind, index, item }) => ({ kind, index, item }));
       if (!entries.length) {
-        showToast(`文件夹「${folderName || "当前文件夹"}」暂无待审核素材。`);
+        showToast(`文件夹「${folderName || "当前文件夹"}」暂无可推送素材。`);
+        return;
+      }
+      const isSupervisor = currentReviewIdentity().canReview;
+      if (isSupervisor) {
+        if (!window.QianchuanAutoDelivery?.isFolderEnabled?.(folderId)) {
+          showToast(`请先开启文件夹「${folderName || "当前文件夹"}」的千川自动投放开关。`);
+          return;
+        }
+        if (window.QianchuanAutoDelivery?.openBatchReviewModal) {
+          window.QianchuanAutoDelivery.openBatchReviewModal({
+            mode: "direct_push",
+            entries,
+            folderId,
+            folderName: folderName || "",
+            onConfirm: qcOverride => {
+              window.QianchuanAutoDelivery?.directPushAssets({ entries, qcRuleOverride: qcOverride });
+              renderAssets();
+            }
+          });
+        }
         return;
       }
       const reviewers = getAllReviewersForModal();
@@ -18113,10 +18251,12 @@
         $$(".choice", choice.parentElement).forEach(item => item.classList.remove("active"));
         choice.classList.add("active");
         const counterpartGroups = {
+          configMarketGroup: "#sessionMarketGroup",
+          sessionMarketGroup: "#configMarketGroup",
+          configHotReplicaGroup: "#sessionHotReplicaGroup",
+          sessionHotReplicaGroup: "#configHotReplicaGroup",
           generationCountGroup: "#sessionGenerationCountGroup",
           sessionGenerationCountGroup: "#generationCountGroup",
-          imageRatioGroup: "#sessionImageRatioGroup",
-          sessionImageRatioGroup: "#imageRatioGroup",
           imageQualityGroup: "#sessionImageQualityGroup",
           sessionImageQualityGroup: "#imageQualityGroup"
         };
@@ -18182,6 +18322,11 @@
 
       if (event.target.closest("#toggleAssetReviewSelection")) {
         toggleAssetReviewSelection();
+        return;
+      }
+
+      if (event.target.closest("#downloadAssetSelection")) {
+        downloadSelectedAssets();
         return;
       }
 
@@ -18847,7 +18992,9 @@
     });
 
     [
+      ["#imageCategorySelect", "#sessionImageCategorySelect"],
       ["#imageGoalSelect", "#sessionImageGoalSelect"],
+      ["#imageRatioSelect", "#sessionImageRatioSelect"],
       ["#imageStyleSelect", "#sessionImageStyleSelect"],
       ["#watermarkPositionSelect", "#sessionWatermarkPositionSelect"],
       ["#outputFormatSelect", "#sessionOutputFormatSelect"]
@@ -19450,7 +19597,9 @@
       saveReviewDemoState();
       syncReviewIdentity();
       renderAllGeneratedReviewCards();
+      renderAssets();
       renderReviewCenter();
+      syncVideoPushButtons();
       closeUserDropdown();
       showToast(`已切换为${REVIEW_IDENTITIES[identityName].label}身份。`);
     }
@@ -19616,6 +19765,19 @@
       });
       updateGeneratedReviewSelectionBar();
     }
+    window.renderAllGeneratedReviewCards = renderAllGeneratedReviewCards;
+
+    function syncVideoPushButtons() {
+      const isSupervisor = currentReviewIdentity().canReview;
+      const videoQcEnabled = Boolean(window.QianchuanAutoDelivery?.isAgentEnabled?.("视频创作 Agent"));
+      $$("[data-video-round-direct-push]").forEach(btn => {
+        btn.hidden = !(isSupervisor && videoQcEnabled);
+      });
+      $$("[data-video-round-push-review]").forEach(btn => {
+        btn.hidden = isSupervisor;
+      });
+    }
+    window.syncVideoPushButtons = syncVideoPushButtons;
 
     function canPushGeneratedReview(round, result) {
       if (!round || !result || result.isGenerating) return false;
@@ -19677,8 +19839,15 @@
       bar.hidden = availableKeys.size === 0;
       $("#sessionReviewSelectionCount").textContent = `已选择 ${selectedCount} 张图片`;
       const hintEl = $("#sessionReviewSelectionHint");
+      const qcEnabled = Boolean(window.QianchuanAutoDelivery?.isAgentEnabled?.());
       if (hintEl) {
-        hintEl.textContent = identity.canReview ? "主管/管理员免审核，支持勾选批量下载或直接推送千川" : "支持多选图片，批量提交审核";
+        if (identity.canReview) {
+          hintEl.textContent = qcEnabled
+            ? "已开启千川自动投放，支持勾选批量下载或直接推送千川"
+            : "主管/管理员免审核；开启右侧「千川自动投放」后可勾选推送千川";
+        } else {
+          hintEl.textContent = "支持多选图片，批量提交审核";
+        }
       }
       const selectAllEl = $("#sessionReviewSelectAll");
       if (selectAllEl) {
@@ -19702,9 +19871,11 @@
       const submitButton = $("#submitGeneratedReviewSelection");
       submitButton.hidden = false;
       if (identity.canReview) {
-        submitButton.disabled = downloadableCount === 0;
+        submitButton.disabled = !qcEnabled || downloadableCount === 0;
+        submitButton.title = qcEnabled ? "" : "请先在右侧开启「千川自动投放」";
         submitButton.textContent = downloadableCount > 0 ? `批量推送千川 (${downloadableCount})` : "批量推送千川";
       } else {
+        submitButton.title = "";
         const hasReviewer = reviewers.length > 0;
         const pushableCount = selectedGeneratedResults().length;
         submitButton.disabled = pushableCount === 0 || !hasReviewer;
@@ -20188,7 +20359,7 @@
   <script src="./video-spend.js"></script>
   <script src="./asset-tags.js?v=7db27a323c59"></script>
   <script src="./template-lineage.js?v=20261201d"></script>
-  <script src="./public-assets.js?v=20261204a"></script>
+  <script src="./public-assets.js?v=20261204b"></script>
   <script src="./asset-file-tools.js?v=fc4b61f06ee5"></script>
   <script src="./video-tools.js?v=b40e688b605c"></script>
   <script src="./image-tools.js?v=f8055344a2eb"></script>
@@ -20206,7 +20377,7 @@
   <script src="./material-performance.js?v=20261201d"></script>
   <script src="./workbench.js?v=3989a18900c0"></script>
   <script src="./qianchuan-review.js?v=f1838c893f9a"></script>
-  <script src="./qianchuan-auto-delivery.js?v=20261204n"></script>
+  <script src="./qianchuan-auto-delivery.js?v=20261204o"></script>
   <script src="./batch-video-media/export-thumbnails.js?v=9c93c18a91fe"></script>
   <script src="./batch-video-results.js?v=20261107-product-images"></script>
   <script src="./batch-video.js?v=20261107-bulk-controls"></script>
