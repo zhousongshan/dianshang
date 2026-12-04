@@ -1471,7 +1471,7 @@
                 <th>投放计划</th>
                 <th>推送状态</th>
                 <th>推送时间</th>
-                <th style="text-align:right;padding-right:20px;">操作</th>
+                <th style="text-align:center;">操作</th>
               </tr>
             </thead>
             <tbody>
@@ -1550,10 +1550,10 @@
                         <span class="qc-tag ${isScheduled ? "is-blue" : "is-purple"}">${esc(log.triggerLabel)}</span>
                       </div>
                     </td>
-                    <td style="text-align:right;padding-right:20px;">
+                    <td style="text-align:center;">
                       <div class="qc-row-actions">
                         <button class="qc-act-btn" type="button" data-qc-download-log="${esc(log.id)}" title="下载素材到本地">⇩ 下载</button>
-                        <button class="qc-act-btn is-replace" type="button" data-qc-replace-log="${esc(log.id)}" title="直接选择本地图片或视频替换">⇄ 替换</button>
+                        ${isFailed ? `<button class="qc-act-btn is-replace" type="button" data-qc-replace-log="${esc(log.id)}" title="直接选择本地图片或视频替换">⇄ 替换</button>` : ""}
                         ${isFailed ? `<button class="qc-act-btn is-retry" type="button" data-qc-retry-log="${esc(log.id)}" title="重新推送到千川">↻ 重推</button>` : ""}
                         ${isScheduled ? `<button class="qc-act-btn is-retry" type="button" data-qc-push-now-log="${esc(log.id)}" title="不等定时，立即推送到千川">立即推送</button>` : ""}
                       </div>
