@@ -8668,15 +8668,20 @@
     .generated-review-status { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 8px 0 3px; }
     .generated-review-status small { overflow: hidden; color: #8a93a3; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
     .generated-actions .review-submit-btn { border-color: #8d86e8; color: #554dcc; background: #f5f4ff; }
-    .session-review-selection { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 10px; padding: 12px 14px; border: 1px solid #dcd8ff; border-radius: 12px; background: #f7f6ff; box-shadow: 0 8px 22px rgba(61,53,148,.1); }
+    .session-review-selection { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 10px; padding: 11px 14px; border: 1px solid #e4e7f2; border-radius: 12px; background: #ffffff; box-shadow: 0 6px 20px rgba(31, 41, 55, .06); }
     .session-review-selection[hidden] { display: none; }
-    .session-review-selection-copy { display: grid; gap: 3px; color: #4c456f; font-size: 12px; }
-    .session-review-selection-copy strong { color: #312b68; font-size: 14px; }
+    .session-review-selection-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .session-review-select-all { display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+    .session-review-select-all input { width: 16px; height: 16px; margin: 0; accent-color: #5b4bff; cursor: pointer; }
+    .session-review-selection-copy { display: grid; gap: 2px; color: #667085; font-size: 12px; }
+    .session-review-selection-copy strong { color: #1d2939; font-size: 13.5px; }
     .session-review-selection-actions { display: flex; align-items: center; gap: 8px; }
-    .session-review-reviewer { display: flex; align-items: center; gap: 7px; color: #5d568f; font-size: 12px; font-weight: 700; white-space: nowrap; }
-    .session-review-reviewer select { min-width: 126px; height: 36px; padding: 0 30px 0 10px; border: 1px solid #d7d3f4; border-radius: 8px; color: #3f3973; background: #fff; font: inherit; outline: none; }
-    .session-review-reviewer select:focus { border-color: #8279e8; box-shadow: 0 0 0 3px rgba(99,91,223,.1); }
-    .session-review-selection .btn { min-height: 36px; }
+    .session-review-reviewer { display: flex; align-items: center; gap: 7px; color: #475467; font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+    .session-review-reviewer[hidden] { display: none; }
+    .session-review-reviewer select { min-width: 112px; height: 34px; padding: 0 26px 0 10px; border: 1px solid #d7dce8; border-radius: 8px; color: #1d2939; background: #fff; font: inherit; font-weight: 500; outline: none; cursor: pointer; }
+    .session-review-reviewer select:focus { border-color: #6c5ce7; box-shadow: 0 0 0 3px rgba(99,91,223,.12); }
+    .session-review-selection .btn { min-height: 34px; }
+    .session-review-selection .btn[hidden] { display: none; }
     .session-review-selection .btn:disabled { opacity: .45; cursor: not-allowed; }
     .review-modal { width: min(660px, 100%); }
     .review-form-field { display: grid; gap: 8px; margin-top: 16px; color: #495164; font-size: 13px; font-weight: 750; }
@@ -9420,12 +9425,21 @@
 
               <div class="session-composer-wrap" id="sessionComposerWrap">
                 <div class="session-review-selection" id="sessionReviewSelection" hidden>
-                  <div class="session-review-selection-copy">
-                    <strong id="sessionReviewSelectionCount">已选择 0 张图片</strong>
-                    <span>勾选图片后可批量下载或推送审核（支持选择审核人与千川计划）</span>
+                  <div class="session-review-selection-left">
+                    <label class="session-review-select-all" title="全选 / 取消全选">
+                      <input type="checkbox" id="sessionReviewSelectAll" aria-label="全选图片" />
+                    </label>
+                    <div class="session-review-selection-copy">
+                      <strong id="sessionReviewSelectionCount">已选择 0 张图片</strong>
+                      <span id="sessionReviewSelectionHint">支持多选图片，批量提交审核</span>
+                    </div>
                   </div>
                   <div class="session-review-selection-actions">
-                    <button class="btn" id="downloadGeneratedReviewSelection" type="button" disabled>批量下载</button>
+                    <label class="session-review-reviewer" id="sessionReviewerField">
+                      <span>审核主管</span>
+                      <select id="sessionReviewerSelect" aria-label="选择审核主管"></select>
+                    </label>
+                    <button class="btn" id="downloadGeneratedReviewSelection" type="button" disabled>⇩ 批量下载</button>
                     <button class="btn btn-primary review-submit-btn" id="submitGeneratedReviewSelection" type="button" data-submit-selected-review disabled>批量推送审核</button>
                   </div>
                 </div>
@@ -15037,7 +15051,7 @@
            ${lineageBadges ? `<div style="padding:8px 12px 0">${lineageBadges}</div>` : ""}
            <div class="video-chat-result-footer">
              <span>${escapeHtml(round.modelLabel)} · ${escapeHtml(round.ratio)}</span>
-              <div class="video-result-actions"><button class="btn btn-primary" type="button" data-video-round-push-review="${round.id}" data-video-round-kind="image" data-video-round-title="${escapeHtml(autoName || `视频首帧-${round.id}`)}">推送审核</button><button class="btn" type="button" data-video-round-download data-video-round-id="${round.id}" data-video-round-kind="image">下载</button><button class="btn danger" type="button" data-video-round-delete data-video-round-id="${round.id}">删除</button><button class="btn video-use-frame-btn" type="button" data-use-generated-video-frame="${round.id}">用作视频首帧</button></div>
+              <div class="video-result-actions">${currentReviewIdentity().canReview ? "" : `<button class="btn btn-primary" type="button" data-video-round-push-review="${round.id}" data-video-round-kind="image" data-video-round-title="${escapeHtml(autoName || `视频首帧-${round.id}`)}">推送审核</button>`}<button class="btn" type="button" data-video-round-download data-video-round-id="${round.id}" data-video-round-kind="image">下载</button><button class="btn danger" type="button" data-video-round-delete data-video-round-id="${round.id}">删除</button><button class="btn video-use-frame-btn" type="button" data-use-generated-video-frame="${round.id}">用作视频首帧</button></div>
            </div>
           </div>
         `;
@@ -15051,7 +15065,7 @@
            ${lineageBadges ? `<div style="padding:8px 12px 0">${lineageBadges}</div>` : ""}
            <div class="video-chat-result-footer">
              <span>${escapeHtml(round.modelLabel)} · ${escapeHtml(round.ratio)} · ${escapeHtml(durationMeta)}</span>
-              <div class="video-result-actions"><button class="btn btn-primary" type="button" data-video-round-push-review="${round.id}" data-video-round-kind="video" data-video-round-title="${escapeHtml(autoName || `生成视频-${round.id}`)}" data-asset-index="${savedAssetIndex}">推送审核</button><button class="btn" type="button" data-video-round-download data-video-round-id="${round.id}" data-video-round-kind="video">下载</button><button class="btn danger" type="button" data-video-round-delete data-video-round-id="${round.id}">删除</button></div>
+              <div class="video-result-actions">${currentReviewIdentity().canReview ? "" : `<button class="btn btn-primary" type="button" data-video-round-push-review="${round.id}" data-video-round-kind="video" data-video-round-title="${escapeHtml(autoName || `生成视频-${round.id}`)}" data-asset-index="${savedAssetIndex}">推送审核</button>`}<button class="btn" type="button" data-video-round-download data-video-round-id="${round.id}" data-video-round-kind="video">下载</button><button class="btn danger" type="button" data-video-round-delete data-video-round-id="${round.id}">删除</button></div>
            </div>
           </div>
         `;
@@ -19604,8 +19618,11 @@
 
     function canPushGeneratedReview(round, result) {
       if (!round || !result || result.isGenerating) return false;
+      const identity = currentReviewIdentity();
+      if (identity.canReview) return false;
+      if (result.creatorId && result.creatorId !== identity.id) return false;
       const status = result.reviewStatus || "draft";
-      return status !== "pending";
+      return ["draft", "rejected"].includes(status);
     }
 
     function selectedGeneratedResults(roundId = null) {
@@ -19655,12 +19672,34 @@
       const selectedCount = generatedReviewSelection.size;
       const bar = $("#sessionReviewSelection");
       if (!bar) return;
+      const identity = currentReviewIdentity();
       bar.hidden = availableKeys.size === 0;
       $("#sessionReviewSelectionCount").textContent = `已选择 ${selectedCount} 张图片`;
+      const hintEl = $("#sessionReviewSelectionHint");
+      if (hintEl) {
+        hintEl.textContent = identity.canReview ? "主管/管理员免审核，支持多选图片批量下载" : "支持多选图片，批量提交审核";
+      }
+      const selectAllEl = $("#sessionReviewSelectAll");
+      if (selectAllEl) {
+        selectAllEl.checked = availableKeys.size > 0 && selectedCount === availableKeys.size;
+        selectAllEl.indeterminate = selectedCount > 0 && selectedCount < availableKeys.size;
+      }
+      const reviewerField = $("#sessionReviewerField");
+      const reviewerSelect = $("#sessionReviewerSelect");
+      const reviewers = getAllReviewersForModal();
+      if (reviewerField && reviewerSelect) {
+        reviewerField.hidden = identity.canReview;
+        if (!reviewers.some(r => r.id === reviewDemoState.defaultReviewerId) && reviewers[0]) {
+          reviewDemoState.defaultReviewerId = reviewers[0].id;
+        }
+        reviewerSelect.innerHTML = reviewers.map(r => `<option value="${r.id}" ${r.id === reviewDemoState.defaultReviewerId ? "selected" : ""}>${escapeHtml(r.name)}</option>`).join("");
+        reviewerSelect.disabled = !reviewers.length;
+      }
       const downloadButton = $("#downloadGeneratedReviewSelection");
       downloadButton.disabled = selectedGeneratedDownloadResults().length === 0;
       const submitButton = $("#submitGeneratedReviewSelection");
-      const hasReviewer = getAllReviewersForModal().length > 0;
+      submitButton.hidden = identity.canReview;
+      const hasReviewer = reviewers.length > 0;
       const pushableCount = selectedGeneratedResults().length;
       submitButton.disabled = pushableCount === 0 || !hasReviewer;
       submitButton.textContent = pushableCount > 0 ? `批量推送审核 (${pushableCount})` : "批量推送审核";
@@ -19985,6 +20024,29 @@
     });
 
     document.addEventListener("change", event => {
+      if (event.target.matches("#sessionReviewSelectAll")) {
+        const checked = event.target.checked;
+        generatedReviewSelection.clear();
+        if (checked) {
+          generationRounds.forEach(round => {
+            (round.results || []).forEach(result => {
+              const status = result.reviewStatus || latestReviewForResult(resultReviewKey(round.id, result.id))?.status || "draft";
+              if (canPushGeneratedReview(round, result) || status === "approved") {
+                generatedReviewSelection.add(resultReviewKey(round.id, result.id));
+              }
+            });
+          });
+        }
+        $$("[data-generated-review-select]").forEach(cb => {
+          const key = resultReviewKey(cb.dataset.roundId, cb.dataset.resultId);
+          cb.checked = generatedReviewSelection.has(key);
+        });
+        updateGeneratedReviewSelectionBar();
+      }
+      if (event.target.matches("#sessionReviewerSelect")) {
+        reviewDemoState.defaultReviewerId = event.target.value;
+        saveReviewDemoState();
+      }
       if (event.target.matches("[data-asset-review-select]")) {
         const selectKey = event.target.dataset.assetReviewSelect;
         if (event.target.checked) assetReviewSelection.add(selectKey);
