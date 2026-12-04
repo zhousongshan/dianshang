@@ -16845,7 +16845,7 @@
               <button class="link-btn" data-download-asset data-asset-kind="${kind}" data-asset-index="${index}" ${canUse ? "" : useRestriction}>⇩ 下载</button>
               ${document.querySelector('#page-assets').classList.contains('asset-list-view') ? `<button class="link-btn asset-delete-direct" type="button" data-delete-asset data-asset-kind="${kind}" data-asset-index="${index}">删除</button>` : `
               <button class="link-btn asset-card-more ${isMenuOpen ? "active" : ""}" data-asset-menu="${menuKey}" aria-label="更多操作" aria-expanded="${isMenuOpen}">···</button>
-              ${isMenuOpen ? `<div class="asset-card-menu" role="menu">${details}${performance}<button type="button" data-qc-open-push-single data-asset-kind="${kind}" data-asset-index="${index}" role="menuitem">推送到千川投放</button><button type="button" data-open-asset-drawer data-asset-kind="${kind}" data-asset-index="${index}" role="menuitem">查看详情与69码</button>${isFavoriteScope ? window.AssetTags?.action(item, kind) || "" : ""}<button type="button" data-delete-asset data-asset-kind="${kind}" data-asset-index="${index}" role="menuitem">删除</button></div>` : ""}`}
+              ${isMenuOpen ? `<div class="asset-card-menu" role="menu">${details}${performance}${isFavoriteScope ? window.AssetTags?.action(item, kind) || "" : ""}<button type="button" data-delete-asset data-asset-kind="${kind}" data-asset-index="${index}" role="menuitem">删除</button></div>` : ""}`}
 
             </div>
           </div>
