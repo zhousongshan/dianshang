@@ -419,7 +419,6 @@
   let state = loadState();
   let activeAuthTab = "accounts";
   let erpKeyword = "";
-  let pushModalItems = [];
   let pendingReplaceLogId = "";
 
   function loadState() {
@@ -814,7 +813,6 @@
   let agentModalTargetKey = "";
   let agentModalActiveAccountId = "";
   let agentPlanSearchKeyword = "";
-  let agentPlanBarcodeFilter = "";
 
   function renderAgentCardInto(mount, agentKey, isVideoCapsule) {
     if (!mount) return;
@@ -909,7 +907,6 @@
       ? firstActiveAcc
       : (state.accounts[0]?.id || "");
     agentPlanSearchKeyword = "";
-    agentPlanBarcodeFilter = "";
     const titleEl = document.querySelector("#qcAgentConfigModalTitle");
     if (titleEl) {
       titleEl.textContent = customTitle || (agentModalTargetKey.startsWith("folder:") ? "配置文件夹千川投放规则" : "配置千川自动投放规则");
@@ -944,20 +941,8 @@
 
     const activeAcc = getAccount(agentModalActiveAccountId);
     const activePlans = getAllPlansForAccount(agentModalActiveAccountId);
-    const availableBarcodes = [];
-    const seenBarcodes = new Set();
-    activePlans.forEach(p => {
-      if (p.barcode && !seenBarcodes.has(p.barcode)) {
-        seenBarcodes.add(p.barcode);
-        availableBarcodes.push({ barcode: p.barcode, productName: p.productName || "" });
-      }
-    });
-    if (agentPlanBarcodeFilter && !seenBarcodes.has(agentPlanBarcodeFilter)) {
-      agentPlanBarcodeFilter = "";
-    }
     const kw = agentPlanSearchKeyword.trim().toLowerCase();
     const filteredPlans = activePlans.filter(p => {
-      if (agentPlanBarcodeFilter && p.barcode !== agentPlanBarcodeFilter) return false;
       if (kw && !`${p.name} ${p.barcode || ""} ${p.productName} ${p.adId} ${p.modeLabel}`.toLowerCase().includes(kw)) return false;
       return true;
     });
@@ -1244,43 +1229,22 @@
   }
 
   /* ========================================================================
-     四、我的素材：状态小标 + 一键推送千川弹窗
+     四、我的素材：千川推送状态小标 + 弹窗容器
      ======================================================================== */
-  function assetStatusPillHtml(item, kind, index) {
+  function assetStatusPillHtml(item) {
     if (!item) return "";
     const rec = state.assetDeliveries[item.name];
     if (!rec) return "";
     if (rec.status === "pushed") {
-      return `<button type="button" class="qc-asset-pill is-pushed" data-qc-open-push-single data-asset-kind="${esc(kind)}" data-asset-index="${index}" title="已推送至 ${esc(rec.accountName)} · ${esc(rec.planName)}（${esc(rec.pushedAt)}）">已推千川</button>`;
+      return `<span class="qc-asset-pill is-pushed" title="已推送至 ${esc(rec.accountName)} · ${esc(rec.planName)}（${esc(rec.pushedAt)}）">已推千川</span>`;
     }
-    return `<button type="button" class="qc-asset-pill is-failed" data-qc-open-push-single data-asset-kind="${esc(kind)}" data-asset-index="${index}" title="推送失败：${esc(rec.reason)}（点击重试）">推千川失败</button>`;
+    if (rec.status === "scheduled") {
+      return `<span class="qc-asset-pill is-pushed" title="已安排定时推送（${esc(rec.scheduledAt || "")}）">待定时推千川</span>`;
+    }
+    return `<span class="qc-asset-pill is-failed" title="推送失败：${esc(rec.reason)}（请前往流转中心 → 千川推送记录处理）">推千川失败</span>`;
   }
 
   function ensureModals() {
-    if (!document.querySelector("#qcPushModal")) {
-      document.body.insertAdjacentHTML("beforeend", `
-        <div class="qc-modal-mask" id="qcPushModal" role="dialog" aria-modal="true" aria-labelledby="qcPushModalTitle">
-          <div class="qc-modal">
-            <div class="qc-modal-head">
-              <div>
-                <h2 id="qcPushModalTitle">一键推送千川投放</h2>
-                <p>系统已按 69 码自动查巨益 ERP 匹配抖店商品 ID 与在投计划，确认后自动上传并塞入目标计划。</p>
-              </div>
-              <button class="qc-modal-close" type="button" data-qc-close-push aria-label="关闭">✕</button>
-            </div>
-            <div class="qc-modal-body" id="qcPushModalBody"></div>
-            <div class="qc-modal-foot">
-              <span class="qc-foot-hint" id="qcPushFootHint">推送后自动记录 image_id / MD5，后续千川消耗与 ROI 自动回流至素材库与公共素材。</span>
-              <div class="qc-foot-actions">
-                <button class="btn" type="button" data-qc-close-push>取消</button>
-                <button class="btn btn-primary" type="button" id="qcConfirmPushBtn">确认推送至千川</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      `);
-    }
-
     if (!document.querySelector("#qcAuthAddModal")) {
       document.body.insertAdjacentHTML("beforeend", `
         <div class="qc-modal-mask" id="qcAuthAddModal" role="dialog" aria-modal="true" aria-labelledby="qcAuthAddTitle">
@@ -1306,7 +1270,7 @@
               </div>
             </div>
             <div class="qc-modal-foot">
-              <span class="qc-foot-hint">授权后立即在 Agent 设置和一键推送中可用</span>
+              <span class="qc-foot-hint">授权后立即在 Agent 与文件夹规则配置中可用</span>
               <div class="qc-foot-actions">
                 <button class="btn" type="button" data-qc-close-auth-modal>取消</button>
                 <button class="btn btn-primary" type="button" id="qcConfirmAuthAddBtn">完成 OAuth 授权并同步</button>
@@ -1317,28 +1281,6 @@
       `);
     }
 
-    if (!document.querySelector("#qcLogsModal")) {
-      document.body.insertAdjacentHTML("beforeend", `
-        <div class="qc-modal-mask" id="qcLogsModal" role="dialog" aria-modal="true" aria-labelledby="qcLogsModalTitle">
-          <div class="qc-modal" style="width:min(1080px,100%);">
-            <div class="qc-modal-head">
-              <div>
-                <h2 id="qcLogsModalTitle">千川投放记录</h2>
-                <p>查看素材推送至千川的状态；支持下载原图修改尺寸比例，或直接替换合规素材后一键重推。</p>
-              </div>
-              <button class="qc-modal-close" type="button" data-qc-close-logs aria-label="关闭">✕</button>
-            </div>
-            <div class="qc-modal-body" id="qcLogsModalBody"></div>
-            <div class="qc-modal-foot">
-              <span class="qc-foot-hint">所有已推送素材的消耗与 ROI 会自动回流到「我的素材」和「公共素材」。</span>
-              <div class="qc-foot-actions">
-                <button class="btn btn-primary" type="button" data-qc-close-logs>关闭</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      `);
-    }
     if (!document.querySelector("#qcReplaceFileInput")) {
       document.body.insertAdjacentHTML("beforeend", `<input id="qcReplaceFileInput" type="file" accept="image/*,video/*" hidden />`);
     }
@@ -1691,7 +1633,6 @@
 
     saveState();
     renderReviewLogsPane();
-    renderLogsModalBody();
     if (typeof window.renderAssets === "function") window.renderAssets();
     toast(`已替换为新${mediaType === "video" ? "视频" : "图片"}（${specText}），可点击「重推」重新提交`);
   }
@@ -1782,13 +1723,18 @@
     return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${hourStr}`;
   }
 
-  function openBatchReviewModal({ entries, reviewerName, folderId, folderName, agentName, onConfirm }) {
+  function openBatchReviewModal({ entries, reviewers, defaultReviewerId, reviewerName, folderId, folderName, agentName, onConfirm }) {
     ensureModals();
     const imgCount = (entries || []).filter(e => e.kind === "image").length;
     const vidCount = (entries || []).filter(e => e.kind === "video").length;
     const parts = [];
     if (imgCount) parts.push(`${imgCount} 张图片`);
     if (vidCount) parts.push(`${vidCount} 个视频`);
+
+    const reviewerList = Array.isArray(reviewers) && reviewers.length
+      ? reviewers
+      : [{ id: defaultReviewerId || "user-2", name: reviewerName || "运营账号01" }];
+    const selectedReviewer = reviewerList.find(r => r.id === defaultReviewerId) || reviewerList[0];
 
     const isAgentSource = Boolean(agentName);
     const folderCfg = !isAgentSource && folderId && folderId !== "root" ? state.agentConfigs[folderConfigKey(folderId)] : null;
@@ -1802,6 +1748,7 @@
     const draft = inherited
       ? {
           enabled: true,
+          reviewerId: selectedReviewer.id,
           trigger: sourceCfg.trigger === "material_only" ? "on_approve" : (sourceCfg.trigger || "on_approve"),
           scheduleType: "once",
           scheduleDatetime: sourceCfg.trigger === "scheduled" && sourceCfg.scheduleType === "once"
@@ -1812,6 +1759,7 @@
         }
       : {
           enabled: !explicitlyOff,
+          reviewerId: selectedReviewer.id,
           trigger: "scheduled",
           scheduleType: "once",
           scheduleDatetime: buildQuickDatetime(0, "20:00"),
@@ -1822,21 +1770,21 @@
     const firstAcc = draft.accountIds[0] || defaultAccId;
     batchReviewState = {
       entries: entries || [],
-      reviewerName: reviewerName || "审核主管",
+      reviewers: reviewerList,
+      reviewerName: selectedReviewer.name,
       folderId: folderId || "root",
       folderName: folderName || "",
       agentName: agentName || "",
       inherited,
       activeAccountId: state.accounts.some(a => a.id === firstAcc) ? firstAcc : defaultAccId,
       searchKeyword: "",
-      barcodeFilter: "",
       draft,
       onConfirm
     };
 
     const sub = document.querySelector("#qcBatchReviewSubtitle");
     if (sub) {
-      sub.textContent = `已选 ${entries.length} 个素材（${parts.join(" · ") || `${entries.length} 个`}） · 审核人：${batchReviewState.reviewerName}`;
+      sub.textContent = `已选 ${entries.length} 个素材（${parts.join(" · ") || `${entries.length} 个`}）`;
     }
     renderBatchReviewModalBody();
     document.querySelector("#qcBatchReviewModal")?.classList.add("show");
@@ -1896,6 +1844,13 @@
       : "可为本次勾选的素材临时指定投放计划与定时时间";
 
     body.innerHTML = `
+      <div class="qc-batch-reviewer-row">
+        <label for="qcBatchReviewerSelect">选择审核人</label>
+        <select id="qcBatchReviewerSelect" data-qc-br-field="reviewerId">
+          ${(st.reviewers || []).map(r => `<option value="${esc(r.id)}" ${r.id === d.reviewerId ? "selected" : ""}>${esc(r.name)}</option>`).join("")}
+        </select>
+      </div>
+
       <div class="qc-batch-toggle-bar">
         <div class="qc-batch-toggle-copy">
           <strong>过审后推送千川</strong>
@@ -2019,220 +1974,9 @@
     }
   }
 
-  function openLogsModal() {
-    ensureModals();
-    renderLogsModalBody();
-    document.querySelector("#qcLogsModal").classList.add("show");
-  }
-
-  function renderLogsModalBody() {
-    const body = document.querySelector("#qcLogsModalBody");
-    if (!body) return;
-    body.innerHTML = buildLogsTableHtml();
-  }
-
-  let pushFormState = {
-    accountId: "",
-    awemeId: "",
-    deliveryMode: "uni",
-    adTitle: "名创优品正版软萌公仔，治愈手感送礼首选！"
-  };
-
-  function openPushModal(items) {
-    ensureModals();
-    pushModalItems = (items || []).map(it => {
-      const barcode = inferBarcodeFromAsset(it.item, it.kind, it.index);
-      const mapping = getMappingByBarcode(barcode);
-      return {
-        ...it,
-        barcode,
-        selectedBarcode: mapping ? mapping.barcode : "",
-        selectedPlanId: mapping?.plans?.[0]?.adId || ""
-      };
-    });
-    if (!pushModalItems.length) {
-      toast("请先勾选要推送的素材，或在卡片更多菜单中点击「推送到千川投放」。");
-      return;
-    }
-    const defaultAcc = state.accounts[0];
-    pushFormState.accountId = pushFormState.accountId || defaultAcc.id;
-    const acc = getAccount(pushFormState.accountId);
-    pushFormState.awemeId = acc?.awemeAccounts?.[0]?.id || "";
-    renderPushModalBody();
-    document.querySelector("#qcPushModal").classList.add("show");
-  }
-
-  function renderPushModalBody() {
-    const body = document.querySelector("#qcPushModalBody");
-    if (!body) return;
-    const acc = getAccount(pushFormState.accountId);
-    const awemeList = acc?.awemeAccounts || [];
-    if (!awemeList.some(a => a.id === pushFormState.awemeId)) {
-      pushFormState.awemeId = awemeList[0]?.id || "";
-    }
-
-    const modeHint = pushFormState.deliveryMode === "material_only"
-      ? "仅上传至千川素材库（file/image/ad），不自动修改计划"
-      : pushFormState.deliveryMode === "uni"
-        ? "自动上传图片并调 uni_promotion/ad/material/add 追加至乘方计划"
-        : "自动上传图片并创建/追加至标准商品卡·图文计划";
-
-    body.innerHTML = `
-      <div class="qc-form-grid">
-        <div class="qc-form-item">
-          <label>目标千川账户（所属抖店）</label>
-          <select id="qcPushAccountSelect">
-            ${state.accounts.map(a => `<option value="${esc(a.id)}" ${a.id === pushFormState.accountId ? "selected" : ""}>${esc(a.name)}（${esc(a.shopName)}）</option>`).join("")}
-          </select>
-        </div>
-        <div class="qc-form-item">
-          <label>关联官方抖音号（可投商城）</label>
-          <select id="qcPushAwemeSelect">
-            ${awemeList.map(aw => `<option value="${esc(aw.id)}" ${aw.id === pushFormState.awemeId ? "selected" : ""}>${esc(aw.name)}</option>`).join("")}
-          </select>
-        </div>
-        <div class="qc-form-item">
-          <label>投放模式</label>
-          <select id="qcPushModeSelect">
-            <option value="uni" ${pushFormState.deliveryMode === "uni" ? "selected" : ""}>商品乘方（优先追加素材）</option>
-            <option value="standard" ${pushFormState.deliveryMode === "standard" ? "selected" : ""}>标准商品卡 · 图文计划</option>
-            <option value="material_only" ${pushFormState.deliveryMode === "material_only" ? "selected" : ""}>仅上传至千川素材库</option>
-          </select>
-        </div>
-      </div>
-
-      ${pushFormState.deliveryMode !== "material_only" ? `
-        <div class="qc-title-row">
-          <strong style="font-size:12px;color:#334155;white-space:nowrap;">图文合规短标题</strong>
-          <input id="qcPushAdTitle" type="text" maxlength="30" value="${esc(pushFormState.adTitle)}" placeholder="30 字以内，不含绝对化违规词" />
-          <button class="btn" type="button" data-qc-gen-title style="white-space:nowrap;min-height:34px;">✦ AI 换一条</button>
-        </div>
-      ` : ""}
-
-      <div>
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-          <strong style="font-size:13px;color:#1e2433;">待推送素材与 69 码商品/计划匹配（共 ${pushModalItems.length} 条）</strong>
-          <span style="font-size:12px;color:#64748b;">${esc(modeHint)}</span>
-        </div>
-        <div class="qc-match-list">
-          ${pushModalItems.map((entry, idx) => {
-            const mapping = getMappingByBarcode(entry.selectedBarcode);
-            const allPlans = mapping?.plans || [];
-            if (mapping && !allPlans.some(p => p.adId === entry.selectedPlanId)) {
-              entry.selectedPlanId = allPlans[0]?.adId || "";
-            }
-            const matched = Boolean(mapping);
-            const thumb = entry.item?.previewUrl || entry.item?.coverUrl || resolveFallbackThumb(entry.item?.name);
-            return `
-              <div class="qc-match-item ${matched ? "" : "is-warn"}">
-                <img class="qc-match-thumb" src="${esc(thumb)}" alt="${esc(entry.item?.name || "")}" />
-                <div class="qc-match-meta">
-                  <strong title="${esc(entry.item?.name || "")}">${esc(entry.item?.name || "未命名素材")}</strong>
-                  <small>${entry.barcode ? `识别 69 码：${esc(entry.barcode)}` : "未识别到 69 码（请手动选择对应商品）"}</small>
-                  ${mapping ? `<small style="color:#5b4bff;">巨益映射 → 抖店 ID：${esc(mapping.doudianProductId)}</small>` : ""}
-                </div>
-                <div class="qc-match-route">
-                  <select data-qc-item-barcode="${idx}">
-                    <option value="">— 请选择对应巨益 69 码商品 —</option>
-                    ${state.erpMappings.map(m => `<option value="${esc(m.barcode)}" ${m.barcode === entry.selectedBarcode ? "selected" : ""}>${esc(m.barcode)} · ${esc(m.productName)}</option>`).join("")}
-                  </select>
-                  ${matched && pushFormState.deliveryMode !== "material_only" ? `
-                    <select style="margin-top:6px;" data-qc-item-plan="${idx}">
-                      ${allPlans.map(p => `<option value="${esc(p.adId)}" ${p.adId === entry.selectedPlanId ? "selected" : ""}>[${esc(p.modeLabel)}] ${esc(p.name)}（ROI ${p.roiGoal.toFixed(2)}）</option>`).join("")}
-                      <option value="__new__" ${entry.selectedPlanId === "__new__" ? "selected" : ""}>＋ 按默认模板新建投放计划</option>
-                    </select>
-                    <div class="qc-route-note">✓ 已校验商品在架可投，确认后将自动追加素材</div>
-                  ` : matched ? `
-                    <div class="qc-route-note">✓ 仅上传至「${esc(acc?.name || "")}」素材库并打 69 码标</div>
-                  ` : `
-                    <div class="qc-route-note is-warn">⚠ 未自动命中 69 码，请先在上方下拉补选抖店商品</div>
-                  `}
-                </div>
-              </div>
-            `;
-          }).join("")}
-        </div>
-      </div>
-    `;
-  }
-
-  function executePushFromModal() {
-    const missing = pushModalItems.find(e => !e.selectedBarcode);
-    if (missing) {
-      toast(`素材「${missing.item?.name || ""}」尚未选择对应的 69 码商品，请先补选。`);
-      return;
-    }
-    const acc = getAccount(pushFormState.accountId);
-    const time = nowText();
-    pushModalItems.forEach(entry => {
-      const mapping = getMappingByBarcode(entry.selectedBarcode);
-      const plan = mapping?.plans?.find(p => p.adId === entry.selectedPlanId);
-      const planName = pushFormState.deliveryMode === "material_only"
-        ? "千川素材库（待投手选用）"
-        : entry.selectedPlanId === "__new__"
-          ? `【新建】${mapping.productName.slice(0, 10)}自动计划`
-          : (plan?.name || "商品乘方默认计划");
-      const modeLabel = pushFormState.deliveryMode === "material_only"
-        ? "仅同步千川素材库"
-        : pushFormState.deliveryMode === "uni"
-          ? "商品乘方 · 追加素材"
-          : "标准商品卡·图文";
-      const imageId = generateQcMaterialId();
-      const materialId = generateLocalMaterialId();
-
-      state.assetDeliveries[entry.item.name] = {
-        status: "pushed",
-        accountId: acc.id,
-        accountName: acc.name,
-        planId: plan?.adId || "new_plan",
-        planName,
-        modeLabel: pushFormState.deliveryMode === "uni" ? "商品乘方" : "标准图文",
-        imageId,
-        pushedAt: time,
-        reason: ""
-      };
-      state.logs.unshift({
-        id: `qc_log_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
-        assetName: entry.item.name,
-        materialId,
-        barcode: entry.selectedBarcode,
-        thumbUrl: entry.item?.previewUrl || entry.item?.coverUrl || resolveFallbackThumb(entry.item?.name),
-        spec: entry.item?.size?.includes("×") ? `${entry.item.size} · 1:1` : "1024 × 1024 · 1:1",
-        requiredSpec: "1:1 · ≥800×800",
-        targetWidth: 1024,
-        targetHeight: 1024,
-        targetRatio: "1:1",
-        specIssue: false,
-        accountName: acc.name,
-        planName,
-        modeLabel,
-        imageId,
-        triggerLabel: "手动一键推送",
-        status: "pushed",
-        reason: "",
-        time
-      });
-      if (plan) plan.materialCount = (plan.materialCount || 0) + 1;
-    });
-
-    saveState();
-    document.querySelector("#qcPushModal")?.classList.remove("show");
-    if (typeof window.renderAssets === "function") window.renderAssets();
-    renderAuthView();
-    toast(`已成功推送 ${pushModalItems.length} 条素材至「${acc.name}」，image_id 与 MD5 已写入归因表。`);
-  }
-
   /* ========================================================================
      五、统一事件委托
      ======================================================================== */
-  const AI_SAMPLE_TITLES = [
-    "名创优品正版软萌公仔，治愈手感送礼首选！",
-    "卧室氛围感天花板！名创优品持久留香无火香薰",
-    "高颜值随身好物，女生都爱的实用贴心小礼物",
-    "自留送闺蜜都超合适，质感在线闭眼入不踩雷"
-  ];
-  let aiTitleIdx = 0;
-
   document.addEventListener("click", event => {
     const authTab = event.target.closest("[data-qc-auth-tab]");
     if (authTab) {
@@ -2339,7 +2083,6 @@
       logsFilterStatus = statusPill.dataset.qcStatusPill || "all";
       logsPage = 1;
       renderReviewLogsPane();
-      renderLogsModalBody();
       return;
     }
 
@@ -2363,7 +2106,6 @@
         }
         saveState();
         renderAuthView();
-        renderLogsModalBody();
         renderReviewLogsPane();
         updateLogsToolbarBtn();
         if (typeof window.renderAssets === "function") window.renderAssets();
@@ -2386,41 +2128,6 @@
       return;
     }
 
-    // 单张卡片推送千川（从「···」菜单或状态小标点击）
-    const singlePush = event.target.closest("[data-qc-open-push-single]");
-    if (singlePush && typeof window.getAssetItem === "function") {
-      const kind = singlePush.dataset.assetKind || "image";
-      const idx = Number(singlePush.dataset.assetIndex);
-      const item = window.getAssetItem(kind, idx);
-      if (item) openPushModal([{ kind, index: idx, item }]);
-      return;
-    }
-
-    if (event.target.closest("[data-qc-close-push]") || event.target === document.querySelector("#qcPushModal")) {
-      document.querySelector("#qcPushModal")?.classList.remove("show");
-      return;
-    }
-
-    if (event.target.closest("[data-qc-gen-title]")) {
-      aiTitleIdx = (aiTitleIdx + 1) % AI_SAMPLE_TITLES.length;
-      pushFormState.adTitle = AI_SAMPLE_TITLES[aiTitleIdx];
-      const input = document.querySelector("#qcPushAdTitle");
-      if (input) input.value = pushFormState.adTitle;
-      return;
-    }
-
-    if (event.target.closest("#qcConfirmPushBtn")) {
-      executePushFromModal();
-      renderReviewLogsPane();
-      updateLogsToolbarBtn();
-      return;
-    }
-
-    if (event.target.closest("#qcLogsToolbarBtn")) {
-      openLogsModal();
-      return;
-    }
-
     const pushNowBtn = event.target.closest("[data-qc-push-now-log]");
     if (pushNowBtn) {
       const log = state.logs.find(l => l.id === pushNowBtn.dataset.qcPushNowLog);
@@ -2437,7 +2144,6 @@
         }
         saveState();
         renderReviewLogsPane();
-        renderLogsModalBody();
         if (typeof window.renderAssets === "function") window.renderAssets();
         toast(`「${log.assetName}」已立即推送至千川！`);
       }
@@ -2540,11 +2246,6 @@
       return;
     }
 
-    if (event.target.closest("[data-qc-close-logs]") || event.target === document.querySelector("#qcLogsModal")) {
-      document.querySelector("#qcLogsModal")?.classList.remove("show");
-      return;
-    }
-
     if (event.target.closest("[data-qc-close-batch-review]") || event.target === document.querySelector("#qcBatchReviewModal")) {
       document.querySelector("#qcBatchReviewModal")?.classList.remove("show");
       batchReviewState = null;
@@ -2603,8 +2304,11 @@
       }
       const plansMap = getAllPlansMap();
       const derivedAccIds = [...new Set((d.boundPlanIds || []).map(id => plansMap.get(id)?.accountId).filter(Boolean))];
+      const chosenReviewer = (batchReviewState.reviewers || []).find(r => r.id === d.reviewerId) || (batchReviewState.reviewers || [])[0] || { id: "user-2", name: "运营账号01" };
       const overridePayload = {
         enabled: Boolean(d.enabled),
+        reviewerId: chosenReviewer.id,
+        reviewerName: chosenReviewer.name,
         trigger: d.trigger || "on_approve",
         scheduleType: "once",
         scheduleDatetime: d.scheduleDatetime || buildQuickDatetime(0, "20:00"),
@@ -2686,18 +2390,6 @@
       return;
     }
 
-    if (event.target.matches("[data-qc-br-barcode-filter]") && batchReviewState) {
-      batchReviewState.barcodeFilter = event.target.value;
-      renderBatchReviewModalBody();
-      return;
-    }
-
-    if (event.target.matches("[data-qc-agent-barcode-filter]")) {
-      agentPlanBarcodeFilter = event.target.value;
-      renderAgentConfigModalBody();
-      return;
-    }
-
     if (event.target.matches("#qcReplaceFileInput")) {
       const file = event.target.files?.[0];
       if (file) handleDirectReplaceFile(file);
@@ -2715,7 +2407,6 @@
       logsFilterTrigger = event.target.value;
       logsPage = 1;
       renderReviewLogsPane();
-      renderLogsModalBody();
       return;
     }
 
@@ -2723,7 +2414,6 @@
       logsFilterDatePreset = event.target.value;
       logsPage = 1;
       renderReviewLogsPane();
-      renderLogsModalBody();
       return;
     }
 
@@ -2731,7 +2421,6 @@
       logsFilterStartDate = event.target.value;
       logsPage = 1;
       renderReviewLogsPane();
-      renderLogsModalBody();
       return;
     }
 
@@ -2739,7 +2428,6 @@
       logsFilterEndDate = event.target.value;
       logsPage = 1;
       renderReviewLogsPane();
-      renderLogsModalBody();
       return;
     }
 
@@ -2753,38 +2441,6 @@
     if (event.target.matches("[data-qc-logs-page-jump]")) {
       logsPage = Number(event.target.value) || 1;
       renderReviewLogsPane();
-      return;
-    }
-
-    if (event.target.matches("#qcPushAccountSelect")) {
-      pushFormState.accountId = event.target.value;
-      renderPushModalBody();
-      return;
-    }
-    if (event.target.matches("#qcPushAwemeSelect")) {
-      pushFormState.awemeId = event.target.value;
-      return;
-    }
-    if (event.target.matches("#qcPushModeSelect")) {
-      pushFormState.deliveryMode = event.target.value;
-      renderPushModalBody();
-      return;
-    }
-    if (event.target.matches("[data-qc-item-barcode]")) {
-      const idx = Number(event.target.dataset.qcItemBarcode);
-      if (pushModalItems[idx]) {
-        pushModalItems[idx].selectedBarcode = event.target.value;
-        const m = getMappingByBarcode(event.target.value);
-        pushModalItems[idx].selectedPlanId = m?.plans?.[0]?.adId || "";
-        renderPushModalBody();
-      }
-      return;
-    }
-    if (event.target.matches("[data-qc-item-plan]")) {
-      const idx = Number(event.target.dataset.qcItemPlan);
-      if (pushModalItems[idx]) {
-        pushModalItems[idx].selectedPlanId = event.target.value;
-      }
       return;
     }
   });
@@ -2813,16 +2469,12 @@
     if (event.target.matches("[data-qc-logs-search]")) {
       logsSearchKeyword = event.target.value;
       renderReviewLogsPane();
-      renderLogsModalBody();
       const input = document.querySelector("#qcReviewLogsPane [data-qc-logs-search]") || document.querySelector("[data-qc-logs-search]");
       if (input) {
         input.focus();
         input.setSelectionRange(input.value.length, input.value.length);
       }
       return;
-    }
-    if (event.target.matches("#qcPushAdTitle")) {
-      pushFormState.adTitle = event.target.value;
     }
   });
 
@@ -2852,8 +2504,6 @@
     reviewCardHintHtml,
     onReviewApproved,
     assetStatusPillHtml,
-    openPushModal,
-    openLogsModal,
     renderReviewLogsPane,
     failedLogCount,
     updateLogsToolbarBtn

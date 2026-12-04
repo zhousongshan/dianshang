@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="./video-tools.css?v=ceed74cc23bd" />
   <link rel="stylesheet" href="./platform-preview.css?v=53c77217cab5" />
   <link rel="stylesheet" href="./template-lineage.css?v=20261201e" />
-  <link rel="stylesheet" href="./qianchuan-auto-delivery.css?v=20261204j" />
+  <link rel="stylesheet" href="./qianchuan-auto-delivery.css?v=20261204k" />
   <style>
     /* =========================
        超韧AI Demo 样式总览
@@ -9843,6 +9843,7 @@
             <div class="asset-utility-actions">
               <button class="btn btn-primary asset-upload-primary" id="assetNewFolderBtn" data-create-folder hidden>＋ 新建文件夹</button>
               <button class="btn btn-primary" id="assetUploadBtn" type="button" data-upload-local>↥ 上传文件</button>
+              <button class="btn" id="toggleAssetReviewSelection" type="button">一键全选</button>
               <button class="btn btn-primary review-submit-btn" id="submitAssetReviewSelection" type="button" disabled>批量推送审核</button>
               <input id="assetUploadFile" type="file" accept="image/*,video/*" multiple hidden />
             </div>
@@ -9878,7 +9879,6 @@
                     <option value="video">视频</option>
                   </select>
                 </label>
-                <button class="btn asset-select-all-btn" id="toggleAssetReviewSelection" type="button" hidden>全选</button>
               </div>
               <label><span>来源</span>
                 <select class="asset-control-select" id="assetSourceFilter" aria-label="素材来源">
@@ -15034,7 +15034,7 @@
            ${lineageBadges ? `<div style="padding:8px 12px 0">${lineageBadges}</div>` : ""}
            <div class="video-chat-result-footer">
              <span>${escapeHtml(round.modelLabel)} · ${escapeHtml(round.ratio)}</span>
-              <div class="video-result-actions"><button class="btn" type="button" data-video-round-download data-video-round-id="${round.id}" data-video-round-kind="image">下载</button><button class="btn danger" type="button" data-video-round-delete data-video-round-id="${round.id}">删除</button><button class="btn video-use-frame-btn" type="button" data-use-generated-video-frame="${round.id}">用作视频首帧</button></div>
+              <div class="video-result-actions"><button class="btn btn-primary" type="button" data-video-round-push-review="${round.id}" data-video-round-kind="image" data-video-round-title="${escapeHtml(autoName || `视频首帧-${round.id}`)}">推送审核</button><button class="btn" type="button" data-video-round-download data-video-round-id="${round.id}" data-video-round-kind="image">下载</button><button class="btn danger" type="button" data-video-round-delete data-video-round-id="${round.id}">删除</button><button class="btn video-use-frame-btn" type="button" data-use-generated-video-frame="${round.id}">用作视频首帧</button></div>
            </div>
           </div>
         `;
@@ -15048,7 +15048,7 @@
            ${lineageBadges ? `<div style="padding:8px 12px 0">${lineageBadges}</div>` : ""}
            <div class="video-chat-result-footer">
              <span>${escapeHtml(round.modelLabel)} · ${escapeHtml(round.ratio)} · ${escapeHtml(durationMeta)}</span>
-              <div class="video-result-actions"><button class="btn" type="button" data-open-asset-drawer data-asset-kind="video" data-asset-index="${savedAssetIndex}">查看溯源详情</button><button class="btn" type="button" data-video-round-download data-video-round-id="${round.id}" data-video-round-kind="video">下载</button><button class="btn danger" type="button" data-video-round-delete data-video-round-id="${round.id}">删除</button></div>
+              <div class="video-result-actions"><button class="btn btn-primary" type="button" data-video-round-push-review="${round.id}" data-video-round-kind="video" data-video-round-title="${escapeHtml(autoName || `生成视频-${round.id}`)}" data-asset-index="${savedAssetIndex}">推送审核</button><button class="btn" type="button" data-open-asset-drawer data-asset-kind="video" data-asset-index="${savedAssetIndex}">查看溯源详情</button><button class="btn" type="button" data-video-round-download data-video-round-id="${round.id}" data-video-round-kind="video">下载</button><button class="btn danger" type="button" data-video-round-delete data-video-round-id="${round.id}">删除</button></div>
            </div>
           </div>
         `;
@@ -16683,8 +16683,9 @@
       const available = availableAssetReviewIndexes();
       assetReviewSelection = new Set([...assetReviewSelection].filter(key => available.includes(key)));
       const selectedCount = assetReviewSelection.size;
-      toggle.hidden = true;
-      toggle.textContent = selectedCount === available.length && selectedCount ? "取消全选" : "全选";
+      const isFavoriteScope = activeAssetScope === "favorites";
+      toggle.hidden = isFavoriteScope || available.length === 0;
+      toggle.textContent = selectedCount === available.length && selectedCount ? "取消全选" : "一键全选";
       submitButton.disabled = selectedCount === 0;
       submitButton.textContent = selectedCount > 0 ? `批量推送审核 (${selectedCount})` : "批量推送审核";
     }
@@ -16694,6 +16695,11 @@
       const allSelected = available.length && available.every(key => assetReviewSelection.has(key));
       assetReviewSelection = allSelected ? new Set() : new Set(available);
       renderAssets();
+    }
+
+    function getAllReviewersForModal() {
+      const list = reviewSupervisorOptions();
+      return list.length ? list : [{ id: "user-2", name: "运营账号01" }];
     }
 
     function selectedReviewAssetEntries() {
@@ -16711,17 +16717,16 @@
         showToast("请先选择需要推送审核的图片或视频。");
         return;
       }
-      const identity = currentReviewIdentity();
-      const reviewer = reviewSupervisorOptions(identity.id).find(item => item.id === reviewDemoState.defaultReviewerId)
-        || reviewSupervisorOptions().find(item => item.id === reviewDemoState.defaultReviewerId)
-        || reviewSupervisorOptions()[0]
-        || { id: "user-2", name: "运营账号01" };
+      const reviewers = getAllReviewersForModal();
+      const defaultRev = reviewers.find(item => item.id === reviewDemoState.defaultReviewerId) || reviewers[0];
       const folderId = activeAssetScope === "generated" ? activePersonalFolderId : ROOT_FOLDER_ID;
       const folderName = personalFolders.find(f => f.id === folderId)?.name || "";
       if (window.QianchuanAutoDelivery?.openBatchReviewModal) {
         window.QianchuanAutoDelivery.openBatchReviewModal({
           entries,
-          reviewerName: reviewer.name,
+          reviewers,
+          defaultReviewerId: defaultRev.id,
+          reviewerName: defaultRev.name,
           folderId,
           folderName,
           onConfirm: qcOverride => pushAssetReviews(qcOverride)
@@ -16739,15 +16744,14 @@
         showToast(`文件夹「${folderName || "当前文件夹"}」暂无待审核素材。`);
         return;
       }
-      const identity = currentReviewIdentity();
-      const reviewer = reviewSupervisorOptions(identity.id).find(item => item.id === reviewDemoState.defaultReviewerId)
-        || reviewSupervisorOptions().find(item => item.id === reviewDemoState.defaultReviewerId)
-        || reviewSupervisorOptions()[0]
-        || { id: "user-2", name: "运营账号01" };
+      const reviewers = getAllReviewersForModal();
+      const defaultRev = reviewers.find(item => item.id === reviewDemoState.defaultReviewerId) || reviewers[0];
       if (window.QianchuanAutoDelivery?.openBatchReviewModal) {
         window.QianchuanAutoDelivery.openBatchReviewModal({
           entries,
-          reviewerName: reviewer.name,
+          reviewers,
+          defaultReviewerId: defaultRev.id,
+          reviewerName: defaultRev.name,
           folderId,
           folderName: folderName || "",
           onConfirm: qcOverride => pushAssetReviews(qcOverride, entries)
@@ -16764,10 +16768,10 @@
         showToast("请先选择需要推送审核的图片或视频。");
         return;
       }
-      const reviewer = reviewSupervisorOptions(identity.id).find(item => item.id === reviewDemoState.defaultReviewerId)
-        || reviewSupervisorOptions().find(item => item.id === reviewDemoState.defaultReviewerId)
-        || reviewSupervisorOptions()[0]
-        || { id: "user-2", name: "运营账号01" };
+      const reviewers = getAllReviewersForModal();
+      const reviewer = (qcOverride?.reviewerId && reviewers.find(r => r.id === qcOverride.reviewerId))
+        || reviewers.find(item => item.id === reviewDemoState.defaultReviewerId)
+        || reviewers[0];
       const submittedAt = formatAgentDateTime();
       const batchId = `B${Date.now().toString().slice(-8)}`;
       entries.forEach(({ kind, index: assetIndex, item: asset }, offset) => {
@@ -19668,10 +19672,8 @@
         showToast("请先勾选需要推送审核的图片。");
         return;
       }
-      const reviewerId = reviewDemoState.defaultReviewerId;
-      const reviewer = reviewSupervisorOptions(currentReviewIdentity().id).find(item => item.id === reviewerId)
-        || reviewSupervisorOptions()[0]
-        || { id: "user-2", name: "运营账号01" };
+      const reviewers = getAllReviewersForModal();
+      const defaultRev = reviewers.find(item => item.id === reviewDemoState.defaultReviewerId) || reviewers[0];
       const currentAgent = document.querySelector("#activeAgentName")?.textContent?.trim() || "电商内容创作 Agent";
       const entries = pushableResults.map(({ result }) => ({
         kind: "image",
@@ -19681,12 +19683,65 @@
       if (window.QianchuanAutoDelivery?.openBatchReviewModal) {
         window.QianchuanAutoDelivery.openBatchReviewModal({
           entries,
-          reviewerName: reviewer.name,
+          reviewers,
+          defaultReviewerId: defaultRev.id,
+          reviewerName: defaultRev.name,
           agentName: currentAgent,
           onConfirm: qcOverride => pushGeneratedReviews(pushableResults, qcOverride)
         });
       } else {
         pushGeneratedReviews(pushableResults, null);
+      }
+    }
+
+    function openVideoRoundReviewConfirmModal(roundId, kind, title, savedIdx) {
+      const reviewers = getAllReviewersForModal();
+      const defaultRev = reviewers.find(item => item.id === reviewDemoState.defaultReviewerId) || reviewers[0];
+      const item = kind === "video" && Number.isInteger(savedIdx) && mockVideos[savedIdx]
+        ? mockVideos[savedIdx]
+        : { name: title || `生成视频-${roundId}`, previewUrl: PRODUCT_IMAGE_URL };
+      const entries = [{ kind: kind === "video" ? "video" : "image", index: savedIdx || 0, item }];
+      const submitVideo = qcOverride => {
+        const identity = currentReviewIdentity();
+        const reviewer = (qcOverride?.reviewerId && reviewers.find(r => r.id === qcOverride.reviewerId)) || defaultRev;
+        const submittedAt = formatAgentDateTime();
+        reviewDemoState.records.push({
+          id: `review-video-${Date.now()}`,
+          batchId: `BV${Date.now().toString().slice(-7)}`,
+          resultKey: `video-round-${roundId}`,
+          kind: kind === "video" ? "video" : "image",
+          title: item.name || title || "生成视频",
+          image: item.previewUrl || PRODUCT_IMAGE_URL,
+          agentName: "视频创作 Agent",
+          qcRuleOverride: qcOverride ? JSON.parse(JSON.stringify(qcOverride)) : null,
+          requirement: "视频创作 Agent 生成素材，审核通过后按配置自动推送千川。",
+          referenceImages: [],
+          submitterId: identity.id,
+          submitterName: identity.name,
+          reviewerId: reviewer.id,
+          reviewerName: reviewer.name,
+          status: "pending",
+          submittedAt,
+          firstSubmittedAt: submittedAt,
+          latestSubmittedAt: submittedAt,
+          reviewedAt: "",
+          reason: ""
+        });
+        saveReviewDemoState();
+        renderReviewCenter();
+        showToast(`已将「${item.name || title}」推送给${reviewer.name}审核。`);
+      };
+      if (window.QianchuanAutoDelivery?.openBatchReviewModal) {
+        window.QianchuanAutoDelivery.openBatchReviewModal({
+          entries,
+          reviewers,
+          defaultReviewerId: defaultRev.id,
+          reviewerName: defaultRev.name,
+          agentName: "视频创作 Agent",
+          onConfirm: submitVideo
+        });
+      } else {
+        submitVideo(null);
       }
     }
 
@@ -19696,10 +19751,11 @@
         showToast("请先勾选需要推送审核的图片。");
         return;
       }
-      const reviewerId = reviewDemoState.defaultReviewerId;
-      const reviewer = reviewSupervisorOptions(currentReviewIdentity().id).find(item => item.id === reviewerId)
-        || reviewSupervisorOptions()[0]
-        || { id: "user-2", name: "运营账号01" };
+      const reviewers = getAllReviewersForModal();
+      const reviewer = (qcOverride?.reviewerId && reviewers.find(r => r.id === qcOverride.reviewerId))
+        || reviewers.find(item => item.id === reviewDemoState.defaultReviewerId)
+        || reviewers[0];
+      const reviewerId = reviewer.id;
       const identity = currentReviewIdentity();
       const currentAgent = document.querySelector("#activeAgentName")?.textContent?.trim() || "电商内容创作 Agent";
       const batchId = `B${Date.now().toString().slice(-8)}`;
@@ -19863,6 +19919,17 @@
     });
 
     document.addEventListener("click", event => {
+      const videoPushBtn = event.target.closest("[data-video-round-push-review]");
+      if (videoPushBtn) {
+        const idx = videoPushBtn.dataset.assetIndex !== undefined ? Number(videoPushBtn.dataset.assetIndex) : -1;
+        openVideoRoundReviewConfirmModal(
+          videoPushBtn.dataset.videoRoundPushReview,
+          videoPushBtn.dataset.videoRoundKind || "video",
+          videoPushBtn.dataset.videoRoundTitle || "生成视频",
+          Number.isNaN(idx) ? -1 : idx
+        );
+        return;
+      }
       const submitOne = event.target.closest("[data-submit-generated-review]");
       if (submitOne) {
         const item = getGeneratedResult(submitOne.dataset.roundId, submitOne.dataset.resultId);
@@ -19988,7 +20055,7 @@
   <script src="./video-spend.js"></script>
   <script src="./asset-tags.js?v=7db27a323c59"></script>
   <script src="./template-lineage.js?v=20261201d"></script>
-  <script src="./public-assets.js?v=20261203a"></script>
+  <script src="./public-assets.js?v=20261204a"></script>
   <script src="./asset-file-tools.js?v=fc4b61f06ee5"></script>
   <script src="./video-tools.js?v=b40e688b605c"></script>
   <script src="./image-tools.js?v=f8055344a2eb"></script>
@@ -20006,7 +20073,7 @@
   <script src="./material-performance.js?v=20261201d"></script>
   <script src="./workbench.js?v=3989a18900c0"></script>
   <script src="./qianchuan-review.js?v=f1838c893f9a"></script>
-  <script src="./qianchuan-auto-delivery.js?v=20261204k"></script>
+  <script src="./qianchuan-auto-delivery.js?v=20261204l"></script>
   <script src="./batch-video-media/export-thumbnails.js?v=9c93c18a91fe"></script>
   <script src="./batch-video-results.js?v=20261107-product-images"></script>
   <script src="./batch-video.js?v=20261107-bulk-controls"></script>
