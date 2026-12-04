@@ -1033,14 +1033,10 @@
                   <button type="button" class="link-btn" style="font-size:12px;color:#64748b;" data-qc-plan-clear-all>清空</button>
                 </div>
               </div>
-              <div class="qc-plan-picker-head" style="display:flex;gap:8px;">
-                <select style="width:176px;flex-shrink:0;height:32px;border:1px solid #dce1ec;border-radius:7px;padding:0 8px;font-size:12px;color:#334155;background:#ffffff;" data-qc-agent-barcode-filter aria-label="按69码筛选计划">
-                  <option value="">全部 69 码（${availableBarcodes.length}）</option>
-                  ${availableBarcodes.map(b => `<option value="${esc(b.barcode)}" ${b.barcode === agentPlanBarcodeFilter ? "selected" : ""}>${esc(b.barcode)} · ${esc(b.productName.slice(0, 8))}</option>`).join("")}
-                </select>
-                <input type="search" style="flex:1;min-width:0;" placeholder="搜索计划名称、69码、商品名或 ID" value="${esc(agentPlanSearchKeyword)}" data-qc-agent-plan-search />
+              <div class="qc-plan-picker-head">
+                <input type="search" placeholder="搜索计划名称、69码、商品名或 ID" value="${esc(agentPlanSearchKeyword)}" data-qc-agent-plan-search />
               </div>
-              <div class="qc-plan-picker-list" style="max-height:220px;">
+              <div class="qc-plan-picker-list" style="max-height:230px;">
                 ${filteredPlans.length ? filteredPlans.map(p => {
                   const hasTitle = Boolean(String(p.planTitle || "").trim());
                   const checked = hasTitle && d.boundPlanIds.includes(p.adId);
@@ -1052,13 +1048,13 @@
                           <div class="qc-plan-option-title">
                             <span class="qc-tag is-green">${esc(p.status || "投放中")}</span>
                             <span class="qc-tag ${p.mode === "uni" ? "is-purple" : "is-blue"}">${esc(p.modeLabel)}</span>
-                            <span>${esc(p.name)}</span>
+                            <span class="qc-plan-name-text" title="${esc(p.name)}">${esc(p.name)}</span>
                           </div>
-                          <div class="qc-plan-option-sub">
-                            ${p.barcode ? `<span class="qc-mono" style="color:#5b4bff;margin-right:6px;">69码：${esc(p.barcode)}</span>` : ""}
+                          <div class="qc-plan-option-sub qc-plan-meta-line">
+                            ${p.barcode ? `<span class="qc-plan-barcode-pill">69码 ${esc(p.barcode)}</span>` : ""}
                             ${hasTitle
-                              ? `计划标题：${esc(p.planTitle)}`
-                              : `<span style="color:#c2410c;font-weight:500;">当前计划未配置标题，请先在下方填写标题后方可选择</span>`
+                              ? `<span class="qc-plan-title-preview" title="${esc(p.planTitle)}">标题：${esc(p.planTitle)}</span>`
+                              : `<span class="qc-plan-missing-tip">未配置标题，填写后可选</span>`
                             }
                           </div>
                         </div>
@@ -1953,14 +1949,10 @@
                   <button type="button" class="link-btn" style="font-size:12px;color:#64748b;" data-qc-br-clear-all>清空</button>
                 </div>
               </div>
-              <div class="qc-plan-picker-head" style="display:flex;gap:8px;">
-                <select style="width:170px;flex-shrink:0;height:32px;border:1px solid #dce1ec;border-radius:7px;padding:0 8px;font-size:12px;color:#334155;background:#ffffff;" data-qc-br-barcode-filter aria-label="按69码筛选计划">
-                  <option value="">全部 69 码（${availableBarcodes.length}）</option>
-                  ${availableBarcodes.map(b => `<option value="${esc(b.barcode)}" ${b.barcode === st.barcodeFilter ? "selected" : ""}>${esc(b.barcode)} · ${esc(b.productName.slice(0, 8))}</option>`).join("")}
-                </select>
-                <input type="search" style="flex:1;min-width:0;" placeholder="搜索计划名称、69码、商品名或 ID" value="${esc(st.searchKeyword)}" data-qc-br-plan-search />
+              <div class="qc-plan-picker-head">
+                <input type="search" placeholder="搜索计划名称、69码、商品名或 ID" value="${esc(st.searchKeyword)}" data-qc-br-plan-search />
               </div>
-              <div class="qc-plan-picker-list" style="max-height:205px;">
+              <div class="qc-plan-picker-list" style="max-height:215px;">
                 ${filteredPlans.length ? filteredPlans.map(p => {
                   const hasTitle = Boolean(String(p.planTitle || "").trim());
                   const checked = hasTitle && d.boundPlanIds.includes(p.adId);
@@ -1972,13 +1964,13 @@
                           <div class="qc-plan-option-title">
                             <span class="qc-tag is-green">${esc(p.status || "投放中")}</span>
                             <span class="qc-tag ${p.mode === "uni" ? "is-purple" : "is-blue"}">${esc(p.modeLabel)}</span>
-                            <span>${esc(p.name)}</span>
+                            <span class="qc-plan-name-text" title="${esc(p.name)}">${esc(p.name)}</span>
                           </div>
-                          <div class="qc-plan-option-sub">
-                            ${p.barcode ? `<span class="qc-mono" style="color:#5b4bff;margin-right:6px;">69码：${esc(p.barcode)}</span>` : ""}
+                          <div class="qc-plan-option-sub qc-plan-meta-line">
+                            ${p.barcode ? `<span class="qc-plan-barcode-pill">69码 ${esc(p.barcode)}</span>` : ""}
                             ${hasTitle
-                              ? `计划标题：${esc(p.planTitle)}`
-                              : `<span style="color:#c2410c;font-weight:500;">当前计划未配置标题，请先填写标题后方可选择</span>`
+                              ? `<span class="qc-plan-title-preview" title="${esc(p.planTitle)}">标题：${esc(p.planTitle)}</span>`
+                              : `<span class="qc-plan-missing-tip">未配置标题，填写后可选</span>`
                             }
                           </div>
                         </div>
