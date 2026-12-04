@@ -15051,7 +15051,7 @@
            ${lineageBadges ? `<div style="padding:8px 12px 0">${lineageBadges}</div>` : ""}
            <div class="video-chat-result-footer">
              <span>${escapeHtml(round.modelLabel)} · ${escapeHtml(round.ratio)}</span>
-              <div class="video-result-actions">${currentReviewIdentity().canReview ? "" : `<button class="btn btn-primary" type="button" data-video-round-push-review="${round.id}" data-video-round-kind="image" data-video-round-title="${escapeHtml(autoName || `视频首帧-${round.id}`)}">推送审核</button>`}<button class="btn" type="button" data-video-round-download data-video-round-id="${round.id}" data-video-round-kind="image">下载</button><button class="btn danger" type="button" data-video-round-delete data-video-round-id="${round.id}">删除</button><button class="btn video-use-frame-btn" type="button" data-use-generated-video-frame="${round.id}">用作视频首帧</button></div>
+              <div class="video-result-actions">${currentReviewIdentity().canReview ? `<button class="btn btn-primary" type="button" data-video-round-direct-push="${round.id}" data-video-round-kind="image" data-video-round-title="${escapeHtml(autoName || `视频首帧-${round.id}`)}">推送千川</button>` : `<button class="btn btn-primary" type="button" data-video-round-push-review="${round.id}" data-video-round-kind="image" data-video-round-title="${escapeHtml(autoName || `视频首帧-${round.id}`)}">推送审核</button>`}<button class="btn" type="button" data-video-round-download data-video-round-id="${round.id}" data-video-round-kind="image">下载</button><button class="btn danger" type="button" data-video-round-delete data-video-round-id="${round.id}">删除</button><button class="btn video-use-frame-btn" type="button" data-use-generated-video-frame="${round.id}">用作视频首帧</button></div>
            </div>
           </div>
         `;
@@ -15065,7 +15065,7 @@
            ${lineageBadges ? `<div style="padding:8px 12px 0">${lineageBadges}</div>` : ""}
            <div class="video-chat-result-footer">
              <span>${escapeHtml(round.modelLabel)} · ${escapeHtml(round.ratio)} · ${escapeHtml(durationMeta)}</span>
-              <div class="video-result-actions">${currentReviewIdentity().canReview ? "" : `<button class="btn btn-primary" type="button" data-video-round-push-review="${round.id}" data-video-round-kind="video" data-video-round-title="${escapeHtml(autoName || `生成视频-${round.id}`)}" data-asset-index="${savedAssetIndex}">推送审核</button>`}<button class="btn" type="button" data-video-round-download data-video-round-id="${round.id}" data-video-round-kind="video">下载</button><button class="btn danger" type="button" data-video-round-delete data-video-round-id="${round.id}">删除</button></div>
+              <div class="video-result-actions">${currentReviewIdentity().canReview ? `<button class="btn btn-primary" type="button" data-video-round-direct-push="${round.id}" data-video-round-kind="video" data-video-round-title="${escapeHtml(autoName || `生成视频-${round.id}`)}" data-asset-index="${savedAssetIndex}">推送千川</button>` : `<button class="btn btn-primary" type="button" data-video-round-push-review="${round.id}" data-video-round-kind="video" data-video-round-title="${escapeHtml(autoName || `生成视频-${round.id}`)}" data-asset-index="${savedAssetIndex}">推送审核</button>`}<button class="btn" type="button" data-video-round-download data-video-round-id="${round.id}" data-video-round-kind="video">下载</button><button class="btn danger" type="button" data-video-round-delete data-video-round-id="${round.id}">删除</button></div>
            </div>
           </div>
         `;
@@ -15894,6 +15894,7 @@
           </div>
          ${window.MaterialPerformance?.inline(resultAsset, "image") || ""}
          <div class="generated-actions">
+            ${currentReviewIdentity().canReview && !result.isGenerating ? `<button class="btn btn-primary" data-direct-push-generated data-round-id="${round.id}" data-result-id="${result.id}">推送千川</button>` : ""}
             ${canSubmitReview ? `<button class="btn btn-primary review-submit-btn" data-submit-generated-review data-round-id="${round.id}" data-result-id="${result.id}">${pushLabel}</button>` : ""}
             ${canUseImage ? `<button class="btn" data-download-generated data-round-id="${round.id}" data-result-id="${result.id}">⇩ 下载</button>` : ""}
            <button class="btn" data-rename-generated data-round-id="${round.id}" data-result-id="${result.id}">✎ 重命名</button>
@@ -19677,7 +19678,7 @@
       $("#sessionReviewSelectionCount").textContent = `已选择 ${selectedCount} 张图片`;
       const hintEl = $("#sessionReviewSelectionHint");
       if (hintEl) {
-        hintEl.textContent = identity.canReview ? "主管/管理员免审核，支持多选图片批量下载" : "支持多选图片，批量提交审核";
+        hintEl.textContent = identity.canReview ? "主管/管理员免审核，支持勾选批量下载或直接推送千川" : "支持多选图片，批量提交审核";
       }
       const selectAllEl = $("#sessionReviewSelectAll");
       if (selectAllEl) {
@@ -19696,13 +19697,62 @@
         reviewerSelect.disabled = !reviewers.length;
       }
       const downloadButton = $("#downloadGeneratedReviewSelection");
-      downloadButton.disabled = selectedGeneratedDownloadResults().length === 0;
+      const downloadableCount = selectedGeneratedDownloadResults().length;
+      downloadButton.disabled = downloadableCount === 0;
       const submitButton = $("#submitGeneratedReviewSelection");
-      submitButton.hidden = identity.canReview;
-      const hasReviewer = reviewers.length > 0;
-      const pushableCount = selectedGeneratedResults().length;
-      submitButton.disabled = pushableCount === 0 || !hasReviewer;
-      submitButton.textContent = pushableCount > 0 ? `批量推送审核 (${pushableCount})` : "批量推送审核";
+      submitButton.hidden = false;
+      if (identity.canReview) {
+        submitButton.disabled = downloadableCount === 0;
+        submitButton.textContent = downloadableCount > 0 ? `批量推送千川 (${downloadableCount})` : "批量推送千川";
+      } else {
+        const hasReviewer = reviewers.length > 0;
+        const pushableCount = selectedGeneratedResults().length;
+        submitButton.disabled = pushableCount === 0 || !hasReviewer;
+        submitButton.textContent = pushableCount > 0 ? `批量推送审核 (${pushableCount})` : "批量推送审核";
+      }
+    }
+
+    function openGeneratedDirectPushModal(results) {
+      const validResults = (results || []).filter(({ round, result }) => round && result && !result.isGenerating);
+      if (!validResults.length) {
+        showToast("请先勾选需要推送千川的图片。");
+        return;
+      }
+      const currentAgent = document.querySelector("#activeAgentName")?.textContent?.trim() || "电商内容创作 Agent";
+      const entries = validResults.map(({ result }) => ({
+        kind: "image",
+        index: result.assetIndex,
+        item: mockAssets[result.assetIndex] || { name: `生成结果 ${result.id}` }
+      }));
+      if (window.QianchuanAutoDelivery?.openBatchReviewModal) {
+        window.QianchuanAutoDelivery.openBatchReviewModal({
+          mode: "direct_push",
+          entries,
+          agentName: currentAgent,
+          onConfirm: qcOverride => {
+            window.QianchuanAutoDelivery?.directPushAssets({ entries, agentName: currentAgent, qcRuleOverride: qcOverride });
+            generatedReviewSelection.clear();
+            renderAllGeneratedReviewCards();
+          }
+        });
+      }
+    }
+
+    function openVideoRoundDirectPushModal(roundId, kind, title, savedIdx) {
+      const item = kind === "video" && Number.isInteger(savedIdx) && mockVideos[savedIdx]
+        ? mockVideos[savedIdx]
+        : { name: title || `生成视频-${roundId}`, previewUrl: PRODUCT_IMAGE_URL };
+      const entries = [{ kind: kind === "video" ? "video" : "image", index: savedIdx || 0, item }];
+      if (window.QianchuanAutoDelivery?.openBatchReviewModal) {
+        window.QianchuanAutoDelivery.openBatchReviewModal({
+          mode: "direct_push",
+          entries,
+          agentName: "视频创作 Agent",
+          onConfirm: qcOverride => {
+            window.QianchuanAutoDelivery?.directPushAssets({ entries, agentName: "视频创作 Agent", qcRuleOverride: qcOverride });
+          }
+        });
+      }
     }
 
     function openGeneratedReviewConfirmModal(results) {
@@ -19958,6 +20008,17 @@
     });
 
     document.addEventListener("click", event => {
+      const videoDirectPushBtn = event.target.closest("[data-video-round-direct-push]");
+      if (videoDirectPushBtn) {
+        const idx = videoDirectPushBtn.dataset.assetIndex !== undefined ? Number(videoDirectPushBtn.dataset.assetIndex) : -1;
+        openVideoRoundDirectPushModal(
+          videoDirectPushBtn.dataset.videoRoundDirectPush,
+          videoDirectPushBtn.dataset.videoRoundKind || "video",
+          videoDirectPushBtn.dataset.videoRoundTitle || "生成视频",
+          Number.isNaN(idx) ? -1 : idx
+        );
+        return;
+      }
       const videoPushBtn = event.target.closest("[data-video-round-push-review]");
       if (videoPushBtn) {
         const idx = videoPushBtn.dataset.assetIndex !== undefined ? Number(videoPushBtn.dataset.assetIndex) : -1;
@@ -19969,6 +20030,12 @@
         );
         return;
       }
+      const directPushOne = event.target.closest("[data-direct-push-generated]");
+      if (directPushOne) {
+        const item = getGeneratedResult(directPushOne.dataset.roundId, directPushOne.dataset.resultId);
+        if (item.round && item.result) openGeneratedDirectPushModal([item]);
+        return;
+      }
       const submitOne = event.target.closest("[data-submit-generated-review]");
       if (submitOne) {
         const item = getGeneratedResult(submitOne.dataset.roundId, submitOne.dataset.resultId);
@@ -19976,7 +20043,11 @@
         return;
       }
       if (event.target.closest("[data-submit-selected-review]")) {
-        openGeneratedReviewConfirmModal(selectedGeneratedResults());
+        if (currentReviewIdentity().canReview) {
+          openGeneratedDirectPushModal(selectedGeneratedDownloadResults());
+        } else {
+          openGeneratedReviewConfirmModal(selectedGeneratedResults());
+        }
         return;
       }
       if (event.target.closest("#downloadGeneratedReviewSelection")) {
@@ -20135,7 +20206,7 @@
   <script src="./material-performance.js?v=20261201d"></script>
   <script src="./workbench.js?v=3989a18900c0"></script>
   <script src="./qianchuan-review.js?v=f1838c893f9a"></script>
-  <script src="./qianchuan-auto-delivery.js?v=20261204m"></script>
+  <script src="./qianchuan-auto-delivery.js?v=20261204n"></script>
   <script src="./batch-video-media/export-thumbnails.js?v=9c93c18a91fe"></script>
   <script src="./batch-video-results.js?v=20261107-product-images"></script>
   <script src="./batch-video.js?v=20261107-bulk-controls"></script>

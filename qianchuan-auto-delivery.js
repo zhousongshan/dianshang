@@ -4,8 +4,8 @@
 (function () {
   "use strict";
 
-  const STORAGE_KEY = "chaoren_qc_auto_delivery_v6";
-  const LEGACY_STORAGE_KEYS = ["chaoren_qc_auto_delivery_v5", "chaoren_qc_auto_delivery_v4", "chaoren_qc_auto_delivery_v3", "chaoren_qc_auto_delivery_v2", "chaoren_qc_auto_delivery_v1"];
+  const STORAGE_KEY = "chaoren_qc_auto_delivery_v7";
+  const LEGACY_STORAGE_KEYS = ["chaoren_qc_auto_delivery_v6", "chaoren_qc_auto_delivery_v5", "chaoren_qc_auto_delivery_v4", "chaoren_qc_auto_delivery_v3", "chaoren_qc_auto_delivery_v2", "chaoren_qc_auto_delivery_v1"];
 
   const DEFAULT_DATA = {
     bpOrg: {
@@ -174,7 +174,16 @@
     ],
     agentConfigs: {
       "电商内容创作 Agent": {
-        enabled: true,
+        enabled: false,
+        trigger: "on_approve",
+        scheduleType: "daily",
+        scheduleTime: "20:00",
+        scheduleDatetime: "2026-12-05T09:00",
+        accountIds: ["179448974625"],
+        boundPlanIds: ["1883063967263893"]
+      },
+      "视频创作 Agent": {
+        enabled: false,
         trigger: "on_approve",
         scheduleType: "daily",
         scheduleTime: "20:00",
@@ -183,7 +192,7 @@
         boundPlanIds: ["1883063967263893"]
       },
       "folder:qc-folder-pig": {
-        enabled: true,
+        enabled: false,
         trigger: "scheduled",
         scheduleType: "daily",
         scheduleTime: "20:00",
@@ -192,7 +201,7 @@
         boundPlanIds: ["1883063967263893"]
       },
       "folder:qc-folder-yoyo": {
-        enabled: true,
+        enabled: false,
         trigger: "on_approve",
         scheduleType: "daily",
         scheduleTime: "20:00",
@@ -437,9 +446,6 @@
           const legacy = JSON.parse(legacyRaw);
           const fresh = JSON.parse(JSON.stringify(DEFAULT_DATA));
           if (Array.isArray(legacy?.accounts) && legacy.accounts.length) fresh.accounts = legacy.accounts;
-          if (legacy?.agentConfigs && typeof legacy.agentConfigs === "object") {
-            fresh.agentConfigs = { ...legacy.agentConfigs, ...fresh.agentConfigs };
-          }
           return fresh;
         }
       }
@@ -1230,6 +1236,71 @@
     return pushedCount + scheduledCount;
   }
 
+  // 主管 / 管理员免审直推千川（仍需人工选图并确认目标计划/定时）
+  function directPushAssets({ entries = [], agentName = "", qcRuleOverride = null }) {
+    if (!entries.length || !qcRuleOverride || !qcRuleOverride.boundPlanIds?.length) return 0;
+    const plansMap = getAllPlansMap();
+    const firstPlan = plansMap.get(qcRuleOverride.boundPlanIds[0]);
+    const acc = firstPlan ? getAccount(firstPlan.accountId) : state.accounts[0];
+    if (!acc || !firstPlan) return 0;
+
+    const isScheduled = qcRuleOverride.trigger === "scheduled";
+    const scheduledAt = isScheduled ? computeScheduledAtText(qcRuleOverride) : "";
+    const time = nowText();
+    const planLabel = qcRuleOverride.boundPlanIds.length > 1
+      ? `${firstPlan.name} 等 ${qcRuleOverride.boundPlanIds.length} 条计划`
+      : firstPlan.name;
+
+    entries.forEach(entry => {
+      const item = entry.item || {};
+      const title = item.name || entry.title || "素材";
+      const isVideo = entry.kind === "video";
+      const imageId = isScheduled ? "" : generateQcMaterialId();
+      const materialId = generateLocalMaterialId();
+      state.assetDeliveries[title] = {
+        status: isScheduled ? "scheduled" : "pushed",
+        accountId: acc.id,
+        accountName: acc.name,
+        planId: firstPlan.adId,
+        planName: planLabel,
+        modeLabel: firstPlan.modeLabel || "商品乘方",
+        imageId,
+        scheduledAt,
+        pushedAt: time,
+        reason: ""
+      };
+      state.logs.unshift({
+        id: `qc_log_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
+        assetName: title,
+        mediaType: isVideo ? "video" : "image",
+        materialId,
+        barcode: firstPlan.barcode || "",
+        thumbUrl: item.previewUrl || resolveFallbackThumb(title),
+        spec: item.size || (isVideo ? "1080×1920 · 9:16" : "1080×1080 · 1:1"),
+        specIssue: false,
+        accountName: acc.name,
+        planName: planLabel,
+        modeLabel: firstPlan.modeLabel || "商品乘方",
+        imageId,
+        triggerLabel: isScheduled ? "定时推送" : "手动推送",
+        status: isScheduled ? "scheduled" : "pushed",
+        scheduledAt,
+        reason: "",
+        time
+      });
+      firstPlan.materialCount = (firstPlan.materialCount || 0) + 1;
+    });
+
+    saveState();
+    if (typeof window.renderAssets === "function") window.renderAssets();
+    renderReviewLogsPane();
+    updateLogsToolbarBtn();
+    toast(isScheduled
+      ? `已安排 ${entries.length} 个素材定时推送千川（预计 ${scheduledAt}）`
+      : `已将 ${entries.length} 个素材直接推送至千川「${planLabel}」`);
+    return entries.length;
+  }
+
   /* ========================================================================
      四、我的素材：千川推送状态小标 + 弹窗容器
      ======================================================================== */
@@ -1725,8 +1796,9 @@
     return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${hourStr}`;
   }
 
-  function openBatchReviewModal({ entries, reviewers, defaultReviewerId, reviewerName, folderId, folderName, agentName, onConfirm }) {
+  function openBatchReviewModal({ mode = "review", entries, reviewers, defaultReviewerId, reviewerName, folderId, folderName, agentName, onConfirm }) {
     ensureModals();
+    const isDirectPush = mode === "direct_push";
     const imgCount = (entries || []).filter(e => e.kind === "image").length;
     const vidCount = (entries || []).filter(e => e.kind === "video").length;
     const parts = [];
@@ -1743,13 +1815,13 @@
     const agentCfg = isAgentSource ? getAgentConfig(agentName) : null;
     const sourceCfg = isAgentSource ? agentCfg : folderCfg;
     const inherited = Boolean(sourceCfg && sourceCfg.enabled);
-    const explicitlyOff = Boolean(sourceCfg && !sourceCfg.enabled);
+    const hasConfiguredPlans = Boolean(sourceCfg && Array.isArray(sourceCfg.boundPlanIds) && sourceCfg.boundPlanIds.length);
     const defaultAccId = state.accounts[0]?.id || "";
     const defaultPlans = getAllPlansForAccount(defaultAccId).filter(p => String(p.planTitle || "").trim());
 
-    const draft = inherited
+    const draft = (inherited || (isDirectPush && hasConfiguredPlans))
       ? {
-          enabled: true,
+          enabled: isDirectPush ? true : inherited,
           reviewerId: selectedReviewer.id,
           trigger: sourceCfg.trigger === "material_only" ? "on_approve" : (sourceCfg.trigger || "on_approve"),
           scheduleType: "once",
@@ -1760,9 +1832,9 @@
           boundPlanIds: [...(sourceCfg.boundPlanIds || [])]
         }
       : {
-          enabled: !explicitlyOff,
+          enabled: isDirectPush ? true : false,
           reviewerId: selectedReviewer.id,
-          trigger: "scheduled",
+          trigger: isDirectPush ? "on_approve" : "scheduled",
           scheduleType: "once",
           scheduleDatetime: buildQuickDatetime(0, "20:00"),
           accountIds: defaultAccId ? [defaultAccId] : [],
@@ -1771,6 +1843,7 @@
 
     const firstAcc = draft.accountIds[0] || defaultAccId;
     batchReviewState = {
+      mode: isDirectPush ? "direct_push" : "review",
       entries: entries || [],
       reviewers: reviewerList,
       reviewerName: selectedReviewer.name,
@@ -1784,6 +1857,10 @@
       onConfirm
     };
 
+    const titleEl = document.querySelector("#qcBatchReviewTitle");
+    if (titleEl) titleEl.textContent = isDirectPush ? "推送至千川投放" : "推送审核";
+    const confirmBtn = document.querySelector("#qcConfirmBatchReviewBtn");
+    if (confirmBtn) confirmBtn.textContent = isDirectPush ? "确认推送千川" : "确认推送审核";
     const sub = document.querySelector("#qcBatchReviewSubtitle");
     if (sub) {
       sub.textContent = `已选 ${entries.length} 个素材（${parts.join(" · ") || `${entries.length} 个`}）`;
@@ -1833,43 +1910,50 @@
     const today20 = buildQuickDatetime(0, "20:00");
     const tomorrow09 = buildQuickDatetime(1, "09:00");
 
+    const isDirectPush = st.mode === "direct_push";
     if (footHint) {
-      footHint.textContent = d.enabled
-        ? `仅对本次提交的 ${st.entries.length} 个素材生效，不影响${st.agentName ? " Agent " : "文件夹"}原规则（已选 ${d.boundPlanIds.length} 条计划）`
-        : `本次仅提交内部审核，过审后不自动推送千川`;
+      if (isDirectPush) {
+        footHint.textContent = `主管/管理员免审核直推：将推送 ${st.entries.length} 个素材至已选 ${d.boundPlanIds.length} 条千川计划`;
+      } else {
+        footHint.textContent = d.enabled
+          ? `仅对本次提交的 ${st.entries.length} 个素材生效，不影响${st.agentName ? " Agent " : "文件夹"}原规则（已选 ${d.boundPlanIds.length} 条计划）`
+          : `本次仅提交内部审核，过审后不自动推送千川`;
+      }
     }
 
     const inheritCopy = st.inherited
       ? (st.agentName
           ? `已继承「${esc(st.agentName)}」当前配置的计划，请核对或临时修改`
           : `已继承文件夹「${esc(st.folderName)}」规则，本次可临时修改`)
-      : "可为本次勾选的素材临时指定投放计划与定时时间";
+      : "默认关闭以防误投；如需过审后同步投放千川，请开启并选择计划";
 
     body.innerHTML = `
-      <div class="qc-batch-reviewer-row">
-        <label for="qcBatchReviewerSelect">选择审核人</label>
-        <select id="qcBatchReviewerSelect" data-qc-br-field="reviewerId">
-          ${(st.reviewers || []).map(r => `<option value="${esc(r.id)}" ${r.id === d.reviewerId ? "selected" : ""}>${esc(r.name)}</option>`).join("")}
-        </select>
-      </div>
-
-      <div class="qc-batch-toggle-bar">
-        <div class="qc-batch-toggle-copy">
-          <strong>过审后推送千川</strong>
-          <span>${inheritCopy}</span>
+      ${isDirectPush ? "" : `
+        <div class="qc-batch-reviewer-row">
+          <label for="qcBatchReviewerSelect">选择审核人</label>
+          <select id="qcBatchReviewerSelect" data-qc-br-field="reviewerId">
+            ${(st.reviewers || []).map(r => `<option value="${esc(r.id)}" ${r.id === d.reviewerId ? "selected" : ""}>${esc(r.name)}</option>`).join("")}
+          </select>
         </div>
-        <label class="qc-switch">
-          <input type="checkbox" data-qc-br-field="enabled" ${d.enabled ? "checked" : ""} />
-          <span class="qc-switch-slider"></span>
-        </label>
-      </div>
+
+        <div class="qc-batch-toggle-bar">
+          <div class="qc-batch-toggle-copy">
+            <strong>过审后推送千川</strong>
+            <span>${inheritCopy}</span>
+          </div>
+          <label class="qc-switch">
+            <input type="checkbox" data-qc-br-field="enabled" ${d.enabled ? "checked" : ""} />
+            <span class="qc-switch-slider"></span>
+          </label>
+        </div>
+      `}
 
       ${d.enabled ? `
         <div class="qc-batch-timing-box">
           <div class="qc-batch-timing-row">
             <span class="qc-batch-timing-label">推送时机</span>
             <div class="qc-batch-seg-group">
-              <button type="button" class="qc-batch-seg ${d.trigger === "on_approve" ? "is-active" : ""}" data-qc-br-trigger="on_approve">过审立即推送</button>
+              <button type="button" class="qc-batch-seg ${d.trigger === "on_approve" ? "is-active" : ""}" data-qc-br-trigger="on_approve">${isDirectPush ? "立即推送" : "过审立即推送"}</button>
               <button type="button" class="qc-batch-seg ${d.trigger === "scheduled" ? "is-active" : ""}" data-qc-br-trigger="scheduled">定时推送</button>
             </div>
           </div>
@@ -2505,6 +2589,7 @@
     openBatchReviewModal,
     reviewCardHintHtml,
     onReviewApproved,
+    directPushAssets,
     assetStatusPillHtml,
     renderReviewLogsPane,
     failedLogCount,
