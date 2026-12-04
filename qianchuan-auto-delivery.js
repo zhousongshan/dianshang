@@ -696,20 +696,15 @@
     const plansMap = getAllPlansMap();
     const selectedPlans = (cfg.boundPlanIds || []).map(id => plansMap.get(id)).filter(Boolean);
     const isScheduled = cfg.trigger === "scheduled";
-    const isMaterialOnly = cfg.trigger === "material_only";
     const modeTagClass = isScheduled ? "is-scheduled" : "is-auto";
     const modeTagText = isScheduled
       ? `定时 · ${formatScheduleLabel(cfg)}`
-      : isMaterialOnly
-        ? "同步千川素材库"
-        : (isSupervisor ? "直推千川" : "过审自动推千川");
-    const planText = isMaterialOnly
-      ? `目标账户：${(cfg.accountIds || []).length || 1} 个千川户`
-      : selectedPlans.length === 0
-        ? "暂未绑定计划"
-        : selectedPlans.length === 1
-          ? selectedPlans[0].name
-          : `${selectedPlans[0].name} 等 ${selectedPlans.length} 条计划`;
+      : (isSupervisor ? "直推千川" : "过审自动推千川");
+    const planText = selectedPlans.length === 0
+      ? "暂未绑定计划"
+      : selectedPlans.length === 1
+        ? selectedPlans[0].name
+        : `${selectedPlans[0].name} 等 ${selectedPlans.length} 条计划`;
     const fullPlansTitle = selectedPlans.map(p => p.name).join("、") || planText;
     const actionBtnHtml = isSupervisor
       ? (enabled ? `<button type="button" class="qc-folder-push-link" data-qc-folder-push-review="${esc(folderId)}" data-qc-folder-name="${esc(folderName || "")}">推送千川</button>` : "")
@@ -745,9 +740,7 @@
     const plansMap = getAllPlansMap();
     const selectedPlans = (cfg.boundPlanIds || []).map(id => plansMap.get(id)).filter(Boolean);
     const scheduleText = cfg.trigger === "scheduled" ? ` · ${formatScheduleLabel(cfg)}` : "";
-    const summaryText = cfg.trigger === "material_only"
-      ? `同步 ${(cfg.accountIds || []).length || 1} 个千川户`
-      : `已绑 ${selectedPlans.length} 条计划${scheduleText}`;
+    const summaryText = `已绑 ${selectedPlans.length} 条计划${scheduleText}`;
 
     return `
       <button type="button" class="qc-folder-bar-cfg" data-qc-open-agent-modal data-qc-agent-key="${esc(key)}" data-qc-modal-title="文件夹「${esc(folderName || "当前文件夹")}」千川投放规则">
@@ -828,29 +821,23 @@
     const cfg = getAgentConfig(agentKey);
     const plansMap = getAllPlansMap();
     const selectedPlans = (cfg.boundPlanIds || []).map(id => plansMap.get(id)).filter(Boolean);
-    const selectedAccIds = cfg.trigger === "material_only"
-      ? (cfg.accountIds || []).filter(id => state.accounts.some(a => a.id === id))
-      : [...new Set(selectedPlans.map(p => p.accountId))];
+    const selectedAccIds = [...new Set(selectedPlans.map(p => p.accountId))];
     const firstAcc = state.accounts.find(a => a.id === selectedAccIds[0]) || state.accounts[0];
 
-    const triggerShort = cfg.trigger === "on_approve" ? "过审自动推送" : "仅同步千川素材库";
+    const triggerShort = cfg.trigger === "scheduled" ? `定时 · ${formatScheduleLabel(cfg)}` : "过审自动推送";
     const accShort = selectedAccIds.length === 0
       ? "未选择账户"
       : selectedAccIds.length === 1
         ? (firstAcc?.name || "1 个账户")
         : `已选 ${selectedAccIds.length} 个账户（${firstAcc?.name || ""} 等）`;
-    const planShort = cfg.trigger === "material_only"
-      ? "不绑定具体计划"
-      : selectedPlans.length === 0
-        ? "未选择计划"
-        : selectedPlans.length === 1
-          ? selectedPlans[0].name
-          : `共 ${selectedPlans.length} 条计划（${selectedPlans[0].name} 等）`;
+    const planShort = selectedPlans.length === 0
+      ? "未选择计划"
+      : selectedPlans.length === 1
+        ? selectedPlans[0].name
+        : `共 ${selectedPlans.length} 条计划（${selectedPlans[0].name} 等）`;
 
     if (isVideoCapsule) {
-      const compactSummary = cfg.trigger === "material_only"
-        ? (selectedAccIds.length ? `同步 ${selectedAccIds.length} 个账户` : "去配置")
-        : (selectedPlans.length ? `已选 ${selectedPlans.length} 条计划` : "去配置");
+      const compactSummary = selectedPlans.length ? `已选 ${selectedPlans.length} 条计划` : "去配置";
       mount.innerHTML = `
         <div class="qc-video-capsule-block" data-qc-agent-card data-qc-agent-key="${esc(agentKey)}">
           <div class="video-capsule-row">
@@ -965,13 +952,11 @@
       if (p) planCountByAcc[p.accountId] = (planCountByAcc[p.accountId] || 0) + 1;
     });
 
+    if (d.trigger !== "scheduled") d.trigger = "on_approve";
+
     if (footHint) {
-      if (d.trigger === "material_only") {
-        footHint.textContent = `已选 ${d.accountIds.length} 个千川账户（过审后自动同步素材库）`;
-      } else {
-        const coveredAccCount = Object.keys(planCountByAcc).length;
-        footHint.textContent = `已跨 ${coveredAccCount} 个千川账户 · 共勾选 ${d.boundPlanIds.length} 条目标计划`;
-      }
+      const coveredAccCount = Object.keys(planCountByAcc).length;
+      footHint.textContent = `已跨 ${coveredAccCount} 个千川账户 · 共勾选 ${d.boundPlanIds.length} 条目标计划`;
     }
 
     body.innerHTML = `
@@ -979,9 +964,8 @@
         <label>触发时机</label>
         <div class="qc-trigger-row">
           <select data-qc-modal-agent-field="trigger" style="flex:1;min-width:220px;">
-            <option value="on_approve" ${d.trigger === "on_approve" ? "selected" : ""}>审核通过后立即自动推送（推荐）</option>
+            <option value="on_approve" ${d.trigger !== "scheduled" ? "selected" : ""}>审核通过后立即自动推送（推荐）</option>
             <option value="scheduled" ${d.trigger === "scheduled" ? "selected" : ""}>审核通过后定时推送（设定时间）</option>
-            <option value="material_only" ${d.trigger === "material_only" ? "selected" : ""}>过审后仅同步至千川素材库</option>
           </select>
           ${d.trigger === "scheduled" ? `
             <select data-qc-modal-agent-field="scheduleType" style="width:136px;flex-shrink:0;" aria-label="定时周期">
@@ -996,8 +980,7 @@
         </div>
       </div>
 
-      ${d.trigger !== "material_only" ? `
-        <div class="qc-form-item">
+      <div class="qc-form-item">
           <label>选择千川账户与目标投放计划（支持跨账户多选）</label>
           <div class="qc-cascade-box">
             <div class="qc-cascade-left">
@@ -1075,29 +1058,6 @@
             <span>计划素材满时自动从计划内移除 0 消耗 / 拒审素材（不删素材库原图，不碰主力老图）</span>
           </label>
         </div>
-      ` : `
-        <div class="qc-form-item">
-          <div style="display:flex;align-items:center;justify-content:space-between;">
-            <label style="margin:0;">选择要同步素材库的千川账户（支持多选，已选 <strong style="color:#5b4bff;">${d.accountIds.length}</strong> 个）</label>
-          </div>
-          <div class="qc-plan-picker">
-            <div class="qc-plan-picker-list">
-              ${state.accounts.map(acc => {
-                const checked = d.accountIds.includes(acc.id);
-                return `
-                  <label class="qc-plan-option ${checked ? "is-checked" : ""}">
-                    <input type="checkbox" data-qc-modal-acc-check="${esc(acc.id)}" ${checked ? "checked" : ""} />
-                    <div class="qc-plan-option-info">
-                      <div class="qc-plan-option-title"><span>${esc(acc.name)}</span></div>
-                      <div class="qc-plan-option-sub">关联抖店：${esc(acc.shopName)} · 账户 ID：${esc(acc.id)}</div>
-                    </div>
-                  </label>
-                `;
-              }).join("")}
-            </div>
-          </div>
-        </div>
-      `}
     `;
   }
 
@@ -1127,9 +1087,7 @@
     const plansMap = getAllPlansMap();
     const plans = (cfg.boundPlanIds || []).map(id => plansMap.get(id)).filter(Boolean);
     const barcode = plans[0]?.barcode || inferBarcodeFromAsset(record, record?.kind || "image", 0) || "6941856910281";
-    const accIds = cfg.trigger === "material_only"
-      ? (cfg.accountIds || [])
-      : [...new Set(plans.map(p => p.accountId))];
+    const accIds = [...new Set(plans.map(p => p.accountId))];
     const acc = getAccount(accIds[0]);
     return { cfg, acc, accIds, barcode, plans, plan: plans[0] || null, sourceFolderName, isTempOverride };
   }
@@ -1145,14 +1103,10 @@
     }
     if (record.status !== "pending") return "";
     const route = resolveRouteForRecord(record);
-    if (!route || !route.acc) return "";
+    if (!route || !route.acc || !route.plans.length) return "";
     const prefix = route.isTempOverride
       ? "临时指定 · "
       : (route.sourceFolderName ? `文件夹「${route.sourceFolderName}」· ` : "");
-    if (route.cfg.trigger === "material_only") {
-      return `<div class="qc-review-hint"><span>⚡</span><span>${esc(prefix)}过审同步至千川素材库：${esc(route.acc.name)}</span></div>`;
-    }
-    if (!route.plans.length) return "";
     const label = route.plans.length > 1
       ? `${route.plans[0].name} 等 ${route.plans.length} 条计划`
       : route.plans[0].name;
@@ -1171,17 +1125,14 @@
     records.forEach(record => {
       if (!record || record.publicAssetId) return;
       const route = resolveRouteForRecord(record);
-      if (!route || !route.acc) return;
-      if (route.cfg.trigger !== "material_only" && !route.plan) return;
+      if (!route || !route.acc || !route.plan) return;
       const isScheduled = route.cfg.trigger === "scheduled";
       const imageId = isScheduled ? "" : generateQcMaterialId();
       const materialId = generateLocalMaterialId();
       const time = nowText();
       const scheduledAt = isScheduled ? computeScheduledAtText(route.cfg) : "";
-      const planName = route.cfg.trigger === "material_only" ? "千川素材库" : route.plan.name;
-      const modeLabel = route.cfg.trigger === "material_only"
-        ? "仅同步千川素材库"
-        : `${route.plan.modeLabel}`;
+      const planName = route.plan.name;
+      const modeLabel = `${route.plan.modeLabel}`;
       state.assetDeliveries[record.title] = {
         status: isScheduled ? "scheduled" : "pushed",
         accountId: route.acc.id,
@@ -1826,7 +1777,7 @@
       ? {
           enabled: isDirectPush ? true : inherited,
           reviewerId: selectedReviewer.id,
-          trigger: sourceCfg.trigger === "material_only" ? "on_approve" : (sourceCfg.trigger || "on_approve"),
+          trigger: sourceCfg.trigger === "scheduled" ? "scheduled" : "on_approve",
           scheduleType: "once",
           scheduleDatetime: sourceCfg.trigger === "scheduled" && sourceCfg.scheduleType === "once"
             ? (sourceCfg.scheduleDatetime || buildQuickDatetime(0, "20:00"))
@@ -2259,22 +2210,16 @@
 
     if (event.target.closest("#qcSaveAgentConfigBtn")) {
       if (agentModalDraft) {
-        if (agentModalDraft.trigger !== "material_only" && (!agentModalDraft.boundPlanIds || !agentModalDraft.boundPlanIds.length)) {
+        if (!agentModalDraft.boundPlanIds || !agentModalDraft.boundPlanIds.length) {
           toast("请至少勾选 1 条目标投放计划。");
-          return;
-        }
-        if (agentModalDraft.trigger === "material_only" && (!agentModalDraft.accountIds || !agentModalDraft.accountIds.length)) {
-          toast("请至少勾选 1 个千川账户。");
           return;
         }
         const key = agentModalTargetKey || getCurrentAgentName();
         const plansMap = getAllPlansMap();
-        const derivedAccIds = agentModalDraft.trigger === "material_only"
-          ? agentModalDraft.accountIds
-          : [...new Set((agentModalDraft.boundPlanIds || []).map(id => plansMap.get(id)?.accountId).filter(Boolean))];
+        const derivedAccIds = [...new Set((agentModalDraft.boundPlanIds || []).map(id => plansMap.get(id)?.accountId).filter(Boolean))];
         state.agentConfigs[key] = {
           ...getAgentConfig(key),
-          trigger: agentModalDraft.trigger,
+          trigger: agentModalDraft.trigger === "scheduled" ? "scheduled" : "on_approve",
           scheduleType: agentModalDraft.scheduleType || "daily",
           scheduleTime: agentModalDraft.scheduleTime || "20:00",
           scheduleDatetime: agentModalDraft.scheduleDatetime || "2026-12-05T09:00",
@@ -2447,17 +2392,6 @@
       if (modalPlanCheck.checked) set.add(adId);
       else set.delete(adId);
       agentModalDraft.boundPlanIds = [...set];
-      renderAgentConfigModalBody();
-      return;
-    }
-
-    const modalAccCheck = event.target.closest("[data-qc-modal-acc-check]");
-    if (modalAccCheck && agentModalDraft) {
-      const accId = modalAccCheck.dataset.qcModalAccCheck;
-      const set = new Set(agentModalDraft.accountIds || []);
-      if (modalAccCheck.checked) set.add(accId);
-      else set.delete(accId);
-      agentModalDraft.accountIds = [...set];
       renderAgentConfigModalBody();
       return;
     }
