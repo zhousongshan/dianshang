@@ -1782,7 +1782,7 @@
     return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${hourStr}`;
   }
 
-  function openBatchReviewModal({ entries, reviewerName, folderId, folderName, onConfirm }) {
+  function openBatchReviewModal({ entries, reviewerName, folderId, folderName, agentName, onConfirm }) {
     ensureModals();
     const imgCount = (entries || []).filter(e => e.kind === "image").length;
     const vidCount = (entries || []).filter(e => e.kind === "video").length;
@@ -1790,25 +1790,28 @@
     if (imgCount) parts.push(`${imgCount} 张图片`);
     if (vidCount) parts.push(`${vidCount} 个视频`);
 
-    const folderCfg = folderId && folderId !== "root" ? state.agentConfigs[folderConfigKey(folderId)] : null;
-    const inherited = Boolean(folderCfg && folderCfg.enabled);
-    const folderExplicitlyOff = Boolean(folderCfg && !folderCfg.enabled);
+    const isAgentSource = Boolean(agentName);
+    const folderCfg = !isAgentSource && folderId && folderId !== "root" ? state.agentConfigs[folderConfigKey(folderId)] : null;
+    const agentCfg = isAgentSource ? getAgentConfig(agentName) : null;
+    const sourceCfg = isAgentSource ? agentCfg : folderCfg;
+    const inherited = Boolean(sourceCfg && sourceCfg.enabled);
+    const explicitlyOff = Boolean(sourceCfg && !sourceCfg.enabled);
     const defaultAccId = state.accounts[0]?.id || "";
     const defaultPlans = getAllPlansForAccount(defaultAccId).filter(p => String(p.planTitle || "").trim());
 
     const draft = inherited
       ? {
           enabled: true,
-          trigger: folderCfg.trigger === "material_only" ? "on_approve" : (folderCfg.trigger || "on_approve"),
+          trigger: sourceCfg.trigger === "material_only" ? "on_approve" : (sourceCfg.trigger || "on_approve"),
           scheduleType: "once",
-          scheduleDatetime: folderCfg.trigger === "scheduled" && folderCfg.scheduleType === "once"
-            ? (folderCfg.scheduleDatetime || buildQuickDatetime(0, "20:00"))
-            : buildQuickDatetime(0, folderCfg.scheduleTime || "20:00"),
-          accountIds: [...(folderCfg.accountIds || [])],
-          boundPlanIds: [...(folderCfg.boundPlanIds || [])]
+          scheduleDatetime: sourceCfg.trigger === "scheduled" && sourceCfg.scheduleType === "once"
+            ? (sourceCfg.scheduleDatetime || buildQuickDatetime(0, "20:00"))
+            : buildQuickDatetime(0, sourceCfg.scheduleTime || "20:00"),
+          accountIds: [...(sourceCfg.accountIds || [])],
+          boundPlanIds: [...(sourceCfg.boundPlanIds || [])]
         }
       : {
-          enabled: !folderExplicitlyOff,
+          enabled: !explicitlyOff,
           trigger: "scheduled",
           scheduleType: "once",
           scheduleDatetime: buildQuickDatetime(0, "20:00"),
@@ -1822,6 +1825,7 @@
       reviewerName: reviewerName || "审核主管",
       folderId: folderId || "root",
       folderName: folderName || "",
+      agentName: agentName || "",
       inherited,
       activeAccountId: state.accounts.some(a => a.id === firstAcc) ? firstAcc : defaultAccId,
       searchKeyword: "",
@@ -1881,15 +1885,21 @@
 
     if (footHint) {
       footHint.textContent = d.enabled
-        ? `仅对本次提交的 ${st.entries.length} 个素材生效，不影响文件夹原规则（已选 ${d.boundPlanIds.length} 条计划）`
+        ? `仅对本次提交的 ${st.entries.length} 个素材生效，不影响${st.agentName ? " Agent " : "文件夹"}原规则（已选 ${d.boundPlanIds.length} 条计划）`
         : `本次仅提交内部审核，过审后不自动推送千川`;
     }
+
+    const inheritCopy = st.inherited
+      ? (st.agentName
+          ? `已继承「${esc(st.agentName)}」当前配置的计划，请核对或临时修改`
+          : `已继承文件夹「${esc(st.folderName)}」规则，本次可临时修改`)
+      : "可为本次勾选的素材临时指定投放计划与定时时间";
 
     body.innerHTML = `
       <div class="qc-batch-toggle-bar">
         <div class="qc-batch-toggle-copy">
           <strong>过审后推送千川</strong>
-          <span>${st.inherited ? `已继承文件夹「${esc(st.folderName)}」规则，本次可临时修改` : "可为本次勾选的素材临时指定投放计划与定时时间"}</span>
+          <span>${inheritCopy}</span>
         </div>
         <label class="qc-switch">
           <input type="checkbox" data-qc-br-field="enabled" ${d.enabled ? "checked" : ""} />

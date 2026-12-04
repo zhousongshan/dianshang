@@ -19662,19 +19662,46 @@
       submitButton.textContent = currentReviewIdentity().canReview ? "批量推送复核" : "批量推送审核";
     }
 
-    function pushGeneratedReviews(results) {
+    function openGeneratedReviewConfirmModal(results) {
       const pushableResults = results.filter(({ round, result }) => canPushGeneratedReview(round, result));
       if (!pushableResults.length) {
         showToast("请先勾选需要推送审核的图片。");
         return;
       }
       const reviewerId = reviewDemoState.defaultReviewerId;
-      const reviewer = reviewSupervisorOptions(currentReviewIdentity().id).find(item => item.id === reviewerId);
-      if (!reviewer) {
-        showToast("请先在账号设置中设置一位启用的审核主管。");
+      const reviewer = reviewSupervisorOptions(currentReviewIdentity().id).find(item => item.id === reviewerId)
+        || reviewSupervisorOptions()[0]
+        || { id: "user-2", name: "运营账号01" };
+      const currentAgent = document.querySelector("#activeAgentName")?.textContent?.trim() || "电商内容创作 Agent";
+      const entries = pushableResults.map(({ result }) => ({
+        kind: "image",
+        index: result.assetIndex,
+        item: mockAssets[result.assetIndex] || { name: `生成结果 ${result.id}` }
+      }));
+      if (window.QianchuanAutoDelivery?.openBatchReviewModal) {
+        window.QianchuanAutoDelivery.openBatchReviewModal({
+          entries,
+          reviewerName: reviewer.name,
+          agentName: currentAgent,
+          onConfirm: qcOverride => pushGeneratedReviews(pushableResults, qcOverride)
+        });
+      } else {
+        pushGeneratedReviews(pushableResults, null);
+      }
+    }
+
+    function pushGeneratedReviews(results, qcOverride = null) {
+      const pushableResults = results.filter(({ round, result }) => canPushGeneratedReview(round, result));
+      if (!pushableResults.length) {
+        showToast("请先勾选需要推送审核的图片。");
         return;
       }
+      const reviewerId = reviewDemoState.defaultReviewerId;
+      const reviewer = reviewSupervisorOptions(currentReviewIdentity().id).find(item => item.id === reviewerId)
+        || reviewSupervisorOptions()[0]
+        || { id: "user-2", name: "运营账号01" };
       const identity = currentReviewIdentity();
+      const currentAgent = document.querySelector("#activeAgentName")?.textContent?.trim() || "电商内容创作 Agent";
       const batchId = `B${Date.now().toString().slice(-8)}`;
       const submittedAt = formatAgentDateTime();
       pushableResults.forEach(({ round, result }, index) => {
@@ -19686,11 +19713,13 @@
           resultKey: resultReviewKey(round.id, result.id),
           title: asset?.name || `生成结果 ${result.id}`,
           image: asset?.previewUrl || PRODUCT_IMAGE_URL,
+          agentName: currentAgent,
+          qcRuleOverride: qcOverride ? JSON.parse(JSON.stringify(qcOverride)) : null,
           requirement: result.prompt || "按本轮已确认的商品和画面需求生成。",
           referenceImages: imageSources.slice(0, 3),
           submitterId: identity.id,
           submitterName: identity.name,
-          reviewerId,
+          reviewerId: reviewer.id,
           reviewerName: reviewer.name,
           status: "pending",
           submittedAt,
@@ -19837,11 +19866,11 @@
       const submitOne = event.target.closest("[data-submit-generated-review]");
       if (submitOne) {
         const item = getGeneratedResult(submitOne.dataset.roundId, submitOne.dataset.resultId);
-        if (item.round && item.result) pushGeneratedReviews([item]);
+        if (item.round && item.result) openGeneratedReviewConfirmModal([item]);
         return;
       }
       if (event.target.closest("[data-submit-selected-review]")) {
-        pushGeneratedReviews(selectedGeneratedResults());
+        openGeneratedReviewConfirmModal(selectedGeneratedResults());
         return;
       }
       if (event.target.closest("#downloadGeneratedReviewSelection")) {
@@ -19977,7 +20006,7 @@
   <script src="./material-performance.js?v=20261201d"></script>
   <script src="./workbench.js?v=3989a18900c0"></script>
   <script src="./qianchuan-review.js?v=f1838c893f9a"></script>
-  <script src="./qianchuan-auto-delivery.js?v=20261204j"></script>
+  <script src="./qianchuan-auto-delivery.js?v=20261204k"></script>
   <script src="./batch-video-media/export-thumbnails.js?v=9c93c18a91fe"></script>
   <script src="./batch-video-results.js?v=20261107-product-images"></script>
   <script src="./batch-video.js?v=20261107-bulk-controls"></script>
