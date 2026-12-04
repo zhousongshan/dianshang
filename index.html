@@ -9602,6 +9602,8 @@
                     <option>WEBP（轻量高清）</option>
                   </select>
                 </div>
+
+                <div id="sessionQianchuanConfigMount"></div>
               </div>
             </aside>
           </div>
@@ -11619,6 +11621,7 @@
       document.body.classList.toggle("workbench-open", pageName === "workbench");
       saveNavigationState({ page: pageName });
       if (pageName === "review") renderReviewCenter();
+      if (creationPages.has(pageName)) window.QianchuanAutoDelivery?.syncAgentPanel();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
@@ -20073,7 +20076,7 @@
   <script src="./material-performance.js?v=20261201d"></script>
   <script src="./workbench.js?v=3989a18900c0"></script>
   <script src="./qianchuan-review.js?v=f1838c893f9a"></script>
-  <script src="./qianchuan-auto-delivery.js?v=20261204l"></script>
+  <script src="./qianchuan-auto-delivery.js?v=20261204m"></script>
   <script src="./batch-video-media/export-thumbnails.js?v=9c93c18a91fe"></script>
   <script src="./batch-video-results.js?v=20261107-product-images"></script>
   <script src="./batch-video.js?v=20261107-bulk-controls"></script>

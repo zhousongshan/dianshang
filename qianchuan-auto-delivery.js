@@ -888,7 +888,9 @@
   }
 
   function syncAgentPanel() {
-    renderAgentCardInto(document.querySelector("#agentQianchuanConfigMount"), getCurrentAgentName(), false);
+    const currentAgent = getCurrentAgentName();
+    renderAgentCardInto(document.querySelector("#agentQianchuanConfigMount"), currentAgent, false);
+    renderAgentCardInto(document.querySelector("#sessionQianchuanConfigMount"), currentAgent, false);
     renderAgentCardInto(document.querySelector("#videoAgentQianchuanConfigMount"), "视频创作 Agent", true);
   }
 
