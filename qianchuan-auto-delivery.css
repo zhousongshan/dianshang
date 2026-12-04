@@ -1769,6 +1769,55 @@
   display: none;
 }
 
+/* 素材库列表视图（asset-list-view）文件夹行布局适配 */
+#page-assets.asset-list-view .asset-folder-card {
+  row-gap: 6px !important;
+}
+
+#page-assets.asset-list-view .asset-folder-card .qc-folder-top-switch {
+  position: static;
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+  z-index: 2;
+}
+
+#page-assets.asset-list-view .asset-folder-card h3 {
+  padding-right: 76px !important;
+}
+
+#page-assets.asset-list-view .asset-folder-card .qc-folder-rule-summary {
+  grid-column: 2 / 5;
+  grid-row: 2;
+  padding: 0;
+  margin: 0;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+#page-assets.asset-list-view .asset-folder-card .qc-folder-push-link,
+#page-assets.asset-list-view .asset-folder-card .qc-folder-edit-link {
+  display: none;
+}
+
+#page-assets.asset-list-view .asset-folder-card .qc-folder-plan-line {
+  font-size: 11.5px;
+  color: #64748b;
+}
+
+#page-assets.asset-list-view .asset-folder-actions {
+  grid-column: 5;
+  grid-row: 1 / span 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+
 .qc-pathbar-wrap {
   display: flex;
   align-items: center;
