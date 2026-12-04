@@ -9422,7 +9422,7 @@
                 <div class="session-review-selection" id="sessionReviewSelection" hidden>
                   <div class="session-review-selection-copy">
                     <strong id="sessionReviewSelectionCount">已选择 0 张图片</strong>
-                    <span>勾选图片后可批量下载；普通用户也可提交给默认审核主管</span>
+                    <span>勾选图片后可批量下载或推送审核（支持选择审核人与千川计划）</span>
                   </div>
                   <div class="session-review-selection-actions">
                     <button class="btn" id="downloadGeneratedReviewSelection" type="button" disabled>批量下载</button>
@@ -15051,7 +15051,7 @@
            ${lineageBadges ? `<div style="padding:8px 12px 0">${lineageBadges}</div>` : ""}
            <div class="video-chat-result-footer">
              <span>${escapeHtml(round.modelLabel)} · ${escapeHtml(round.ratio)} · ${escapeHtml(durationMeta)}</span>
-              <div class="video-result-actions"><button class="btn btn-primary" type="button" data-video-round-push-review="${round.id}" data-video-round-kind="video" data-video-round-title="${escapeHtml(autoName || `生成视频-${round.id}`)}" data-asset-index="${savedAssetIndex}">推送审核</button><button class="btn" type="button" data-open-asset-drawer data-asset-kind="video" data-asset-index="${savedAssetIndex}">查看溯源详情</button><button class="btn" type="button" data-video-round-download data-video-round-id="${round.id}" data-video-round-kind="video">下载</button><button class="btn danger" type="button" data-video-round-delete data-video-round-id="${round.id}">删除</button></div>
+              <div class="video-result-actions"><button class="btn btn-primary" type="button" data-video-round-push-review="${round.id}" data-video-round-kind="video" data-video-round-title="${escapeHtml(autoName || `生成视频-${round.id}`)}" data-asset-index="${savedAssetIndex}">推送审核</button><button class="btn" type="button" data-video-round-download data-video-round-id="${round.id}" data-video-round-kind="video">下载</button><button class="btn danger" type="button" data-video-round-delete data-video-round-id="${round.id}">删除</button></div>
            </div>
           </div>
         `;
@@ -15862,7 +15862,7 @@
       const reviewMeta = reviewStatusMeta(reviewStatus);
       const canSubmitReview = canPushGeneratedReview(round, result);
       const canUseImage = reviewStatus === "approved";
-      const pushLabel = currentReviewIdentity().canReview ? "推送复核" : "推送审核";
+      const pushLabel = reviewStatus === "rejected" ? "重新推送审核" : "推送审核";
       return `
         <div class="generated-result-item ${result.isGenerating ? "is-regenerating" : ""}" id="generatedResult-${round.id}-${result.id}">
           ${canSubmitReview || canUseImage ? `<label class="generated-review-select" title="选择图片"><input type="checkbox" data-generated-review-select data-round-id="${round.id}" data-result-id="${result.id}" ${generatedReviewSelection.has(reviewKey) ? "checked" : ""} aria-label="选择${escapeHtml(resultName)}" /></label>` : ""}
@@ -15875,14 +15875,13 @@
           <div class="generated-review-status">
             <span class="review-status ${reviewStatus}">${reviewMeta.label}</span>
             ${!currentReviewIdentity().canReview && reviewStatus === "draft" ? `<small>提交审核后可收藏和下载</small>` : ""}
-            ${currentReviewIdentity().canReview && reviewStatus === "approved" && canSubmitReview ? `<small>主管生成，无需审核；也可主动推送复核</small>` : ""}
+            ${currentReviewIdentity().canReview && reviewStatus === "approved" && canSubmitReview ? `<small>可随时推送审核并指定审核人与千川投放计划</small>` : ""}
             ${reviewStatus === "rejected" && (result.reviewReason || latestReview?.reason) ? `<small title="${escapeHtml(result.reviewReason || latestReview.reason)}">${escapeHtml(result.reviewReason || latestReview.reason)}</small>` : ""}
           </div>
          ${window.MaterialPerformance?.inline(resultAsset, "image") || ""}
          <div class="generated-actions">
-            ${canSubmitReview ? `<button class="btn review-submit-btn" data-submit-generated-review data-round-id="${round.id}" data-result-id="${result.id}">${pushLabel}</button>` : ""}
+            ${canSubmitReview ? `<button class="btn btn-primary review-submit-btn" data-submit-generated-review data-round-id="${round.id}" data-result-id="${result.id}">${pushLabel}</button>` : ""}
             ${canUseImage ? `<button class="btn" data-download-generated data-round-id="${round.id}" data-result-id="${result.id}">⇩ 下载</button>` : ""}
-           <button class="btn" data-open-asset-drawer data-asset-kind="image" data-asset-index="${result.assetIndex}">溯源详情</button>
            <button class="btn" data-rename-generated data-round-id="${round.id}" data-result-id="${result.id}">✎ 重命名</button>
            <button class="btn" data-edit-generated data-round-id="${round.id}" data-result-id="${result.id}">✎ 重新编辑</button>
            <button class="btn" data-regenerate-generated data-round-id="${round.id}" data-result-id="${result.id}" ${result.isGenerating ? "disabled" : ""}>↻ 再次生成</button>
@@ -19605,11 +19604,8 @@
 
     function canPushGeneratedReview(round, result) {
       if (!round || !result || result.isGenerating) return false;
-      const identity = currentReviewIdentity();
-      if (identity.canReview) return false;
-      if (result.creatorId && result.creatorId !== identity.id) return false;
-      const status = result.reviewStatus || (identity.canReview ? "approved" : "draft");
-      return ["draft", "rejected"].includes(status);
+      const status = result.reviewStatus || "draft";
+      return status !== "pending";
     }
 
     function selectedGeneratedResults(roundId = null) {
@@ -19664,9 +19660,10 @@
       const downloadButton = $("#downloadGeneratedReviewSelection");
       downloadButton.disabled = selectedGeneratedDownloadResults().length === 0;
       const submitButton = $("#submitGeneratedReviewSelection");
-      const hasReviewer = reviewSupervisorOptions(currentReviewIdentity().id).length > 0;
-      submitButton.disabled = selectedGeneratedResults().length === 0 || !hasReviewer;
-      submitButton.textContent = currentReviewIdentity().canReview ? "批量推送复核" : "批量推送审核";
+      const hasReviewer = getAllReviewersForModal().length > 0;
+      const pushableCount = selectedGeneratedResults().length;
+      submitButton.disabled = pushableCount === 0 || !hasReviewer;
+      submitButton.textContent = pushableCount > 0 ? `批量推送审核 (${pushableCount})` : "批量推送审核";
     }
 
     function openGeneratedReviewConfirmModal(results) {
