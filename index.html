@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="./video-tools.css?v=ceed74cc23bd" />
   <link rel="stylesheet" href="./platform-preview.css?v=53c77217cab5" />
   <link rel="stylesheet" href="./template-lineage.css?v=20261201e" />
-  <link rel="stylesheet" href="./qianchuan-auto-delivery.css?v=20261204m" />
+  <link rel="stylesheet" href="./qianchuan-auto-delivery.css?v=20261205a" />
   <style>
     /* =========================
        超韧AI Demo 样式总览
@@ -19375,6 +19375,14 @@
             source: "local",
             materialFolderId: "qc-folder-pig",
             materialFolderName: "小猪玩偶-外部投流",
+            qcRuleOverride: {
+              enabled: true,
+              trigger: "scheduled",
+              scheduleType: "daily",
+              scheduleTime: "20:00",
+              accountIds: ["179448974625"],
+              boundPlanIds: ["1883063967263893"]
+            },
             requirement: "外部上传精修素材（文件夹：小猪玩偶-外部投流），审核通过后按文件夹定时策略自动推送千川。",
             referenceImages: [],
             submitterId: "user-3",
@@ -19395,6 +19403,12 @@
             source: "local",
             materialFolderId: "qc-folder-yoyo",
             materialFolderName: "YOYO盲盒-精修测图",
+            qcRuleOverride: {
+              enabled: true,
+              trigger: "on_approve",
+              accountIds: ["179448974625"],
+              boundPlanIds: ["1882992734482963"]
+            },
             requirement: "外部上传盲盒测图素材（文件夹：YOYO盲盒-精修测图），审核通过后立即自动推送千川主力计划。",
             referenceImages: [],
             submitterId: "user-3",
@@ -19412,6 +19426,12 @@
             resultKey: null,
             title: "秋季保温杯场景海报",
             image: "./login-assets-v4/carousel-diffuser.png",
+            qcRuleOverride: {
+              enabled: true,
+              trigger: "on_approve",
+              accountIds: ["179448974625"],
+              boundPlanIds: ["1883063967263893"]
+            },
             requirement: "保留杯身结构与原有印字，使用秋日暖色场景，画面突出商品主体，不新增容易引起误解的功效文案。",
             referenceImages: ["./login-assets-v2/home.png"],
             submitterId: "user-3",
@@ -19496,10 +19516,17 @@
       try {
         const stored = JSON.parse(localStorage.getItem(REVIEW_DEMO_STATE_KEY) || "null");
         if (!stored || !Array.isArray(stored.records)) return fallback;
+        const seedRuleMap = new Map(fallback.records.filter(r => r.qcRuleOverride).map(r => [r.id, r.qcRuleOverride]));
+        const mergedRecords = stored.records.map(r => {
+          if (r && r.qcRuleOverride === undefined && seedRuleMap.has(r.id)) {
+            return { ...r, qcRuleOverride: JSON.parse(JSON.stringify(seedRuleMap.get(r.id))) };
+          }
+          return r;
+        });
         return {
           identity: Object.hasOwn(REVIEW_IDENTITIES, stored.identity) ? stored.identity : "employee",
           defaultReviewerId: reviewSupervisorOptions().some(item => item.id === stored.defaultReviewerId) ? stored.defaultReviewerId : reviewSupervisorOptions()[0]?.id || "",
-          records: stored.records
+          records: mergedRecords
         };
       } catch {
         return fallback;
@@ -19684,6 +19711,7 @@
         <div class="rc-cover">
           <button class="rc-preview" type="button" data-review-preview="${record.id}" aria-label="预览${escapeHtml(record.title)}">${reviewMediaMarkup(record)}${record.kind === 'video' ? '<span class="rc-play" aria-hidden="true">▷</span>' : '<span class="rc-preview-hover">查看大图</span>'}</button>
           ${canDecide ? `<label class="rc-check"><input type="checkbox" data-review-select="${record.id}" ${selected ? 'checked' : ''} ${reviewDecisionBusy ? 'disabled' : ''} aria-label="选择${escapeHtml(record.title)}"></label>` : ''}
+          ${window.QianchuanAutoDelivery?.reviewCardBadgeHtml?.(record) || ''}
           ${record.kind === 'video' ? `<span class="rc-media-badge">▱ 视频</span><span class="rc-duration" ${reviewDurationLabel(record.duration) ? '' : 'hidden'}>${reviewDurationLabel(record.duration)}</span>` : ''}
         </div>
         <div class="rc-card-body">
@@ -20385,7 +20413,7 @@
   <script src="./material-performance.js?v=20261201d"></script>
   <script src="./workbench.js?v=3989a18900c0"></script>
   <script src="./qianchuan-review.js?v=f1838c893f9a"></script>
-  <script src="./qianchuan-auto-delivery.js?v=20261204r"></script>
+  <script src="./qianchuan-auto-delivery.js?v=20261205a"></script>
   <script src="./batch-video-media/export-thumbnails.js?v=9c93c18a91fe"></script>
   <script src="./batch-video-results.js?v=20261107-product-images"></script>
   <script src="./batch-video.js?v=20261107-bulk-controls"></script>

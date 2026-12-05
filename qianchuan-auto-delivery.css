@@ -660,6 +660,35 @@
   color: #c2590a;
 }
 
+.rc-qc-badge {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #ffffff;
+  letter-spacing: 0.2px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.22);
+  backdrop-filter: blur(6px);
+  pointer-events: auto;
+  cursor: help;
+}
+
+.rc-qc-badge.is-auto {
+  background: linear-gradient(135deg, rgba(108, 72, 255, 0.94), rgba(147, 51, 234, 0.94));
+}
+
+.rc-qc-badge.is-scheduled {
+  background: linear-gradient(135deg, rgba(29, 78, 216, 0.94), rgba(37, 99, 235, 0.94));
+}
+
 /* ---------- 4. 我的素材：状态小标 + 推送千川按钮 ---------- */
 .qc-asset-pill {
   display: inline-flex;

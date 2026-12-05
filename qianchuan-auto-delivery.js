@@ -1092,6 +1092,21 @@
     return { cfg, acc, accIds, barcode, plans, plan: plans[0] || null, sourceFolderName, isTempOverride };
   }
 
+  // 流转中心审核卡片右上角轻量警示标签：仅对过审后会自动/定时推千川的素材展示，提醒审核人从严把关
+  function reviewCardBadgeHtml(record) {
+    if (!record || record.publicAssetId) return "";
+    const route = resolveRouteForRecord(record);
+    if (!route || !route.acc || !route.plan) return "";
+    const planLabel = route.plans.length > 1
+      ? `${route.plan.name} 等 ${route.plans.length} 条计划`
+      : route.plan.name;
+    if (route.cfg.trigger === "scheduled") {
+      const when = formatScheduleLabel(route.cfg);
+      return `<span class="rc-qc-badge is-scheduled" title="过审后将定时推送千川（${esc(when)}）：${esc(planLabel)}，请严格审核">⏱ 定时推千川</span>`;
+    }
+    return `<span class="rc-qc-badge is-auto" title="过审后将立即推送千川：${esc(planLabel)}，请严格审核">⚡ 过审推千川</span>`;
+  }
+
   function onReviewApproved(records) {
     if (!Array.isArray(records) || !records.length) return 0;
     let pushedCount = 0;
@@ -2514,6 +2529,7 @@
     folderToolbarHtml,
     openFolderConfigModal,
     openBatchReviewModal,
+    reviewCardBadgeHtml,
     onReviewApproved,
     directPushAssets,
     assetStatusPillHtml,
@@ -2527,6 +2543,7 @@
     observeAgentName();
     updateLogsToolbarBtn();
     if (typeof window.renderAssets === "function") window.renderAssets();
+    if (typeof window.renderReviewCenter === "function") window.renderReviewCenter();
     if (typeof window.renderAllGeneratedReviewCards === "function") window.renderAllGeneratedReviewCards();
     if (typeof window.syncVideoPushButtons === "function") window.syncVideoPushButtons();
     const authView = document.querySelector("#qianchuanAuthView");
