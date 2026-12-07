@@ -3,15 +3,9 @@
    保持与超韧 AI 原有紫灰极简 B 端风格一致
    ========================================================================== */
 
-/* 防止系统设置子菜单新增「投放账户」后底部「操作日志」被裁切 */
-.sidebar-subnav {
-  max-height: 260px !important;
-  overflow-y: auto !important;
-}
-
-.sidebar-subnav-btn {
-  padding-top: 7px !important;
-  padding-bottom: 7px !important;
+/* 系统设置子菜单由 index.html 统一控制展开高度，避免内部出现嵌套滚动条 */
+.settings-nav-group.open .sidebar-subnav {
+  max-height: 400px;
 }
 
 /* ---------- 1. 系统设置 -> 投放授权管理 ---------- */

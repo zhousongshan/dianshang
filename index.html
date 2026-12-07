@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="./video-tools.css?v=ceed74cc23bd" />
   <link rel="stylesheet" href="./platform-preview.css?v=53c77217cab5" />
   <link rel="stylesheet" href="./template-lineage.css?v=20261201e" />
-  <link rel="stylesheet" href="./qianchuan-auto-delivery.css?v=20261205a" />
+  <link rel="stylesheet" href="./qianchuan-auto-delivery.css?v=20261207f" />
   <style>
     /* =========================
        超韧AI Demo 样式总览
@@ -204,14 +204,14 @@
     }
 
     .settings-nav-group.open .sidebar-subnav {
-      max-height: 280px;
+      max-height: 400px;
       padding: 2px 0 4px;
       opacity: 1;
     }
 
     .sidebar-subnav-btn {
       width: 100%;
-      min-height: 48px;
+      min-height: 42px;
       padding: 0 18px 0 54px;
       border: 0;
       border-radius: 10px;
@@ -255,7 +255,7 @@
       transform: translateZ(0);
     }
 
-    @media (max-height: 860px) and (min-width: 941px) {
+    @media (max-height: 920px) and (min-width: 941px) {
       .sidebar.settings-expanded .sidebar-promo { display: none; }
     }
 
@@ -9581,6 +9581,7 @@
   <link rel="stylesheet" href="./batch-video.css?v=20261107-bulk-controls" />
   <link rel="stylesheet" href="./shared-pagination.css?v=20261117" />
   <link rel="stylesheet" href="./product-video-mix.css?v=20261117-refined" />
+  <link rel="stylesheet" href="./efficiency-monitor.css?v=20261207g" />
 </head>
 <body>
   <div class="app-shell">
@@ -9640,6 +9641,7 @@
             <button class="sidebar-subnav-btn active" type="button" data-settings-view="users">用户管理</button>
             <button class="sidebar-subnav-btn" type="button" data-settings-view="roles">角色管理</button>
             <button class="sidebar-subnav-btn" type="button" data-settings-view="quota">额度管理</button>
+            <button class="sidebar-subnav-btn" type="button" data-settings-view="efficiency">效能监控</button>
             <button class="sidebar-subnav-btn" type="button" data-settings-view="models">模型配置</button>
             <button class="sidebar-subnav-btn" type="button" data-settings-view="qianchuan">投放账户</button>
             <button class="sidebar-subnav-btn" type="button" data-settings-view="logs">操作日志</button>
@@ -10991,6 +10993,8 @@
             </div>
           </div>
 
+          <div class="efficiency-monitor-view" id="efficiencyMonitorView" hidden></div>
+
           <div class="quota-management-view" id="quotaManagementView" hidden>
             <div class="quota-page-header">
               <div class="quota-page-heading">
@@ -12226,7 +12230,7 @@
     let activeRoleDetailMode = "view";
     const NAVIGATION_STATE_KEY = "superai-navigation-state";
     const RESTORABLE_PAGES = new Set(["home", "workflows", "ai-apps", "workbench", "config", "session", "video-config", "review", "assets", "settings", "video-spend"]);
-    const RESTORABLE_SETTINGS_VIEWS = new Set(["users", "roles", "quota", "models", "qianchuan", "logs"]);
+    const RESTORABLE_SETTINGS_VIEWS = new Set(["users", "roles", "quota", "efficiency", "models", "qianchuan", "logs"]);
     const REVIEW_DEMO_STATE_KEY = "chaoren-review-demo-state-v8";
     const REVIEW_IDENTITIES = {
       employee: { id: "user-3", label: "普通员工" },
@@ -13875,6 +13879,7 @@
       $("#operationLogDetailView").hidden = true;
       $("#operationConversationView").hidden = true;
       $("#quotaManagementView").hidden = view !== "quota";
+      if ($("#efficiencyMonitorView")) $("#efficiencyMonitorView").hidden = view !== "efficiency";
       $("#quotaUsageRecordView").hidden = true;
       $("#modelListView").hidden = view !== "models";
       if ($("#qianchuanAuthView")) $("#qianchuanAuthView").hidden = view !== "qianchuan";
@@ -13883,6 +13888,10 @@
       $("#roleListView").hidden = view !== "roles";
       if (view === "roles") renderRoles();
       else if (view === "quota") renderQuotaManagement();
+      else if (view === "efficiency") {
+        window.EfficiencyMonitor?.init();
+        window.EfficiencyMonitor?.render();
+      }
       else if (view === "qianchuan") window.QianchuanAutoDelivery?.renderAuthView();
       else if (view === "models") renderModels();
       else if (view === "logs") renderOperationLogs();
@@ -22234,6 +22243,9 @@
   <script src="./batch-video-media/export-thumbnails.js?v=9c93c18a91fe"></script>
   <script src="./batch-video-results.js?v=20261107-product-images"></script>
   <script src="./batch-video.js?v=20261107-bulk-controls"></script>
+  <script src="./efficiency-monitor-data.js?v=20261207"></script>
+  <script src="./efficiency-monitor-export.js?v=20261207f"></script>
+  <script src="./efficiency-monitor.js?v=20261207h"></script>
   <script>
     if (location.hash === "#ai-apps/product-video-mix") {
       document.querySelector('[data-platform="creation"][aria-pressed="false"]')?.click();
