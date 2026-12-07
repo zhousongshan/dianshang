@@ -122,8 +122,9 @@
         <td>${d.activeRate.toFixed(0)}%<span class="sub">${d.active}/${d.headcount}人</span></td>
         <td>${fmtMoney(d.aiTotCost)}</td>
         <td><strong>${fmtWan(d.totSales)}</strong></td>
-        <td class="${effClass(d.imgEff, 100, 20)}">${fmtMult(d.imgEff)}</td>
-        <td class="${effClass(d.vidEff, 40, 15)}">${fmtMult(d.vidEff)}</td>
+        <td class="${effClass(d.totEff, 40, 15)}">${d.totEff != null ? fmtMult(d.totEff) : (d.totSales > 0 ? `<span class="eff-muted">老素材在投</span>` : `<span class="eff-muted">-</span>`)}</td>
+        <td class="${effClass(d.imgEff, 100, 20)}">${d.imgEff != null ? fmtMult(d.imgEff) : (d.imgSales > 0 ? `<span class="eff-muted">老图在投</span>` : `<span class="eff-muted">-</span>`)}</td>
+        <td class="${effClass(d.vidEff, 40, 15)}">${d.vidEff != null ? fmtMult(d.vidEff) : (d.vidSales > 0 ? `<span class="eff-muted">老片在投</span>` : `<span class="eff-muted">-</span>`)}</td>
         <td><strong>${d.allInRoi ? d.allInRoi.toFixed(2) : "-"}</strong></td>
       </tr>
     `).join("");
@@ -289,6 +290,7 @@
           <th>活跃覆盖</th>
           <th>AI 总花费</th>
           <th>纯 AI 成交</th>
+          <th>AI 成本 ROI</th>
           <th>图片效率</th>
           <th>视频效率</th>
           <th>全成本 ROI</th>

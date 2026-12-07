@@ -240,12 +240,20 @@
 
   function getAlertCounts(rows) {
     let spikes = 0, unattr = 0, lowEff = 0;
+    const uniqueUsers = new Set();
     rows.forEach(r => {
-      if (r.maxDayVidCost >= 150) spikes += 1;
-      if (r.tag === "疑似归因漏标") unattr += 1;
-      if (r.tag === "高耗低产排查") lowEff += 1;
+      if (r.maxDayVidCost >= 150) { spikes += 1; uniqueUsers.add(r.name); }
+      if (r.tag === "疑似归因漏标") { unattr += 1; uniqueUsers.add(r.name); }
+      if (r.tag === "高耗低产排查") { lowEff += 1; uniqueUsers.add(r.name); }
     });
-    return { spikes, unattr, lowEff, total: spikes + unattr + lowEff };
+    return { spikes, unattr, lowEff, total: uniqueUsers.size, eventTotal: spikes + unattr + lowEff };
+  }
+
+  function getPeriodLabel() {
+    if (state.windowDays === "7") return "近 7 天";
+    if (state.windowDays === "15") return "近 15 天";
+    if (state.windowDays === "custom") return "所选周期";
+    return "近 30 天";
   }
 
   function computeDeptRows(allBiz, allSilent) {
@@ -281,6 +289,7 @@
       d.activeRate = d.headcount > 0 ? (d.active / d.headcount * 100) : 0;
       d.vidEff = d.vidCost > 0 ? d.vidSales / d.vidCost : null;
       d.imgEff = d.imgCost > 0 ? d.imgSales / d.imgCost : null;
+      d.totEff = d.aiTotCost > 0 ? d.totSales / d.aiTotCost : null;
       d.allInRoi = (d.totSpend + d.aiTotCost) > 0 && d.totSales > 0 ? d.totSales / (d.totSpend + d.aiTotCost) : null;
       out.push(d);
     });
@@ -442,15 +451,15 @@
 
         <div class="eff-kpi-card">
           <div class="eff-kpi-head">
-            <span class="eff-kpi-label">团队活跃覆盖${helpIcon("团队活跃覆盖", "近 30 天内至少调用过 1 次超韧 AI（生图或生视频）的业务人数 ÷ 全部在职业务人数。")}</span>
-            <span class="eff-kpi-formula">近 30 天</span>
+            <span class="eff-kpi-label">团队活跃覆盖${helpIcon("团队活跃覆盖", "所选统计周期内至少调用过 1 次超韧 AI（生图或生视频）的在职业务人数 ÷ 全部在职业务人数；异常数为去重后的预警人数。")}</span>
+            <span class="eff-kpi-formula">${esc(getPeriodLabel())}</span>
           </div>
           <div class="eff-kpi-number">
             ${rate}<span class="eff-kpi-unit">%</span>
           </div>
           <div class="eff-kpi-foot">
             <span><strong>${totals.activeUsers}</strong> / ${headcount} 人</span>
-            <button type="button" class="eff-inline-link" id="effJumpAlertsBtn">${alerts.total} 异常 →</button>
+            <button type="button" class="eff-inline-link" id="effJumpAlertsBtn">${alerts.total} 人异常 →</button>
           </div>
         </div>
       </div>
@@ -476,8 +485,9 @@
               <span class="eff-cell-main">${fmtWan(d.totSales)}</span>
             </div>
           </td>
-          <td class="${effClass(d.imgEff, 100, 20)}">${fmtMult(d.imgEff)}</td>
-          <td class="${effClass(d.vidEff, 40, 15)}">${fmtMult(d.vidEff)}</td>
+          <td class="${effClass(d.totEff, 40, 15)}">${d.totEff != null ? fmtMult(d.totEff) : (d.totSales > 0 ? `<span class="eff-muted">老素材在投</span>` : `<span class="eff-muted">-</span>`)}</td>
+          <td class="${effClass(d.imgEff, 100, 20)}">${d.imgEff != null ? fmtMult(d.imgEff) : (d.imgSales > 0 ? `<span class="eff-muted">老图在投</span>` : `<span class="eff-muted">-</span>`)}</td>
+          <td class="${effClass(d.vidEff, 40, 15)}">${d.vidEff != null ? fmtMult(d.vidEff) : (d.vidSales > 0 ? `<span class="eff-muted">老片在投</span>` : `<span class="eff-muted">-</span>`)}</td>
           <td><span class="eff-cell-main">${d.allInRoi != null ? d.allInRoi.toFixed(2) : "-"}</span></td>
         </tr>
       `;
@@ -498,9 +508,10 @@
             <thead>
               <tr>
                 <th class="left">业务部门</th>
-                <th><span class="eff-th-inner">活跃覆盖${helpIcon("活跃覆盖", "该部门近 30 天活跃使用人数 ÷ 该部门在职总人数。")}</span></th>
+                <th><span class="eff-th-inner">活跃覆盖${helpIcon("活跃覆盖", "该部门统计周期内活跃使用人数 ÷ 该部门在职总人数。")}</span></th>
                 <th><span class="eff-th-inner">AI 总花费${helpIcon("AI 总花费", "该部门视频 AI 实时账单 + 生图张数×¥0.12 的总生成花费。")}</span></th>
                 <th><span class="eff-th-inner">纯 AI 成交${helpIcon("纯 AI 成交", "该部门纯超韧 AI 素材在千川产生的总卖货成交额（GMV）。")}</span></th>
+                <th><span class="eff-th-inner">AI 成本 ROI${helpIcon("AI 成本 ROI", "该部门纯 AI 总成交额 ÷ AI 总花费，衡量整体 AI 投入的卖货回报倍数。")}</span></th>
                 <th><span class="eff-th-inner">图片效率${helpIcon("图片效率", "该部门纯 AI 图片成交额 ÷ 图片 AI 花费（¥0.12/张）。")}</span></th>
                 <th><span class="eff-th-inner">视频效率${helpIcon("视频效率", "该部门纯 AI 视频成交额 ÷ 视频 AI 花费（实时账单）。")}</span></th>
                 <th><span class="eff-th-inner">全成本 ROI${helpIcon("全成本 ROI", "纯 AI 总成交额 ÷ (千川广告消耗 + AI 总花费)，真实盈利回报率。")}</span></th>
@@ -644,9 +655,9 @@
           <span class="eff-cell-main">${fmtMoney(r.totSales)}</span>
           <span class="eff-cell-sub">广告 ${fmtWan(r.totSpend)}</span>
         </td>
-        <td class="${effClass(r.totEff, 40, 15)}">${fmtMult(r.totEff)}</td>
+        <td class="${effClass(r.totEff, 40, 15)}">${r.totEff != null ? fmtMult(r.totEff) : (r.totSales > 0 ? `<span class="eff-muted">老素材在投</span>` : `<span class="eff-muted">-</span>`)}</td>
         <td class="${effClass(r.imgEff, 100, 20)}">${r.imgEff != null ? fmtMult(r.imgEff) : (r.imgSales > 0 ? `<span class="eff-muted">老图在投</span>` : `<span class="eff-muted">-</span>`)}</td>
-        <td class="${effClass(r.vidEff, 40, 15)}">${fmtMult(r.vidEff)}</td>
+        <td class="${effClass(r.vidEff, 40, 15)}">${r.vidEff != null ? fmtMult(r.vidEff) : (r.vidSales > 0 ? `<span class="eff-muted">老片在投</span>` : `<span class="eff-muted">-</span>`)}</td>
         <td>${r.adRoi != null ? r.adRoi.toFixed(2) : `<span class="eff-muted">-</span>`}</td>
         <td><span class="eff-cell-main">${r.allInRoi != null ? r.allInRoi.toFixed(2) : `<span class="eff-muted">-</span>`}</span></td>
         <td class="center"><button type="button" class="eff-inline-link" data-eff-open-user="${esc(r.name)}">详情</button></td>
@@ -716,9 +727,10 @@
     const daily = getSlicedDaily(data);
     const avgDaily = daily.length ? daily.reduce((s, d) => s + (d.vidCost || 0) + (d.imgCount || 0) * IMG_PRICE, 0) / daily.length : 0;
 
+    const periodLabel = getPeriodLabel();
     const stripItems = [
       { id: "active", label: "活跃人员", dot: "tone-brand", val: `${activeCount}`, sub: `覆盖率 ${rate}% · 日均支出 ${fmtMoney(avgDaily)}` },
-      { id: "silent", label: "沉默未用", dot: "tone-muted", val: `${silentList.length}`, sub: "近 30 天零调用，可跟进或回收" },
+      { id: "silent", label: "沉默未用", dot: "tone-muted", val: `${silentList.length}`, sub: `${periodLabel}零调用，可跟进或回收` },
       { id: "spike", label: "单日突增 (≥¥150)", dot: "tone-risk", val: `${alerts.spikes}`, sub: "单日视频费异常偏高", risk: alerts.spikes > 0 },
       { id: "unattr", label: "疑似漏标 (BI ¥0)", dot: "tone-warn", val: `${alerts.unattr}`, sub: "二期素材 ID 绑定后自动解决" },
       { id: "lowEff", label: "高耗低产", dot: "tone-risk", val: `${alerts.lowEff}`, sub: "建议对齐标杆复刻方法论", risk: alerts.lowEff > 0 }
@@ -769,7 +781,7 @@
           <div class="eff-section-head">
             <div>
               <h2 class="eff-section-title">核心功能调用分布</h2>
-              <p class="eff-section-sub">近 30 天各生产工具使用量</p>
+              <p class="eff-section-sub">${esc(periodLabel)}各生产工具使用量</p>
             </div>
           </div>
           <div class="eff-feature-list">${fbHtml}</div>
@@ -783,9 +795,10 @@
   function renderMonitorTableSection(rows, silentList) {
     const q = state.monitorSearch.trim().toLowerCase();
     const isSilent = state.monitorFilter === "silent";
+    const periodLabel = getPeriodLabel();
     const titles = {
-      active: "活跃与监控人员明细",
-      silent: "近 30 天沉默未用人员名单",
+      active: `${periodLabel}活跃人员明细`,
+      silent: `${periodLabel}沉默未用人员名单`,
       spike: "单日花费突增预警名单 (≥¥150)",
       unattr: "疑似归因漏标人员名单 (BI ¥0)",
       lowEff: "高耗低产待培训名单"
@@ -814,7 +827,7 @@
               <th class="left">姓名</th>
               <th class="left">所属部门</th>
               <th class="left">岗位</th>
-              <th>近 30 天调用</th>
+              <th>${esc(periodLabel)}调用</th>
             </tr>
           </thead>
           <tbody>
@@ -831,7 +844,8 @@
       `;
     } else {
       let list = [...rows];
-      if (state.monitorFilter === "spike") list = list.filter(r => r.maxDayVidCost >= 150);
+      if (state.monitorFilter === "active") list = list.filter(r => r.activeDays > 0 || r.vidCost > 0 || r.imgCount > 0);
+      else if (state.monitorFilter === "spike") list = list.filter(r => r.maxDayVidCost >= 150);
       else if (state.monitorFilter === "unattr") list = list.filter(r => r.tag === "疑似归因漏标");
       else if (state.monitorFilter === "lowEff") list = list.filter(r => r.tag === "高耗低产排查");
 
@@ -1060,7 +1074,7 @@
             </div>
 
             <div>
-              <h4 class="eff-drawer-section-title">工具使用与资产流转（近 30 天）</h4>
+              <h4 class="eff-drawer-section-title">工具使用与资产流转（${esc(getPeriodLabel())}）</h4>
               <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
                 <div class="eff-drawer-metric"><span>活跃天数</span><strong style="font-size:16px">${r.activeDays} 天</strong></div>
                 <div class="eff-drawer-metric"><span>常规 / 智能视频</span><strong style="font-size:16px">${u.vidNormal || 0} / ${u.vidSmart || 0}</strong></div>
@@ -1169,7 +1183,12 @@
   function exportMonitorCsv(rows, silentList) {
     const deptLabel = state.dept === "ALL" ? "全公司" : state.dept;
     const isSilent = state.monitorFilter === "silent";
-    const count = window.EfficiencyMonitorExport?.exportMonitorCsv(rows, silentList, isSilent, deptLabel) || 0;
+    let list = rows;
+    if (state.monitorFilter === "active") list = rows.filter(r => r.activeDays > 0 || r.vidCost > 0 || r.imgCount > 0);
+    else if (state.monitorFilter === "spike") list = rows.filter(r => r.maxDayVidCost >= 150);
+    else if (state.monitorFilter === "unattr") list = rows.filter(r => r.tag === "疑似归因漏标");
+    else if (state.monitorFilter === "lowEff") list = rows.filter(r => r.tag === "高耗低产排查");
+    const count = window.EfficiencyMonitorExport?.exportMonitorCsv(list, silentList, isSilent, deptLabel) || 0;
     toast(`已导出 ${count} 条${isSilent ? "沉默人员" : "监控"}记录`);
   }
 
