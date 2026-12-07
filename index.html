@@ -5766,12 +5766,300 @@
     .video-composer-image .selected-image-art { display: block; width: 100%; height: 100%; object-fit: cover; }
     .video-composer-image .selected-image-remove { top: 3px; right: 3px; }
 
-    .video-composer-reference { position: relative; display: flex; max-width: 220px; min-height: 44px; align-items: center; gap: 9px; padding: 7px 30px 7px 9px; border: 1px solid #dce2eb; border-radius: 8px; color: #344054; background: #f8fafc; }
-    .video-composer-reference-icon { display: grid; width: 28px; height: 28px; flex: 0 0 auto; place-items: center; border-radius: 6px; color: #fff; background: #172033; font-size: 11px; }
-    .video-composer-reference-text { min-width: 0; }
-    .video-composer-reference-text b { display: block; overflow: hidden; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
-    .video-composer-reference-text small { display: block; margin-top: 2px; color: #8a94a6; font-size: 10px; }
-    .video-composer-reference .selected-image-remove { top: 3px; right: 3px; }
+    .video-composer-reference { position: relative; display: flex; max-width: 240px; min-height: 44px; align-items: center; gap: 9px; padding: 7px 30px 7px 9px; border: 1px solid #dce2eb; border-radius: 10px; color: #344054; background: #f8fafc; }
+    .video-composer-reference.is-editable { max-width: 476px; padding: 6px 34px 6px 8px; border-color: #dbe2f2; background: #fafbff; cursor: pointer; transition: border-color .15s ease, box-shadow .15s ease, background .15s ease; }
+    .video-composer-reference.is-editable:hover { border-color: #b7a8f8; background: #f5f3ff; box-shadow: 0 4px 12px rgba(91, 60, 230, .08); }
+    .video-composer-reference-icon { position: relative; display: grid; width: 34px; height: 34px; flex: 0 0 auto; overflow: hidden; place-items: center; border-radius: 7px; color: #fff; background: #172033; font-size: 11px; }
+    .video-composer-reference-icon img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .video-composer-reference-icon .video-ref-play-dot { position: absolute; display: grid; width: 18px; height: 18px; place-items: center; border-radius: 50%; background: rgba(15, 23, 42, .68); color: #fff; font-size: 8px; padding-left: 1px; }
+    .video-composer-reference-text { min-width: 0; flex: 1 1 auto; }
+    .video-composer-reference-text b { display: block; overflow: hidden; color: #1d2939; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+    .video-composer-reference-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 3px; color: #667085; font-size: 10.5px; font-variant-numeric: tabular-nums; }
+    .video-composer-reference-meta .video-ref-pill { display: inline-flex; height: 17px; align-items: center; padding: 0 5px; border-radius: 4px; font-size: 10px; font-weight: 700; line-height: 1; }
+    .video-composer-reference-meta .video-ref-pill.is-trim { color: #4f46e5; background: #eef0ff; }
+    .video-composer-reference-meta .video-ref-pill.is-warn { color: #b45309; background: #fef3c7; }
+    .video-ref-card-actions { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 6px; }
+    .video-ref-edit-btn { display: inline-flex; height: 26px; flex: 0 0 auto; align-items: center; gap: 4px; padding: 0 8px; border: 1px solid #d9d6fe; border-radius: 7px; color: #5b3ce6; background: #fff; font-size: 11px; font-weight: 700; white-space: nowrap; transition: background .14s ease, border-color .14s ease; }
+    .video-ref-edit-btn:hover { border-color: #8b76f5; background: #f3f0ff; }
+    .video-ref-sub-toggle {
+      display: inline-flex;
+      height: 26px;
+      flex: 0 0 auto;
+      align-items: center;
+      gap: 5px;
+      padding: 0 9px;
+      border: 1px solid #d5dce8;
+      border-radius: 7px;
+      color: #475467;
+      background: #fff;
+      font-size: 11px;
+      font-weight: 650;
+      white-space: nowrap;
+      transition: background .14s ease, border-color .14s ease, color .14s ease;
+    }
+    .video-ref-sub-toggle:hover { border-color: #b7a8f8; color: #5b3ce6; background: #f7f5ff; }
+    .video-ref-sub-toggle .video-ref-sub-box {
+      display: inline-grid;
+      width: 13px;
+      height: 13px;
+      place-items: center;
+      border: 1.5px solid #98a2b3;
+      border-radius: 3.5px;
+      background: #fff;
+      color: #fff;
+      font-size: 9px;
+      font-weight: 900;
+      line-height: 1;
+      transition: background .14s ease, border-color .14s ease;
+    }
+    .video-ref-sub-toggle.active {
+      border-color: #8b76f5;
+      color: #5b3ce6;
+      background: #f2efff;
+    }
+    .video-ref-sub-toggle.active .video-ref-sub-box {
+      border-color: #6d43e8;
+      background: #6d43e8;
+    }
+    .video-composer-reference .selected-image-remove { top: 4px; right: 4px; }
+
+    /* 参考视频裁剪弹窗 */
+    .video-trim-modal { width: min(760px, calc(100vw - 28px)); max-height: 92vh; overflow-y: auto; border-radius: 20px; }
+    .video-trim-modal .modal-body { display: flex; flex-direction: column; gap: 14px; }
+    .video-trim-stage {
+      position: relative;
+      display: flex;
+      height: 292px;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border-radius: 14px;
+      background: #0d111d;
+    }
+    .video-trim-stage video {
+      display: block;
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+    .video-trim-stage-empty {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      color: #98a2b3;
+      font-size: 12px;
+      text-align: center;
+      padding: 20px;
+    }
+    .video-trim-playerbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .video-trim-player-left,
+    .video-trim-player-right { display: flex; align-items: center; gap: 10px; }
+    .video-trim-play-btn {
+      display: inline-flex;
+      height: 32px;
+      align-items: center;
+      gap: 6px;
+      padding: 0 12px;
+      border: 1px solid #dce2eb;
+      border-radius: 999px;
+      color: #1d2939;
+      background: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      transition: border-color .15s ease, background .15s ease;
+    }
+    .video-trim-play-btn:hover { border-color: #b7a8f8; background: #f6f3ff; color: #5b3ce6; }
+    .video-trim-timecode {
+      color: #475467;
+      font-size: 12px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    .video-trim-mute-btn {
+      display: inline-flex;
+      width: 32px;
+      height: 32px;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      border: 1px solid #dce2eb;
+      border-radius: 999px;
+      color: #475467;
+      background: #fff;
+      transition: border-color .15s ease, color .15s ease, background .15s ease;
+    }
+    .video-trim-mute-btn:hover { border-color: #b7a8f8; background: #f6f3ff; color: #5b3ce6; }
+
+    .video-trim-timeline-box {
+      padding: 12px 14px 14px;
+      border: 1px solid #e4e8f2;
+      border-radius: 14px;
+      background: #f8f9fc;
+    }
+    .video-trim-ruler {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      color: #8a94a6;
+      font-size: 10.5px;
+      font-variant-numeric: tabular-nums;
+      user-select: none;
+    }
+    .video-trim-track {
+      position: relative;
+      height: 56px;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #1b2234;
+      user-select: none;
+      touch-action: none;
+      cursor: pointer;
+    }
+    .video-trim-filmstrip {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      grid-template-columns: repeat(10, minmax(0, 1fr));
+      pointer-events: none;
+    }
+    .video-trim-filmstrip img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .video-trim-filmstrip-fallback {
+      width: 100%;
+      height: 100%;
+      border-right: 1px solid rgba(255, 255, 255, .08);
+      background: linear-gradient(135deg, #273049, #1b2234);
+    }
+    .video-trim-mask {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      z-index: 2;
+      background: rgba(11, 15, 28, .66);
+      pointer-events: none;
+    }
+    .video-trim-mask.is-left { left: 0; }
+    .video-trim-mask.is-right { right: 0; }
+    .video-trim-window {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      z-index: 3;
+      border-top: 3px solid #6d43e8;
+      border-bottom: 3px solid #6d43e8;
+      background: rgba(109, 67, 232, .12);
+      cursor: grab;
+    }
+    .video-trim-window:active { cursor: grabbing; }
+    .video-trim-handle {
+      position: absolute;
+      top: -3px;
+      bottom: -3px;
+      z-index: 4;
+      display: grid;
+      width: 14px;
+      place-items: center;
+      border: 0;
+      padding: 0;
+      color: #fff;
+      background: #6d43e8;
+      cursor: ew-resize;
+      touch-action: none;
+    }
+    .video-trim-handle.is-start { left: -1px; border-radius: 7px 0 0 7px; }
+    .video-trim-handle.is-end { right: -1px; border-radius: 0 7px 7px 0; }
+    .video-trim-handle::after {
+      width: 2px;
+      height: 16px;
+      border-radius: 2px;
+      background: rgba(255, 255, 255, .92);
+      content: "";
+    }
+    .video-trim-handle:hover { background: #5b3ce6; }
+    .video-trim-playhead {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      z-index: 5;
+      width: 2px;
+      background: #fff;
+      box-shadow: 0 0 6px rgba(15, 23, 42, .65);
+      pointer-events: none;
+      transform: translateX(-1px);
+    }
+    .video-trim-playhead::before {
+      position: absolute;
+      top: 0;
+      left: -4px;
+      width: 10px;
+      height: 7px;
+      border-radius: 0 0 4px 4px;
+      background: #fff;
+      content: "";
+    }
+    .video-trim-range-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .video-trim-range-pills {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: #475467;
+    }
+    .video-trim-time-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border: 1px solid #e1e6f0;
+      border-radius: 8px;
+      background: #fff;
+      font-variant-numeric: tabular-nums;
+    }
+    .video-trim-time-pill strong { color: #172033; font-weight: 700; }
+    .video-trim-reset-btn {
+      padding: 4px 8px;
+      border: 0;
+      border-radius: 7px;
+      color: #5b3ce6;
+      background: transparent;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .video-trim-reset-btn:hover { background: #efeaff; }
+
+    .video-trim-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 4px;
+    }
+    .video-trim-summary {
+      color: #667085;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+    .video-trim-summary strong { color: #172033; font-weight: 700; }
+    .video-trim-actions { display: flex; align-items: center; gap: 8px; }
     .video-composer-input-row { display: grid; grid-template-columns: 34px auto minmax(0, 1fr); align-items: start; gap: 9px; }
     .video-add-image-btn { display: grid; width: 34px; height: 34px; margin-top: 3px; place-items: center; border: 1px solid #dce2eb; border-radius: 8px; color: #475467; background: #f8fafc; font-size: 20px; line-height: 1; }
     .video-add-image-btn:hover { color: #047857; border-color: #9bdcc5; background: #effbf6; }
@@ -5785,20 +6073,414 @@
     .video-tool-select:focus { border-color: #95a0b2; box-shadow: 0 0 0 3px rgba(23, 32, 51, .06); }
     .video-tool-select:disabled { color: #98a2b3; background: #f4f6f8; cursor: not-allowed; }
     .video-model-picker { position: relative; flex: 0 0 auto; }
-    .video-model-trigger { display: flex; width: 150px; height: 36px; align-items: center; justify-content: space-between; gap: 8px; padding: 0 10px; border: 1px solid #dce2eb; border-radius: 8px; color: #344054; background: #fff; font-size: 12px; font-weight: 750; }
-    .video-model-trigger span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .video-model-trigger::after { color: #667085; content: "⌄"; font-size: 13px; }
-    .video-model-trigger[aria-expanded="true"] { border-color: #95a0b2; box-shadow: 0 0 0 3px rgba(23, 32, 51, .06); }
-    .video-model-menu { position: absolute; bottom: calc(100% + 8px); left: 0; z-index: 245; width: 286px; padding: 8px; border: 1px solid #e1e6ee; border-radius: 10px; background: #fff; box-shadow: 0 18px 46px rgba(16, 24, 40, .18); }
-    .video-model-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; padding: 3px; border-radius: 7px; background: #f2f4f7; }
-    .video-model-tab { height: 30px; border: 0; border-radius: 6px; color: #667085; background: transparent; font-size: 12px; font-weight: 800; }
-    .video-model-tab.active { color: #172033; background: #fff; box-shadow: 0 2px 7px rgba(16, 24, 40, .08); }
-    .video-model-panel { display: grid; gap: 3px; padding-top: 7px; }
-    .video-model-panel[hidden] { display: none; }
-    .video-model-option { display: flex; min-height: 38px; align-items: center; justify-content: space-between; gap: 10px; padding: 0 10px; border: 0; border-radius: 7px; color: #344054; background: transparent; font-size: 12px; font-weight: 700; text-align: left; }
-    .video-model-option:hover { background: #f6f7f9; }
-    .video-model-option.active { color: #047857; background: #edf9f4; }
-    .video-model-option.active::after { content: "✓"; font-weight: 900; }
+    .video-unified-trigger {
+      display: inline-flex;
+      max-width: 100%;
+      height: 36px;
+      align-items: center;
+      gap: 8px;
+      padding: 0 11px 0 12px;
+      border: 1px solid #e1e6f0;
+      border-radius: 999px;
+      color: #1d2939;
+      background: #f3f5f9;
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background .16s ease, border-color .16s ease, box-shadow .16s ease;
+    }
+    .video-unified-trigger:hover { background: #eceff6; border-color: #cfd7e6; }
+    .video-unified-trigger[aria-expanded="true"] {
+      background: #fff;
+      border-color: #6d43e8;
+      box-shadow: 0 0 0 3px rgba(109, 67, 232, .11);
+    }
+    .video-unified-icon {
+      display: inline-flex;
+      width: 16px;
+      height: 16px;
+      flex: 0 0 auto;
+      align-items: center;
+      justify-content: center;
+      color: #344054;
+    }
+    .video-unified-trigger[aria-expanded="true"] .video-unified-icon { color: #5b3ce6; }
+    .video-unified-model-name {
+      max-width: 130px;
+      overflow: hidden;
+      color: #172033;
+      font-weight: 700;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .video-unified-sep {
+      width: 1px;
+      height: 12px;
+      flex: 0 0 auto;
+      background: #cfd6e3;
+    }
+    .video-unified-summary {
+      overflow: hidden;
+      color: #475467;
+      font-size: 12px;
+      font-weight: 500;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .video-unified-chevron {
+      width: 14px;
+      height: 14px;
+      flex: 0 0 auto;
+      color: #667085;
+      transition: transform .18s ease, color .16s ease;
+    }
+    .video-unified-trigger[aria-expanded="true"] .video-unified-chevron {
+      color: #5b3ce6;
+      transform: rotate(180deg);
+    }
+    .video-unified-popover {
+      position: absolute;
+      bottom: calc(100% + 10px);
+      left: 0;
+      z-index: 250;
+      width: min(752px, calc(100vw - 40px));
+      padding: 20px;
+      border: 1px solid #e2e7f0;
+      border-radius: 18px;
+      background: #fff;
+      box-shadow: 0 22px 56px rgba(15, 23, 42, .16), 0 4px 14px rgba(15, 23, 42, .06);
+    }
+    .video-unified-grid {
+      display: grid;
+      grid-template-columns: minmax(300px, 328px) minmax(0, 1fr);
+      gap: 0;
+      align-items: stretch;
+    }
+    .video-unified-left {
+      display: flex;
+      min-width: 0;
+      flex-direction: column;
+      padding-right: 18px;
+      border-right: 1px solid #edf0f6;
+    }
+    .video-unified-right {
+      display: flex;
+      min-width: 0;
+      flex-direction: column;
+      gap: 18px;
+      padding-left: 20px;
+    }
+    .video-unified-section-title {
+      margin-bottom: 10px;
+      color: #8a94a6;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+    .video-unified-model-list {
+      display: flex;
+      max-height: 268px;
+      flex-direction: column;
+      gap: 4px;
+      padding: 0 4px 8px 0;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: #d7ddea transparent;
+    }
+    .video-unified-model-group-label {
+      margin: 10px 0 4px 20px;
+      padding-top: 10px;
+      border-top: 1px dashed #eaedf4;
+      color: #98a2b3;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .video-model-option {
+      display: grid;
+      width: 100%;
+      grid-template-columns: 16px minmax(0, 1fr);
+      align-items: start;
+      gap: 7px;
+      padding: 9px 10px;
+      border: 1px solid transparent;
+      border-radius: 11px;
+      color: #344054;
+      background: transparent;
+      text-align: left;
+      transition: background .14s ease, border-color .14s ease;
+    }
+    .video-model-option:hover { background: #f5f7fb; }
+    .video-model-option.active {
+      border-color: #dfd8fc;
+      background: #f6f3ff;
+    }
+    .video-model-indicator {
+      display: grid;
+      height: 20px;
+      place-items: center;
+      color: #98a2b3;
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1;
+    }
+    .video-model-option.active .video-model-indicator { color: #5b3ce6; }
+    .video-model-body { min-width: 0; }
+    .video-model-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+    }
+    .video-model-title {
+      color: #1d2939;
+      font-size: 12.5px;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+    .video-model-option.active .video-model-title { color: #4328c9; }
+    .video-model-gem {
+      display: inline-flex;
+      width: 15px;
+      height: 15px;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+    }
+    .video-model-badge {
+      display: inline-flex;
+      height: 18px;
+      align-items: center;
+      padding: 0 6px;
+      border-radius: 5px;
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1;
+      white-space: nowrap;
+    }
+    .video-model-badge.is-new {
+      color: #172033;
+      background: #e9ecf5;
+      letter-spacing: .02em;
+    }
+    .video-model-badge.is-promo {
+      color: #6d43e8;
+      background: #efeaff;
+    }
+    .video-model-badge.is-default {
+      color: #047857;
+      background: #e8f8f1;
+    }
+    .video-model-desc {
+      margin: 4px 0 0;
+      color: #667085;
+      font-size: 11px;
+      font-weight: 400;
+      line-height: 1.5;
+    }
+    .video-unified-segment {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 3px;
+      padding: 4px;
+      border-radius: 12px;
+      background: #f3f5f9;
+    }
+    .video-unified-segment.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .video-unified-segment.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .video-unified-seg-btn {
+      display: inline-flex;
+      min-width: 0;
+      height: 32px;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 0 6px;
+      border: 0;
+      border-radius: 9px;
+      color: #667085;
+      background: transparent;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: color .15s ease, background .15s ease, box-shadow .15s ease;
+    }
+    .video-unified-seg-btn:hover:not(:disabled) { color: #1d2939; }
+    .video-unified-seg-btn.active {
+      color: #172033;
+      background: #fff;
+      box-shadow: 0 2px 7px rgba(15, 23, 42, .08);
+    }
+    .video-unified-seg-btn:disabled {
+      opacity: .38;
+      cursor: not-allowed;
+    }
+    .video-unified-ratio-wrap {
+      position: relative;
+      padding: 5px;
+      border-radius: 14px;
+      background: #f3f5f9;
+    }
+    .video-unified-ratio-track {
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      scroll-behavior: smooth;
+    }
+    .video-unified-ratio-track::-webkit-scrollbar { display: none; }
+    .video-unified-ratio-btn {
+      display: flex;
+      width: 64px;
+      height: 62px;
+      flex: 0 0 64px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 6px 4px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      color: #475467;
+      background: transparent;
+      font-size: 11.5px;
+      font-weight: 600;
+      transition: background .15s ease, color .15s ease, box-shadow .15s ease, border-color .15s ease;
+    }
+    .video-unified-ratio-btn:hover:not(:disabled) {
+      color: #172033;
+      background: rgba(255, 255, 255, .55);
+    }
+    .video-unified-ratio-btn.active {
+      border-color: #e4e8f2;
+      color: #172033;
+      background: #fff;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, .08);
+    }
+    .video-unified-ratio-btn:disabled {
+      opacity: .36;
+      cursor: not-allowed;
+    }
+    .video-unified-ratio-icon {
+      display: flex;
+      height: 19px;
+      align-items: center;
+      justify-content: center;
+    }
+    .video-unified-ratio-scroll {
+      position: absolute;
+      top: 50%;
+      z-index: 2;
+      display: grid;
+      width: 24px;
+      height: 24px;
+      place-items: center;
+      border: 1px solid #e1e6f0;
+      border-radius: 50%;
+      color: #475467;
+      background: rgba(255, 255, 255, .95);
+      box-shadow: 0 3px 10px rgba(15, 23, 42, .12);
+      transform: translateY(-50%);
+      transition: color .14s ease, background .14s ease, opacity .14s ease;
+    }
+    .video-unified-ratio-scroll:hover { color: #172033; background: #fff; }
+    .video-unified-ratio-scroll.is-prev { left: 6px; }
+    .video-unified-ratio-scroll.is-next { right: 6px; }
+    .video-unified-ratio-scroll[hidden] { display: none; }
+    .video-duration-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .video-duration-bound {
+      flex: 0 0 auto;
+      color: #8a94a6;
+      font-size: 12px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .video-duration-slider-wrap {
+      position: relative;
+      display: flex;
+      min-width: 0;
+      height: 26px;
+      flex: 1 1 auto;
+      align-items: center;
+    }
+    .video-duration-ticks {
+      position: absolute;
+      inset: 50% 4px auto;
+      height: 10px;
+      transform: translateY(-50%);
+      pointer-events: none;
+      background-image:
+        repeating-linear-gradient(
+          to right,
+          #98a2b3 0,
+          #98a2b3 1px,
+          transparent 1px,
+          transparent 24px
+        ),
+        repeating-linear-gradient(
+          to right,
+          #cfd6e3 0,
+          #cfd6e3 1px,
+          transparent 1px,
+          transparent 6px
+        );
+      background-size: 100% 10px, 100% 6px;
+      background-position: left center, left center;
+      background-repeat: no-repeat;
+    }
+    .video-duration-slider {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 26px;
+      margin: 0;
+      appearance: none;
+      -webkit-appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    .video-duration-slider:focus-visible {
+      outline: 2px solid rgba(109, 67, 232, .35);
+      outline-offset: 2px;
+      border-radius: 6px;
+    }
+    .video-duration-slider::-webkit-slider-runnable-track {
+      height: 4px;
+      background: transparent;
+    }
+    .video-duration-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 5px;
+      height: 18px;
+      margin-top: -7px;
+      border: 0;
+      border-radius: 999px;
+      background: #172033;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, .25);
+      transition: background .14s ease, transform .14s ease;
+    }
+    .video-duration-slider:hover::-webkit-slider-thumb,
+    .video-duration-slider:active::-webkit-slider-thumb {
+      background: #5b3ce6;
+      transform: scaleY(1.12);
+    }
+    .video-duration-slider::-moz-range-track {
+      height: 4px;
+      background: transparent;
+    }
+    .video-duration-slider::-moz-range-thumb {
+      width: 5px;
+      height: 18px;
+      border: 0;
+      border-radius: 999px;
+      background: #172033;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, .25);
+    }
     .video-smart-preference { position: relative; flex: 0 0 auto; }
     .video-smart-preference[hidden],
     .video-normal-option[hidden] { display: none; }
@@ -5839,13 +6521,46 @@
     .video-mention-button[aria-expanded="true"] { color: #047857; border-color: #9bdcc5; background: #effbf6; }
     #videoModeSelect { width: 112px; }
     #videoRatioSelect { width: 84px; }
-    .video-duration-control { display: flex; width: 96px; height: 36px; align-items: center; overflow: hidden; border: 1px solid #dce2eb; border-radius: 8px; color: #667085; background: #fff; }
-    .video-duration-control:focus-within { border-color: #95a0b2; box-shadow: 0 0 0 3px rgba(23, 32, 51, .06); }
+    .video-duration-control {
+      display: inline-flex;
+      width: 78px;
+      height: 34px;
+      flex: 0 0 78px;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 0 8px;
+      border: 1px solid #e1e6f0;
+      border-radius: 10px;
+      color: #667085;
+      background: #f3f5f9;
+      transition: border-color .15s ease, background .15s ease, box-shadow .15s ease;
+    }
+    .video-duration-control:focus-within {
+      border-color: #6d43e8;
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(109, 67, 232, .1);
+    }
     .video-duration-control.is-auto { color: #98a2b3; background: #f4f6f8; }
-    .video-duration-control input { width: 66px; height: 34px; padding: 0 3px 0 10px; border: 0; outline: 0; color: #344054; background: transparent; font-size: 12px; font-weight: 750; }
+    .video-duration-control input {
+      width: 34px;
+      height: 32px;
+      padding: 0;
+      border: 0;
+      outline: 0;
+      color: #172033;
+      background: transparent;
+      font-size: 13.5px;
+      font-weight: 700;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      -moz-appearance: textfield;
+    }
+    .video-duration-control input::-webkit-inner-spin-button,
+    .video-duration-control input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
     .video-duration-control input:disabled { color: #98a2b3; }
     .video-duration-control.is-auto input { width: 100%; }
-    .video-duration-control span { padding-right: 8px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+    .video-duration-control span { padding-right: 0; color: #667085; font-size: 12px; font-weight: 600; white-space: nowrap; }
     .video-send-btn { display: grid; width: auto; min-width: 104px; height: 42px; padding: 0 18px; flex: 0 0 auto; place-items: center; border: 0; border-radius: 12px; color: #b7ff3d; background: #060a24; box-shadow: 0 12px 24px rgba(6, 10, 36, .2); font-size: 13px; font-weight: 900; }
     .video-send-btn:disabled { opacity: .45; cursor: not-allowed; }
 
@@ -6125,6 +6840,11 @@
       .video-composer-toolbar { align-items: flex-end; }
       .video-composer-options { flex-wrap: wrap; gap: 6px; }
       .video-tool-select { max-width: 122px; }
+      .video-unified-popover { width: min(560px, calc(100vw - 24px)); padding: 16px; }
+      .video-unified-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+      .video-unified-left { padding-right: 0; padding-bottom: 14px; border-right: 0; border-bottom: 1px solid #edf0f6; }
+      .video-unified-model-list { max-height: 200px; }
+      .video-unified-right { padding-left: 0; gap: 14px; }
       .video-chat-result-media { min-height: 240px; }
       .video-chat-result-media[data-ratio="9:16"] { min-height: 440px; }
     }
@@ -6133,16 +6853,14 @@
       .video-chat-welcome { padding: 20px 6px; }
       .video-chat-welcome h2 { font-size: 18px; }
       .video-composer-toolbar { align-items: stretch; flex-direction: column; }
-      .video-composer-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .video-composer-options { display: flex; flex-wrap: wrap; }
       .video-send-btn { width: 100%; min-width: 0; height: 40px; padding: 0 10px; }
       .video-tool-select,
       #videoModeSelect,
       #videoRatioSelect { width: 100%; max-width: none; }
-      .video-duration-control { width: 100%; }
-      .video-duration-control input { width: 100%; }
       .video-model-picker,
-      .video-model-trigger { width: 100%; }
-      .video-model-menu { right: 0; left: auto; width: min(286px, calc(100vw - 40px)); }
+      .video-unified-trigger { width: 100%; justify-content: space-between; }
+      .video-unified-popover { right: 0; left: 0; width: auto; }
       .video-smart-preference,
       .video-preference-trigger { width: 100%; }
       .video-preference-panel { right: 0; left: auto; width: min(470px, calc(100vw - 24px)); }
@@ -9703,13 +10421,13 @@
 
                 <div class="video-chat-composer-wrap">
                   <div class="video-chat-composer">
-                    <input type="file" id="videoStartImageInput" accept="image/*" hidden />
+                    <input type="file" id="videoStartImageInput" accept="image/*,video/*" multiple hidden />
                     <input type="file" id="videoReferenceInput" accept="video/*" hidden />
                     <input type="file" id="videoAudioReferenceInput" accept="audio/*" hidden />
                     <input type="file" id="videoSubjectViewInput" accept="image/*" multiple hidden />
                     <div class="video-composer-images" id="videoComposerImages"></div>
                     <div class="video-composer-input-row">
-                      <button class="video-add-image-btn" type="button" data-open-image-source="videoStart" aria-label="上传图片" title="上传图片">＋</button>
+                      <button class="video-add-image-btn" type="button" data-open-image-source="videoStart" aria-label="上传图片或参考视频" title="上传图片或参考视频">＋</button>
                       <span class="composer-inline-field"><span aria-hidden="true">[</span><input id="videoDouyinLink" type="text" inputmode="url" spellcheck="false" placeholder="请输入抖音视频链接" aria-label="抖音视频链接" autocomplete="off" /><span aria-hidden="true">]</span></span>
                       <div class="video-chat-textarea-wrap">
                         <textarea id="videoMotionPrompt" rows="1" maxlength="500" placeholder="描述你的创意，输入 @ 引用图片、视频、音频或公共素材，支持按69码搜索"></textarea>
@@ -9752,7 +10470,8 @@
                               <span class="video-preference-label">其他设置</span>
                               <div class="video-preference-fields">
                                 <select id="videoSmartModelSelect" aria-label="智能模式生成模型">
-                                  <option value="video:seedance">Seedance 1.0</option>
+                                  <option value="video:seedance">Seedance 2.5</option>
+                                  <option value="video:wan3">Wan3.0 Super</option>
                                   <option value="video:kling">可灵 2.1</option>
                                   <option value="video:jimeng">即梦 3.0 Pro</option>
                                   <option value="video:veo">Veo 3 Fast</option>
@@ -9767,48 +10486,130 @@
                           </div>
                         </div>
                         <div class="video-model-picker video-normal-option" hidden>
-                          <button class="video-model-trigger" id="videoModelButton" type="button" aria-haspopup="dialog" aria-expanded="false"><span id="videoModelButtonLabel">Seedance 1.0</span></button>
+                          <button class="video-unified-trigger" id="videoModelButton" type="button" aria-haspopup="dialog" aria-expanded="false">
+                            <span class="video-unified-icon" aria-hidden="true">
+                              <svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor">
+                                <circle cx="10" cy="10" r="1.9"></circle>
+                                <circle cx="10" cy="3.5" r="1.35"></circle>
+                                <circle cx="10" cy="16.5" r="1.35"></circle>
+                                <circle cx="4.4" cy="6.8" r="1.35"></circle>
+                                <circle cx="15.6" cy="13.2" r="1.35"></circle>
+                                <circle cx="15.6" cy="6.8" r="1.35"></circle>
+                                <circle cx="4.4" cy="13.2" r="1.35"></circle>
+                              </svg>
+                            </span>
+                            <span class="video-unified-model-name" id="videoModelButtonLabel">SD 2.5</span>
+                            <span class="video-unified-sep" aria-hidden="true"></span>
+                            <span class="video-unified-summary" id="videoUnifiedSummary">比例 · 10秒 · 720P</span>
+                            <svg class="video-unified-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+                          </button>
                           <select id="videoModelSelect" aria-label="生成模型" hidden>
                             <option value="image:gpt-image">GPT Image 1</option>
                             <option value="image:seedream">Seedream 4.0</option>
                             <option value="image:flux">FLUX 1.1 Pro</option>
-                            <option value="video:seedance" selected>Seedance 1.0</option>
+                            <option value="video:seedance-flash">Seedance 2.5 Flash</option>
+                            <option value="video:seedance-draft">Seedance 2.5 Draft</option>
+                            <option value="video:seedance" selected>Seedance 2.5</option>
+                            <option value="video:wan3">Wan3.0 Super</option>
                             <option value="video:kling">可灵 2.1</option>
                             <option value="video:jimeng">即梦 3.0 Pro</option>
                             <option value="video:veo">Veo 3 Fast</option>
                           </select>
-                          <div class="video-model-menu" id="videoModelMenu" role="dialog" aria-label="选择生成模型" hidden>
-                            <div class="video-model-tabs" role="tablist" aria-label="模型类型">
-                              <button class="video-model-tab" type="button" role="tab" data-video-model-tab="image" aria-selected="false">生图模型</button>
-                              <button class="video-model-tab active" type="button" role="tab" data-video-model-tab="video" aria-selected="true">生视频模型</button>
-                            </div>
-                            <div class="video-model-panel" data-video-model-panel="image" role="tabpanel" hidden>
-                              <button class="video-model-option" type="button" data-video-model-value="image:gpt-image">GPT Image 1</button>
-                              <button class="video-model-option" type="button" data-video-model-value="image:seedream">Seedream 4.0</button>
-                              <button class="video-model-option" type="button" data-video-model-value="image:flux">FLUX 1.1 Pro</button>
-                            </div>
-                            <div class="video-model-panel" data-video-model-panel="video" role="tabpanel">
-                              <button class="video-model-option active" type="button" data-video-model-value="video:seedance">Seedance 1.0</button>
-                              <button class="video-model-option" type="button" data-video-model-value="video:kling">可灵 2.1</button>
-                              <button class="video-model-option" type="button" data-video-model-value="video:jimeng">即梦 3.0 Pro</button>
-                              <button class="video-model-option" type="button" data-video-model-value="video:veo">Veo 3 Fast</button>
+                          <select id="videoRatioSelect" aria-label="画面比例" hidden>
+                            <option value="smart" selected>智能</option>
+                            <option value="16:9">16:9</option>
+                            <option value="21:9">21:9</option>
+                            <option value="9:16">9:16</option>
+                            <option value="4:3">4:3</option>
+                            <option value="3:4">3:4</option>
+                            <option value="1:1">1:1</option>
+                            <option value="3:2">3:2</option>
+                            <option value="2:3">2:3</option>
+                          </select>
+                          <div class="video-unified-popover" id="videoModelMenu" role="dialog" aria-label="模型与参数设置" hidden>
+                            <div class="video-unified-grid">
+                              <div class="video-unified-left">
+                                <div class="video-unified-section-title">模型</div>
+                                <div class="video-unified-model-list" id="videoUnifiedModelList" role="listbox" aria-label="选择生成模型"></div>
+                              </div>
+                              <div class="video-unified-right">
+                                <div class="video-unified-block">
+                                  <div class="video-unified-section-title">画面比例</div>
+                                  <div class="video-unified-ratio-wrap">
+                                    <button class="video-unified-ratio-scroll is-prev" id="videoRatioPrevBtn" type="button" aria-label="向左查看更多比例" hidden>
+                                      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6" /></svg>
+                                    </button>
+                                    <div class="video-unified-ratio-track" id="videoNormalRatioTrack" role="radiogroup" aria-label="画面比例">
+                                      <button class="video-unified-ratio-btn active" type="button" data-video-normal-ratio="smart" aria-checked="true">
+                                        <span class="video-unified-ratio-icon" aria-hidden="true">
+                                          <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                            <rect x="2.5" y="3.5" width="15" height="13" rx="2.5"></rect>
+                                            <path d="M7 8.5V6.5h2M13 11.5v2h-2M7.3 6.8l5.4 6.4"></path>
+                                          </svg>
+                                        </span>
+                                        <span>智能</span>
+                                      </button>
+                                      <button class="video-unified-ratio-btn" type="button" data-video-normal-ratio="16:9" aria-checked="false">
+                                        <span class="video-unified-ratio-icon" aria-hidden="true"><span class="video-ratio-shape" data-shape="16:9"></span></span>
+                                        <span>16:9</span>
+                                      </button>
+                                      <button class="video-unified-ratio-btn" type="button" data-video-normal-ratio="21:9" aria-checked="false">
+                                        <span class="video-unified-ratio-icon" aria-hidden="true"><span class="video-ratio-shape" data-shape="21:9"></span></span>
+                                        <span>21:9</span>
+                                      </button>
+                                      <button class="video-unified-ratio-btn" type="button" data-video-normal-ratio="9:16" aria-checked="false">
+                                        <span class="video-unified-ratio-icon" aria-hidden="true"><span class="video-ratio-shape" data-shape="9:16"></span></span>
+                                        <span>9:16</span>
+                                      </button>
+                                      <button class="video-unified-ratio-btn" type="button" data-video-normal-ratio="4:3" aria-checked="false">
+                                        <span class="video-unified-ratio-icon" aria-hidden="true"><span class="video-ratio-shape" data-shape="4:3"></span></span>
+                                        <span>4:3</span>
+                                      </button>
+                                      <button class="video-unified-ratio-btn" type="button" data-video-normal-ratio="3:4" aria-checked="false">
+                                        <span class="video-unified-ratio-icon" aria-hidden="true"><span class="video-ratio-shape" data-shape="3:4"></span></span>
+                                        <span>3:4</span>
+                                      </button>
+                                      <button class="video-unified-ratio-btn" type="button" data-video-normal-ratio="1:1" aria-checked="false">
+                                        <span class="video-unified-ratio-icon" aria-hidden="true"><span class="video-ratio-shape" data-shape="1:1"></span></span>
+                                        <span>1:1</span>
+                                      </button>
+                                      <button class="video-unified-ratio-btn" type="button" data-video-normal-ratio="3:2" aria-checked="false">
+                                        <span class="video-unified-ratio-icon" aria-hidden="true"><span class="video-ratio-shape" data-shape="3:2"></span></span>
+                                        <span>3:2</span>
+                                      </button>
+                                      <button class="video-unified-ratio-btn" type="button" data-video-normal-ratio="2:3" aria-checked="false">
+                                        <span class="video-unified-ratio-icon" aria-hidden="true"><span class="video-ratio-shape" data-shape="2:3"></span></span>
+                                        <span>2:3</span>
+                                      </button>
+                                    </div>
+                                    <button class="video-unified-ratio-scroll is-next" id="videoRatioNextBtn" type="button" aria-label="向右查看更多比例">
+                                      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6" /></svg>
+                                    </button>
+                                  </div>
+                                </div>
+                                <div class="video-unified-block" id="videoResolutionSection">
+                                  <div class="video-unified-section-title" id="videoResolutionTitle">视频分辨率</div>
+                                  <div class="video-unified-segment" id="videoResolutionGroup" role="radiogroup" aria-label="视频分辨率"></div>
+                                </div>
+                                <div class="video-unified-block" id="videoDurationSection">
+                                  <div class="video-unified-section-title">时长</div>
+                                  <div class="video-duration-row">
+                                    <span class="video-duration-bound" id="videoDurationMinLabel">4秒</span>
+                                    <div class="video-duration-slider-wrap">
+                                      <div class="video-duration-ticks" aria-hidden="true"></div>
+                                      <input class="video-duration-slider" id="videoDurationSlider" type="range" min="4" max="30" step="1" value="10" aria-label="视频时长滑块" />
+                                    </div>
+                                    <span class="video-duration-bound" id="videoDurationMaxLabel">30秒</span>
+                                    <label class="video-duration-control" id="videoDurationControl">
+                                      <input id="videoDurationInput" type="number" min="4" max="30" step="1" value="10" aria-label="视频时长（秒）" />
+                                      <span id="videoDurationSuffix">秒</span>
+                                    </label>
+                                  </div>
+                                </div>
+                              </div>
                             </div>
                           </div>
                         </div>
-                        <select class="video-tool-select video-normal-option" id="videoRatioSelect" aria-label="画面比例" hidden>
-                          <option value="21:9">21:9</option>
-                          <option value="1:1">1:1</option>
-                          <option value="3:2">3:2</option>
-                          <option value="3:4">3:4</option>
-                          <option value="2:3">2:3</option>
-                          <option value="4:3">4:3</option>
-                          <option value="9:16">9:16</option>
-                          <option value="16:9" selected>16:9</option>
-                        </select>
-                        <label class="video-duration-control is-auto video-normal-option" id="videoDurationControl" hidden>
-                          <input id="videoDurationInput" type="number" min="0" max="15" step="1" placeholder="自动" aria-label="视频时长，0到15秒" disabled />
-                          <span id="videoDurationSuffix"></span>
-                        </label>
                       </div>
                       <button class="video-send-btn" id="videoGenerateBtn" type="button" aria-label="立即生成" title="立即生成">立即生成</button>
                     </div>
@@ -10528,8 +11329,24 @@
 
   <!-- 新建 Agent 弹窗 -->
   <div class="image-source-menu" id="imageSourceMenu" hidden>
-    <button type="button" data-image-source="local"><span class="image-source-icon">↥</span><span><b>本地上传</b><small>从电脑中选择一张或多张图片</small></span></button>
-    <button type="button" data-image-source="asset"><span class="image-source-icon">▱</span><span><b>从素材库选择</b><small>从我的素材、我的收藏或公共素材中选择</small></span></button>
+    <button type="button" data-image-source="local">
+      <span class="image-source-icon" aria-hidden="true">
+        <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13V4.5m0 0-3.2 3.2M10 4.5l3.2 3.2M4.5 14.2v1.3a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-1.3"/></svg>
+      </span>
+      <span><b>本地上传</b><small id="imageSourceLocalDesc">从电脑中选择一张或多张素材</small></span>
+    </button>
+    <button type="button" data-image-source="asset">
+      <span class="image-source-icon" aria-hidden="true">
+        <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3.5" width="14" height="13" rx="2.2"/><circle cx="7.4" cy="7.8" r="1.2"/><path d="m4 14.5 3.8-3.8a1 1 0 0 1 1.4 0l2.1 2.1 1.7-1.7a1 1 0 0 1 1.4 0l2.6 2.6"/></svg>
+      </span>
+      <span><b>从素材库选择</b><small>从全部素材或我的收藏中选择</small></span>
+    </button>
+    <button type="button" data-image-source="douyin-link" id="imageSourceDouyinOption" hidden>
+      <span class="image-source-icon" aria-hidden="true">
+        <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 11.5 11.5 8.5M7 13a3 3 0 0 1 0-4.2l1.8-1.8a3 3 0 0 1 4.2 0M13 7a3 3 0 0 1 0 4.2L11.2 13a3 3 0 0 1-4.2 0"/></svg>
+      </span>
+      <span><b>添加抖音视频链接</b><small>通过抖音分享链接添加参考视频</small></span>
+    </button>
   </div>
 
   <div class="image-source-menu video-mention-menu" id="videoMentionMenu" hidden>
@@ -11048,6 +11865,70 @@
     </div>
   </div>
 
+  <div class="modal-mask" id="videoRefTrimModal" role="dialog" aria-modal="true" aria-labelledby="videoRefTrimTitle">
+    <div class="modal video-trim-modal">
+      <div class="modal-head">
+        <div>
+          <h2 class="modal-title" id="videoRefTrimTitle">裁剪参考视频</h2>
+          <p class="page-desc" id="videoRefTrimMeta">拖动时间轴截取需要参考的片段</p>
+        </div>
+        <button class="close-btn" type="button" data-close-video-trim-modal aria-label="关闭">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="video-trim-stage" id="videoTrimStage">
+          <video id="videoTrimPreview" playsinline preload="auto"></video>
+          <div class="video-trim-stage-empty" id="videoTrimStageEmpty" hidden>
+            <strong>当前链接暂不支持浏览器内直放预览</strong>
+            <span>仍可直接拖动下方时间轴设置裁剪起止时间，生成时将由后端 FFmpeg 精确裁剪。</span>
+          </div>
+        </div>
+
+        <div class="video-trim-playerbar">
+          <div class="video-trim-player-left">
+            <button class="video-trim-play-btn" id="videoTrimPlayBtn" type="button">▶ 播放选区</button>
+            <span class="video-trim-timecode" id="videoTrimTimecode">00:00.0 / 00:10.0</span>
+          </div>
+          <div class="video-trim-player-right">
+            <button class="video-trim-mute-btn" id="videoTrimMuteBtn" type="button" aria-label="切换静音" title="切换静音">
+              <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 7.8h3l4-3.3v11l-4-3.3h-3a1 1 0 0 1-1-1V8.8a1 1 0 0 1 1-1Z"/><path d="M13.5 7.3a3.8 3.8 0 0 1 0 5.4M15.8 5.2a6.8 6.8 0 0 1 0 9.6"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="video-trim-timeline-box">
+          <div class="video-trim-ruler" id="videoTrimRuler">
+            <span>00:00</span><span>00:03</span><span>00:06</span><span>00:09</span><span>00:12</span>
+          </div>
+          <div class="video-trim-track" id="videoTrimTrack" aria-label="视频裁剪时间轴">
+            <div class="video-trim-filmstrip" id="videoTrimFilmstrip"></div>
+            <div class="video-trim-mask is-left" id="videoTrimMaskLeft"></div>
+            <div class="video-trim-mask is-right" id="videoTrimMaskRight"></div>
+            <div class="video-trim-window" id="videoTrimWindow" title="拖动可平移已选区间">
+              <button class="video-trim-handle is-start" id="videoTrimHandleStart" type="button" aria-label="调整开始时间"></button>
+              <button class="video-trim-handle is-end" id="videoTrimHandleEnd" type="button" aria-label="调整结束时间"></button>
+            </div>
+            <div class="video-trim-playhead" id="videoTrimPlayhead"></div>
+          </div>
+          <div class="video-trim-range-row">
+            <div class="video-trim-range-pills">
+              <span class="video-trim-time-pill">开始 <strong id="videoTrimStartText">00:00.0</strong></span>
+              <span class="video-trim-time-pill">结束 <strong id="videoTrimEndText">00:10.0</strong></span>
+              <button class="video-trim-reset-btn" id="videoTrimResetBtn" type="button">还原默认区间</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="video-trim-footer">
+          <span class="video-trim-summary" id="videoTrimSummary">裁剪片段：<strong>00:00.0 – 00:10.0（10.0s）</strong></span>
+          <div class="video-trim-actions">
+            <button class="btn" type="button" data-close-video-trim-modal>取消</button>
+            <button class="btn btn-primary" type="button" id="videoTrimConfirmBtn">确认裁剪</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="modal-mask" id="favoriteModal" role="dialog" aria-modal="true" aria-labelledby="favoriteTitle">
     <div class="modal favorite-dialog">
       <div class="modal-head">
@@ -11417,16 +12298,171 @@
     let roundSequence = 0;
     const generationRounds = [];
     const promptOptimizationState = { main: "", session: "" };
-    const videoModelCapabilities = {
-      seedance: { ratios: ["16:9", "9:16", "1:1", "3:4"] },
-      kling: { ratios: ["16:9", "9:16", "1:1"] },
-      jimeng: { ratios: ["16:9", "9:16", "1:1"] },
-      veo: { ratios: ["16:9", "9:16"] }
-    };
+    const VIDEO_UNIFIED_MODELS = [
+      {
+        value: "video:seedance-flash",
+        key: "seedance-flash",
+        kind: "video",
+        name: "Seedance 2.5 Flash",
+        shortName: "SD 2.5 Flash",
+        vip: true,
+        badges: [{ text: "NEW", tone: "new" }],
+        desc: "极速、低成本视频生成模型，画面质量接近 Seedance 2.5 标准版，适合快速预览、抽卡、批量或高频编辑（最高 720P）",
+        ratios: ["smart", "16:9", "21:9", "9:16", "4:3", "3:4", "1:1"],
+        resolutions: ["480P", "720P"],
+        defaultResolution: "720P",
+        minDuration: 4,
+        maxDuration: 15,
+        defaultDuration: 5
+      },
+      {
+        value: "video:seedance-draft",
+        key: "seedance-draft",
+        kind: "video",
+        name: "Seedance 2.5 Draft",
+        shortName: "SD 2.5 Draft",
+        vip: true,
+        badges: [{ text: "NEW", tone: "new" }, { text: "限时优惠", tone: "promo" }],
+        desc: "节省预算，先生成 480P 样片后，再选择满意的版本渲染成片",
+        ratios: ["smart", "16:9", "21:9", "9:16", "4:3", "3:4", "1:1"],
+        resolutions: ["480P", "720P"],
+        defaultResolution: "480P",
+        minDuration: 4,
+        maxDuration: 15,
+        defaultDuration: 5
+      },
+      {
+        value: "video:seedance",
+        key: "seedance",
+        kind: "video",
+        name: "Seedance 2.5",
+        shortName: "SD 2.5",
+        vip: true,
+        badges: [{ text: "限时优惠", tone: "promo" }],
+        desc: "720P 带参考视频消耗 5 折起，运镜稳定自然，适合电商商品展示与正式成片",
+        ratios: ["smart", "16:9", "21:9", "9:16", "4:3", "3:4", "1:1", "3:2", "2:3"],
+        resolutions: ["480P", "720P", "1080P", "4K"],
+        defaultResolution: "720P",
+        minDuration: 4,
+        maxDuration: 30,
+        defaultDuration: 10
+      },
+      {
+        value: "video:wan3",
+        key: "wan3",
+        kind: "video",
+        name: "Wan3.0 Super",
+        shortName: "Wan3.0",
+        vip: false,
+        badges: [{ text: "默认", tone: "default" }],
+        desc: "商品主体还原度高，画面细腻稳定，适合常规带货短视频与口播展示",
+        ratios: ["smart", "16:9", "9:16", "4:3", "3:4", "1:1"],
+        resolutions: ["480P", "720P", "1080P"],
+        defaultResolution: "720P",
+        minDuration: 4,
+        maxDuration: 15,
+        defaultDuration: 5
+      },
+      {
+        value: "video:kling",
+        key: "kling",
+        kind: "video",
+        name: "可灵 2.1",
+        shortName: "可灵 2.1",
+        vip: true,
+        badges: [],
+        desc: "物理动态自然流畅，适合人物穿搭动作、手部交互与细节特写镜头",
+        ratios: ["smart", "16:9", "9:16", "1:1"],
+        resolutions: ["720P", "1080P"],
+        defaultResolution: "720P",
+        minDuration: 5,
+        maxDuration: 10,
+        defaultDuration: 5
+      },
+      {
+        value: "video:jimeng",
+        key: "jimeng",
+        kind: "video",
+        name: "即梦 3.0 Pro",
+        shortName: "即梦 3.0",
+        vip: true,
+        badges: [],
+        desc: "电影感光影与氛围表现出色，适合品牌质感短片与场景化种草视频",
+        ratios: ["smart", "16:9", "9:16", "1:1", "3:4"],
+        resolutions: ["720P", "1080P"],
+        defaultResolution: "1080P",
+        minDuration: 5,
+        maxDuration: 10,
+        defaultDuration: 5
+      },
+      {
+        value: "video:veo",
+        key: "veo",
+        kind: "video",
+        name: "Veo 3 Fast",
+        shortName: "Veo 3",
+        vip: false,
+        badges: [],
+        desc: "极速推理与真实光影表现，适合快节奏镜头测试与多版本创意对比",
+        ratios: ["smart", "16:9", "9:16"],
+        resolutions: ["720P", "1080P"],
+        defaultResolution: "720P",
+        minDuration: 4,
+        maxDuration: 8,
+        defaultDuration: 8
+      },
+      {
+        value: "image:gpt-image",
+        key: "gpt-image",
+        kind: "image",
+        name: "GPT Image 1",
+        shortName: "GPT Image 1",
+        vip: false,
+        badges: [],
+        desc: "指令理解精准，文字与电商海报排版能力强，适合主图与首帧画面",
+        ratios: ["smart", "16:9", "21:9", "9:16", "4:3", "3:4", "1:1", "3:2", "2:3"],
+        resolutions: ["1K", "2K", "4K"],
+        defaultResolution: "2K"
+      },
+      {
+        value: "image:seedream",
+        key: "seedream",
+        kind: "image",
+        name: "Seedream 4.0",
+        shortName: "Seedream 4.0",
+        vip: true,
+        badges: [],
+        desc: "细腻真实摄影质感与丰富中文语义理解，适合商品场景图与种草首帧",
+        ratios: ["smart", "16:9", "21:9", "9:16", "4:3", "3:4", "1:1", "3:2", "2:3"],
+        resolutions: ["1K", "2K", "4K"],
+        defaultResolution: "2K"
+      },
+      {
+        value: "image:flux",
+        key: "flux",
+        kind: "image",
+        name: "FLUX 1.1 Pro",
+        shortName: "FLUX 1.1",
+        vip: false,
+        badges: [],
+        desc: "高审美商业视觉与细节纹理表现，适合质感大片与创意视觉探索",
+        ratios: ["smart", "16:9", "9:16", "4:3", "3:4", "1:1", "3:2", "2:3"],
+        resolutions: ["1K", "2K"],
+        defaultResolution: "2K"
+      }
+    ];
+    const videoModelCapabilities = Object.fromEntries(
+      VIDEO_UNIFIED_MODELS.map(item => [item.key, { ratios: item.ratios, resolutions: item.resolutions, minDuration: item.minDuration, maxDuration: item.maxDuration }])
+    );
     let videoGenerationTimers = [];
     let videoCreationMode = "video";
     let videoSmartPreferenceType = "video";
     let videoSmartRatio = "smart";
+    let videoNormalRatio = "smart";
+    let videoNormalResolution = "720P";
+    let videoNormalImageQuality = "2K";
+    let videoNormalDuration = 10;
+    let videoUnifiedPointerDownInside = false;
     let videoPrimaryFlow = null;
     let videoCreativeChoiceState = null;
     let videoRoundSequence = 0;
@@ -13668,17 +14704,83 @@
       setWatermarkState($("#configWatermarkToggle")?.classList.contains("active") || false);
     }
 
+    function getVideoUnifiedModel(value = $("#videoModelSelect")?.value) {
+      return VIDEO_UNIFIED_MODELS.find(item => item.value === value) || VIDEO_UNIFIED_MODELS.find(item => item.value === "video:seedance") || VIDEO_UNIFIED_MODELS[0];
+    }
+
+    function videoGemIconMarkup() {
+      return `<span class="video-model-gem" aria-hidden="true"><svg viewBox="0 0 18 18" width="14" height="14" fill="none"><path d="M4.2 3.2h9.6l2.7 3.8L9 15.2 1.5 7l2.7-3.8Z" fill="#7c5cff"/><path d="M4.2 3.2 6.8 7h4.4l2.6-3.8M1.5 7h15M6.8 7 9 15.2 11.2 7" stroke="#c8bbff" stroke-width="1" stroke-linejoin="round"/></svg></span>`;
+    }
+
     function getVideoRatio() {
-      return $("#videoRatioSelect")?.value || "16:9";
+      const raw = $("#videoModeSelect")?.value === "normal"
+        ? videoNormalRatio
+        : ($("#videoRatioSelect")?.value || "16:9");
+      if (!raw || raw === "smart") return videoCreationMode === "image" ? "1:1" : "16:9";
+      return raw;
+    }
+
+    function getVideoResolution() {
+      if ($("#videoModeSelect")?.value === "smart") {
+        return $("#videoSmartQualitySelect")?.value || "1080P";
+      }
+      return videoCreationMode === "image" ? videoNormalImageQuality : videoNormalResolution;
     }
 
     function getVideoDuration() {
-      return $("#videoDurationInput")?.value || "8";
+      if ($("#videoModeSelect")?.value === "normal") return String(videoNormalDuration || 10);
+      return $("#videoDurationInput")?.value || String(videoNormalDuration || 10);
     }
 
     function clearVideoGenerationTimers() {
       videoGenerationTimers.forEach(timer => clearTimeout(timer));
       videoGenerationTimers = [];
+    }
+
+    const VIDEO_REF_MAX_DURATION = 15;
+    const VIDEO_REF_MIN_DURATION = 1;
+    let videoTrimState = null;
+    let videoTrimRafId = 0;
+    let videoTrimDrag = null;
+    let videoTrimFilmstripJobId = 0;
+
+    function formatVideoTimecode(seconds) {
+      const safe = Math.max(0, Number.isFinite(seconds) ? seconds : 0);
+      const mins = Math.floor(safe / 60);
+      const secs = safe - mins * 60;
+      const whole = Math.floor(secs);
+      const tenths = Math.floor((secs - whole) * 10 + 1e-6);
+      return `${String(mins).padStart(2, "0")}:${String(whole).padStart(2, "0")}.${tenths}`;
+    }
+
+    function formatVideoShortTime(seconds) {
+      const safe = Math.max(0, Number.isFinite(seconds) ? seconds : 0);
+      const mins = Math.floor(safe / 60);
+      const secs = Math.round(safe - mins * 60);
+      return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+    }
+
+    function getVideoReferenceMetaSummary(reference) {
+      if (!reference) return { text: "参考视频", trimmed: false, overLimit: false };
+      const dur = Number(reference.duration);
+      const hasDur = Number.isFinite(dur) && dur > 0;
+      const start = Number.isFinite(reference.trimStart) ? reference.trimStart : 0;
+      const end = Number.isFinite(reference.trimEnd) ? reference.trimEnd : (hasDur ? Math.min(dur, VIDEO_REF_MAX_DURATION) : 0);
+      const selected = Math.max(0, end - start);
+      const trimmed = hasDur && (start > 0.05 || end < dur - 0.05);
+      const overLimit = hasDur && selected > VIDEO_REF_MAX_DURATION + 0.05;
+      if (!hasDur) return { text: "参考视频 · 可裁剪", trimmed: false, overLimit: false };
+      return {
+        text: `${formatVideoTimecode(start)}-${formatVideoTimecode(end)} · ${selected.toFixed(1)}s`,
+        trimmed,
+        overLimit
+      };
+    }
+
+    function videoTrimSpeakerIcon(muted) {
+      return muted
+        ? `<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 7.8h3l4-3.3v11l-4-3.3h-3a1 1 0 0 1-1-1V8.8a1 1 0 0 1 1-1Z"/><path d="m13.2 7.8 4.2 4.4m0-4.4-4.2 4.4"/></svg>`
+        : `<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 7.8h3l4-3.3v11l-4-3.3h-3a1 1 0 0 1-1-1V8.8a1 1 0 0 1 1-1Z"/><path d="M13.5 7.3a3.8 3.8 0 0 1 0 5.4M15.8 5.2a6.8 6.8 0 0 1 0 9.6"/></svg>`;
     }
 
     function renderVideoStartFrame() {
@@ -13687,6 +14789,7 @@
       const image = videoStartImages[0];
       const reference = videoReferenceVideos[0];
       const keyframe = pendingVideoKeyframeEditTarget;
+      const refMeta = reference ? getVideoReferenceMetaSummary(reference) : null;
       list.innerHTML = `${image ? `
         <span class="video-composer-image" title="商品主体：${escapeHtml(image.name || "已选择图片")}" data-public-asset-id="${escapeHtml(image.publicAssetId || "")}">
           ${renderSelectedImageArt(image)}
@@ -13699,9 +14802,23 @@
           <small class="video-media-usage">参考图</small>
           <button class="selected-image-remove" type="button" data-remove-selected-image="${escapeHtml(item.id)}" data-image-target="videoReference" aria-label="移除参考图${escapeHtml(item.name || "图片")}">×</button>
         </span>`).join("")}${reference ? `
-        <span class="video-composer-reference" title="${escapeHtml(reference.name)}">
-          <span class="video-composer-reference-icon">▶</span>
-          <span class="video-composer-reference-text"><b>${escapeHtml(reference.name)}</b><small>参考视频</small></span>
+        <span class="video-composer-reference is-editable" data-edit-video-reference="${escapeHtml(reference.id)}" title="点击裁剪参考视频">
+          <span class="video-composer-reference-icon">
+            ${reference.posterUrl ? `<img src="${escapeHtml(reference.posterUrl)}" alt="" /><span class="video-ref-play-dot" aria-hidden="true">▶</span>` : "▶"}
+          </span>
+          <span class="video-composer-reference-text">
+            <b>${escapeHtml(reference.name)}</b>
+            <span class="video-composer-reference-meta">
+              <span class="video-ref-pill ${refMeta.overLimit ? "is-warn" : (refMeta.trimmed ? "is-trim" : "")}">${escapeHtml(refMeta.text)}</span>
+            </span>
+          </span>
+          <span class="video-ref-card-actions">
+            <button class="video-ref-edit-btn" type="button" data-edit-video-reference="${escapeHtml(reference.id)}" aria-label="裁剪参考视频">✂ 裁剪</button>
+            <button class="video-ref-sub-toggle ${reference.removeSubtitle ? "active" : ""}" type="button" data-toggle-video-subtitle="${escapeHtml(reference.id)}" aria-pressed="${Boolean(reference.removeSubtitle)}" title="生成前自动擦除参考视频中的字幕和水印，保留画面动作">
+              <span class="video-ref-sub-box" aria-hidden="true">${reference.removeSubtitle ? "✓" : ""}</span>
+              <span>去字幕水印</span>
+            </button>
+          </span>
           <button class="selected-image-remove" type="button" data-remove-video-reference="${escapeHtml(reference.id)}" aria-label="移除参考视频${escapeHtml(reference.name)}">×</button>
         </span>
       ` : ""}${videoReferenceAudios.map(audio => `
@@ -13737,11 +14854,16 @@
       $("#videoDouyinLink").value = "";
       $("#videoMotionPrompt").value = "";
       $("#videoMotionCount").textContent = "0";
-      $("#videoRatioSelect").value = "16:9";
+      $("#videoRatioSelect").value = "smart";
       $("#videoModelSelect").value = "video:seedance";
       $("#videoModeSelect").value = "smart";
-      $("#videoDurationInput").value = "";
-      $("#videoDurationInput").dataset.manualValue = "8";
+      videoNormalRatio = "smart";
+      videoNormalResolution = "720P";
+      videoNormalImageQuality = "2K";
+      videoNormalDuration = 10;
+      $("#videoDurationInput").value = "10";
+      $("#videoDurationInput").dataset.manualValue = "10";
+      if ($("#videoDurationSlider")) $("#videoDurationSlider").value = "10";
       $("#videoPreferenceAuto").checked = true;
       videoSmartPreferenceType = "video";
       videoSmartRatio = "smart";
@@ -13766,17 +14888,88 @@
       showPage("video-config");
     }
 
+    function renderVideoUnifiedModelList() {
+      const host = $("#videoUnifiedModelList");
+      if (!host) return;
+      const selectedValue = $("#videoModelSelect")?.value || "video:seedance";
+      if (!host.dataset.rendered) {
+        const videoModels = VIDEO_UNIFIED_MODELS.filter(item => item.kind === "video");
+        const imageModels = VIDEO_UNIFIED_MODELS.filter(item => item.kind === "image");
+        const renderItem = item => {
+          const active = item.value === selectedValue;
+          const badgesMarkup = (item.badges || []).map(badge =>
+            `<span class="video-model-badge is-${escapeHtml(badge.tone)}">${escapeHtml(badge.text)}</span>`
+          ).join("");
+          return `
+            <button class="video-model-option ${active ? "active" : ""}" type="button" role="option" aria-selected="${active}" data-video-model-value="${escapeHtml(item.value)}">
+              <span class="video-model-indicator" aria-hidden="true">${active ? "✓" : "•"}</span>
+              <span class="video-model-body">
+                <span class="video-model-head">
+                  <span class="video-model-title">${escapeHtml(item.name)}</span>
+                  ${item.vip ? videoGemIconMarkup() : ""}
+                  ${badgesMarkup}
+                </span>
+                <p class="video-model-desc">${escapeHtml(item.desc)}</p>
+              </span>
+            </button>
+          `;
+        };
+        host.innerHTML = `
+          ${videoModels.map(renderItem).join("")}
+          <div class="video-unified-model-group-label">生图模型</div>
+          ${imageModels.map(renderItem).join("")}
+        `;
+        host.dataset.rendered = "1";
+        return;
+      }
+      $$("[data-video-model-value]", host).forEach(button => {
+        const active = button.dataset.videoModelValue === selectedValue;
+        button.classList.toggle("active", active);
+        button.setAttribute("aria-selected", String(active));
+        const indicator = $(".video-model-indicator", button);
+        if (indicator) indicator.textContent = active ? "✓" : "•";
+      });
+    }
+
+    function updateVideoRatioScrollArrows() {
+      const track = $("#videoNormalRatioTrack");
+      const prevBtn = $("#videoRatioPrevBtn");
+      const nextBtn = $("#videoRatioNextBtn");
+      if (!track || !prevBtn || !nextBtn) return;
+      const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+      prevBtn.hidden = track.scrollLeft <= 4;
+      nextBtn.hidden = maxScroll <= 4 || track.scrollLeft >= maxScroll - 4;
+    }
+
     function updateVideoModelCapabilities() {
-      const [, model] = $("#videoModelSelect").value.split(":");
-      if ($("#videoModeSelect").value === "smart" || videoCreationMode === "image") {
+      const model = getVideoUnifiedModel();
+      const allowedRatios = model.ratios || ["smart", "16:9", "9:16"];
+      if ($("#videoModeSelect").value === "smart") {
         $$("#videoRatioSelect option").forEach(option => { option.disabled = false; });
         return;
       }
-      const capabilities = videoModelCapabilities[model] || videoModelCapabilities.seedance;
       $$("#videoRatioSelect option").forEach(option => {
-        option.disabled = !capabilities.ratios.includes(option.value);
+        option.disabled = !allowedRatios.includes(option.value);
       });
-      if (!capabilities.ratios.includes(getVideoRatio())) $("#videoRatioSelect").value = capabilities.ratios[0];
+      if (!allowedRatios.includes(videoNormalRatio)) {
+        videoNormalRatio = allowedRatios.includes("smart") ? "smart" : allowedRatios[0];
+      }
+      $("#videoRatioSelect").value = videoNormalRatio;
+
+      if (model.kind === "image") {
+        if (!model.resolutions.includes(videoNormalImageQuality)) {
+          videoNormalImageQuality = model.defaultResolution || model.resolutions[0];
+        }
+      } else {
+        if (!model.resolutions.includes(videoNormalResolution)) {
+          videoNormalResolution = model.defaultResolution || model.resolutions[0];
+        }
+        const min = model.minDuration ?? 4;
+        const max = model.maxDuration ?? 15;
+        if (!Number.isFinite(videoNormalDuration) || videoNormalDuration < min || videoNormalDuration > max) {
+          videoNormalDuration = Math.min(max, Math.max(min, videoNormalDuration || model.defaultDuration || min));
+        }
+      }
     }
 
     function syncVideoCreationModeFromModel() {
@@ -13791,24 +14984,75 @@
     }
 
     function updateVideoModelUI() {
-      const select = $("#videoModelSelect");
-      const selectedValue = select.value;
-      $("#videoModelButtonLabel").textContent = select.selectedOptions[0]?.textContent || "选择模型";
-      $$("[data-video-model-value]").forEach(button => {
-        button.classList.toggle("active", button.dataset.videoModelValue === selectedValue);
-      });
-    }
+      const model = getVideoUnifiedModel();
+      const isImage = model.kind === "image";
+      renderVideoUnifiedModelList();
 
-    function setVideoModelTab(type) {
-      const activeType = type === "image" ? "image" : "video";
-      $$("[data-video-model-tab]").forEach(button => {
-        const active = button.dataset.videoModelTab === activeType;
+      const ratioSummary = videoNormalRatio === "smart" ? "比例" : videoNormalRatio;
+      const resolution = isImage ? videoNormalImageQuality : videoNormalResolution;
+      $("#videoModelButtonLabel").textContent = model.shortName || model.name;
+      const summaryEl = $("#videoUnifiedSummary");
+      if (summaryEl) {
+        summaryEl.textContent = isImage
+          ? `${ratioSummary} · ${resolution}`
+          : `${ratioSummary} · ${videoNormalDuration}秒 · ${resolution}`;
+      }
+
+      const allowedRatios = model.ratios || [];
+      $$("[data-video-normal-ratio]").forEach(button => {
+        const value = button.dataset.videoNormalRatio;
+        const supported = allowedRatios.includes(value);
+        const active = value === videoNormalRatio;
+        button.disabled = !supported;
         button.classList.toggle("active", active);
-        button.setAttribute("aria-selected", String(active));
+        button.setAttribute("aria-checked", String(active));
       });
-      $$("[data-video-model-panel]").forEach(panel => {
-        panel.hidden = panel.dataset.videoModelPanel !== activeType;
-      });
+
+      const resTitle = $("#videoResolutionTitle");
+      const resGroup = $("#videoResolutionGroup");
+      if (resTitle) resTitle.textContent = isImage ? "图片清晰度" : "视频分辨率";
+      if (resGroup) {
+        const allRes = isImage ? ["1K", "2K", "4K"] : ["480P", "720P", "1080P", "4K"];
+        const targetKind = isImage ? "image" : "video";
+        resGroup.classList.toggle("cols-3", isImage);
+        if (resGroup.dataset.kind !== targetKind) {
+          resGroup.innerHTML = allRes.map(item =>
+            `<button class="video-unified-seg-btn" type="button" data-video-resolution="${escapeHtml(item)}" aria-checked="false"><span>${escapeHtml(item)}</span>${isImage ? "" : videoGemIconMarkup()}</button>`
+          ).join("");
+          resGroup.dataset.kind = targetKind;
+        }
+        $$("[data-video-resolution]", resGroup).forEach(button => {
+          const item = button.dataset.videoResolution;
+          const supported = model.resolutions.includes(item);
+          const active = resolution === item;
+          button.disabled = !supported;
+          button.classList.toggle("active", active);
+          button.setAttribute("aria-checked", String(active));
+        });
+      }
+
+      const durationSection = $("#videoDurationSection");
+      if (durationSection) durationSection.hidden = isImage;
+      if (!isImage) {
+        const min = model.minDuration ?? 4;
+        const max = model.maxDuration ?? 30;
+        const slider = $("#videoDurationSlider");
+        const input = $("#videoDurationInput");
+        if ($("#videoDurationMinLabel")) $("#videoDurationMinLabel").textContent = `${min}秒`;
+        if ($("#videoDurationMaxLabel")) $("#videoDurationMaxLabel").textContent = `${max}秒`;
+        if (slider) {
+          slider.min = String(min);
+          slider.max = String(max);
+          slider.value = String(videoNormalDuration);
+        }
+        if (input) {
+          input.min = String(min);
+          input.max = String(max);
+          input.value = String(videoNormalDuration);
+          input.dataset.manualValue = String(videoNormalDuration);
+        }
+      }
+      requestAnimationFrame(updateVideoRatioScrollArrows);
     }
 
     function setVideoModelMenuOpen(open) {
@@ -13817,7 +15061,14 @@
       if (!menu || !button) return;
       menu.hidden = !open;
       button.setAttribute("aria-expanded", String(open));
-      if (open) setVideoModelTab($("#videoModelSelect").value.startsWith("image:") ? "image" : "video");
+      if (open) {
+        updateVideoModelUI();
+        requestAnimationFrame(() => {
+          updateVideoRatioScrollArrows();
+          const activeItem = menu.querySelector(".video-model-option.active");
+          activeItem?.scrollIntoView({ block: "nearest" });
+        });
+      }
     }
 
     function setVideoPreferenceOpen(open) {
@@ -13850,7 +15101,7 @@
       const currentModel = $("#videoModelSelect").value;
       modelSelect.innerHTML = videoSmartPreferenceType === "image"
         ? `<option value="image:gpt-image">GPT Image 1</option><option value="image:seedream">Seedream 4.0</option><option value="image:flux">FLUX 1.1 Pro</option>`
-        : `<option value="video:seedance">Seedance 1.0</option><option value="video:kling">可灵 2.1</option><option value="video:jimeng">即梦 3.0 Pro</option><option value="video:veo">Veo 3 Fast</option>`;
+        : `<option value="video:seedance">Seedance 2.5</option><option value="video:wan3">Wan3.0 Super</option><option value="video:kling">可灵 2.1</option><option value="video:jimeng">即梦 3.0 Pro</option><option value="video:veo">Veo 3 Fast</option>`;
       const matchingModel = Array.from(modelSelect.options).some(option => option.value === currentModel)
         ? currentModel
         : modelSelect.options[0].value;
@@ -13877,9 +15128,11 @@
       $$("[data-video-preference-ratio]").forEach(button => {
         button.classList.toggle("active", button.dataset.videoPreferenceRatio === videoSmartRatio);
       });
-      $("#videoRatioSelect").value = videoSmartRatio === "smart"
-        ? (videoSmartPreferenceType === "image" ? "1:1" : "16:9")
-        : videoSmartRatio;
+      if ($("#videoModeSelect").value === "smart") {
+        $("#videoRatioSelect").value = videoSmartRatio === "smart"
+          ? (videoSmartPreferenceType === "image" ? "1:1" : "16:9")
+          : videoSmartRatio;
+      }
       updateVideoPreferenceSummary();
     }
 
@@ -13897,26 +15150,33 @@
         renderVideoStartFrame();
       }
       if (!smartMode) setVideoPreferenceOpen(false);
-      const durationLocked = smartMode;
-      if (durationLocked) {
-        if (durationInput.value !== "") durationInput.dataset.manualValue = durationInput.value;
-        durationInput.value = "";
-        durationInput.disabled = true;
-        durationControl.classList.add("is-auto");
-        durationSuffix.textContent = "";
-      } else {
-        durationInput.disabled = false;
-        durationInput.value = durationInput.dataset.manualValue || "8";
-        durationControl.classList.remove("is-auto");
+      else setVideoModelMenuOpen(false);
+      if (durationInput && durationControl && durationSuffix) {
+        durationInput.disabled = smartMode;
+        durationControl.classList.toggle("is-auto", smartMode);
         durationSuffix.textContent = "秒";
+        if (!smartMode) {
+          durationInput.value = String(videoNormalDuration);
+          if ($("#videoDurationSlider")) $("#videoDurationSlider").value = String(videoNormalDuration);
+        }
       }
+      if (!smartMode) updateVideoModelUI();
     }
 
     function setManualVideoDuration(value) {
+      const model = getVideoUnifiedModel();
+      const min = model.minDuration ?? 4;
+      const max = model.maxDuration ?? 30;
+      const nextValue = Math.min(max, Math.max(min, Math.round(Number(value) || min)));
+      videoNormalDuration = nextValue;
       const durationInput = $("#videoDurationInput");
-      const nextValue = Math.min(15, Math.max(0, Math.round(Number(value) || 0)));
-      durationInput.value = String(nextValue);
-      durationInput.dataset.manualValue = String(nextValue);
+      const durationSlider = $("#videoDurationSlider");
+      if (durationInput) {
+        durationInput.value = String(nextValue);
+        durationInput.dataset.manualValue = String(nextValue);
+      }
+      if (durationSlider) durationSlider.value = String(nextValue);
+      updateVideoModelUI();
     }
 
     function setVideoWorkspaceOpen(open) {
@@ -15074,7 +16334,9 @@
     function videoRoundReferenceMarkup(reference) {
       if (!reference) return "";
       if (reference.source === "douyin-link") return `<a class="video-user-reference" href="${escapeHtml(reference.url)}" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">↗</span><b>抖音视频链接</b></a>`;
-      return `<span class="video-user-reference"><span aria-hidden="true">▶</span><b>${escapeHtml(reference.name)}</b><span>参考视频</span></span>`;
+      const meta = getVideoReferenceMetaSummary(reference);
+      const tags = [meta.trimmed ? meta.text : "参考视频", reference.removeSubtitle ? "去字幕水印" : ""].filter(Boolean).join(" · ");
+      return `<span class="video-user-reference"><span aria-hidden="true">▶</span><b>${escapeHtml(reference.name)}</b><span>${escapeHtml(tags)}</span></span>`;
     }
 
     function videoRoundKeyframeMarkup(target) {
@@ -15118,7 +16380,7 @@
             </div>
            ${lineageBadges ? `<div style="padding:8px 12px 0">${lineageBadges}</div>` : ""}
            <div class="video-chat-result-footer">
-             <span>${escapeHtml(round.modelLabel)} · ${escapeHtml(round.ratio)}</span>
+             <span>${escapeHtml(round.modelLabel)}${round.resolution ? ` · ${escapeHtml(round.resolution)}` : ""} · ${escapeHtml(round.ratio)}</span>
               <div class="video-result-actions">${currentReviewIdentity().canReview ? `<button class="btn btn-primary" type="button" data-video-round-direct-push="${round.id}" data-video-round-kind="image" data-video-round-title="${escapeHtml(autoName || `视频首帧-${round.id}`)}" ${window.QianchuanAutoDelivery?.isAgentEnabled?.("视频创作 Agent") ? "" : "hidden"}>推送千川</button>` : `<button class="btn btn-primary" type="button" data-video-round-push-review="${round.id}" data-video-round-kind="image" data-video-round-title="${escapeHtml(autoName || `视频首帧-${round.id}`)}">推送审核</button>`}<button class="btn" type="button" data-video-round-download data-video-round-id="${round.id}" data-video-round-kind="image">下载</button><button class="btn danger" type="button" data-video-round-delete data-video-round-id="${round.id}">删除</button><button class="btn video-use-frame-btn" type="button" data-use-generated-video-frame="${round.id}">用作视频首帧</button></div>
            </div>
           </div>
@@ -15132,7 +16394,7 @@
             </div>
            ${lineageBadges ? `<div style="padding:8px 12px 0">${lineageBadges}</div>` : ""}
            <div class="video-chat-result-footer">
-             <span>${escapeHtml(round.modelLabel)} · ${escapeHtml(round.ratio)} · ${escapeHtml(durationMeta)}</span>
+             <span>${escapeHtml(round.modelLabel)}${round.resolution ? ` · ${escapeHtml(round.resolution)}` : ""} · ${escapeHtml(round.ratio)} · ${escapeHtml(durationMeta)}</span>
               <div class="video-result-actions">${currentReviewIdentity().canReview ? `<button class="btn btn-primary" type="button" data-video-round-direct-push="${round.id}" data-video-round-kind="video" data-video-round-title="${escapeHtml(autoName || `生成视频-${round.id}`)}" data-asset-index="${savedAssetIndex}" ${window.QianchuanAutoDelivery?.isAgentEnabled?.("视频创作 Agent") ? "" : "hidden"}>推送千川</button>` : `<button class="btn btn-primary" type="button" data-video-round-push-review="${round.id}" data-video-round-kind="video" data-video-round-title="${escapeHtml(autoName || `生成视频-${round.id}`)}" data-asset-index="${savedAssetIndex}">推送审核</button>`}<button class="btn" type="button" data-video-round-download data-video-round-id="${round.id}" data-video-round-kind="video">下载</button><button class="btn danger" type="button" data-video-round-delete data-video-round-id="${round.id}">删除</button></div>
            </div>
           </div>
@@ -15215,10 +16477,18 @@
         settings: getVideoSettings(),
         generationMode: $("#videoModeSelect").value,
         modelLabel: $("#videoModelSelect").selectedOptions[0].textContent,
+        resolution: getVideoResolution(),
         ratio: getVideoRatio(),
         duration: getVideoDuration()
       };
-      const thinkingLabel = {
+      const refPreprocessSteps = [];
+      if (reference && Number.isFinite(reference.duration) && (reference.trimStart > 0.05 || reference.trimEnd < reference.duration - 0.05)) {
+        refPreprocessSteps.push(`正在裁剪参考片段 (${formatVideoTimecode(reference.trimStart)}-${formatVideoTimecode(reference.trimEnd)})`);
+      }
+      if (reference?.removeSubtitle) {
+        refPreprocessSteps.push("正在去除参考片段字幕与水印");
+      }
+      const baseThinkingLabel = {
         "asset-edit": "正在定位当前任务绑定的资产",
         "creative-select": "正在把选中的创意整理成脚本",
         multiview: "正在分析商品结构并规划多视图",
@@ -15230,6 +16500,7 @@
         "product-ready": "正在识别商品主体",
         chat: "正在理解你的需求"
       }[intent];
+      const thinkingLabel = refPreprocessSteps.length ? `${refPreprocessSteps.join(" → ")} → ${baseThinkingLabel}` : baseThinkingLabel;
       thread.insertAdjacentHTML("beforeend", `
         <div class="video-chat-message user" data-video-naming-category="${escapeHtml(round.settings.namingCategory)}" data-video-viral-remake="${round.settings.viralRemake}">
           <div class="video-user-bubble">
@@ -15513,21 +16784,95 @@
       else if (files?.length) showToast("所选图片已经添加过了。");
     }
 
+    function probeReferenceVideoMeta(reference, { openIfOverLimit = true, openAlways = false } = {}) {
+      if (!reference || !reference.url) return;
+      const probe = document.createElement("video");
+      probe.preload = "metadata";
+      probe.muted = true;
+      probe.playsInline = true;
+      let settled = false;
+      const cleanup = () => {
+        probe.onloadedmetadata = null;
+        probe.onseeked = null;
+        probe.onerror = null;
+        probe.removeAttribute("src");
+        probe.load();
+      };
+      const finish = (hasMeta) => {
+        if (settled) return;
+        settled = true;
+        if (hasMeta && Number.isFinite(probe.duration) && probe.duration > 0) {
+          reference.duration = Number(probe.duration.toFixed(2));
+          reference.width = probe.videoWidth || 0;
+          reference.height = probe.videoHeight || 0;
+          if (!Number.isFinite(reference.trimStart)) reference.trimStart = 0;
+          if (!Number.isFinite(reference.trimEnd) || reference.trimEnd > reference.duration) {
+            reference.trimEnd = Number(Math.min(reference.duration, VIDEO_REF_MAX_DURATION).toFixed(2));
+          }
+        }
+        renderVideoStartFrame();
+        const overLimit = Number.isFinite(reference.duration) && reference.duration > VIDEO_REF_MAX_DURATION + 0.05;
+        if ((openAlways || (openIfOverLimit && overLimit)) && videoReferenceVideos[0]?.id === reference.id) {
+          openVideoRefTrimModal(reference, { autoOverLimit: overLimit });
+        }
+        cleanup();
+      };
+      probe.onloadedmetadata = () => {
+        try {
+          probe.currentTime = Math.min(0.4, Math.max(0, (probe.duration || 0) * 0.1));
+        } catch {
+          finish(true);
+        }
+      };
+      probe.onseeked = () => {
+        try {
+          if (probe.videoWidth && probe.videoHeight) {
+            const canvas = document.createElement("canvas");
+            const scale = Math.min(1, 160 / Math.max(probe.videoWidth, probe.videoHeight));
+            canvas.width = Math.max(32, Math.round(probe.videoWidth * scale));
+            canvas.height = Math.max(32, Math.round(probe.videoHeight * scale));
+            canvas.getContext("2d")?.drawImage(probe, 0, 0, canvas.width, canvas.height);
+            reference.posterUrl = canvas.toDataURL("image/jpeg", 0.72);
+          }
+        } catch { /* cross-origin fallback */ }
+        finish(true);
+      };
+      probe.onerror = () => finish(false);
+      probe.src = reference.url;
+    }
+
     function addLocalReferenceVideo(files) {
-      const file = Array.from(files || []).find(item => item.type?.startsWith("video/"));
+      const file = Array.from(files || []).find(item => item.type?.startsWith("video/") || /\.(mp4|mov|webm|m4v)$/i.test(item.name));
       if (!file) {
         showToast("请选择视频文件作为参考视频。");
         return;
       }
-      videoReferenceVideos = [{
+      const ref = {
         id: `reference-video-${file.name}-${file.size}-${file.lastModified}`,
         name: file.name,
         source: "local",
         url: URL.createObjectURL(file),
-        file
-      }];
+        file,
+        removeSubtitle: false
+      };
+      videoReferenceVideos = [ref];
       renderVideoStartFrame();
-      showToast("已添加参考视频。");
+      probeReferenceVideoMeta(ref, { openIfOverLimit: true });
+      showToast("已添加参考视频，可直接勾选去字幕水印，或点击裁剪截取片段。");
+    }
+
+    function loadDemoReferenceVideo() {
+      const ref = {
+        id: `reference-demo-${Date.now()}`,
+        name: "爆款带货参考视频（含原字幕）.mp4",
+        source: "demo",
+        url: "./product-video-mix-media/demo-02.mp4",
+        isDemo: true,
+        removeSubtitle: false
+      };
+      videoReferenceVideos = [ref];
+      renderVideoStartFrame();
+      probeReferenceVideoMeta(ref, { openAlways: true });
     }
 
     function addOnlineReferenceVideo(value) {
@@ -15543,14 +16888,243 @@
         return;
       }
       const fileName = decodeURIComponent(url.pathname.split("/").filter(Boolean).pop() || url.hostname);
-      videoReferenceVideos = [{
+      const ref = {
         id: `reference-link-${Date.now()}`,
         name: fileName,
         source: "link",
-        url: url.href
-      }];
+        url: url.href,
+        duration: 24,
+        trimStart: 0,
+        trimEnd: 15,
+        removeSubtitle: false
+      };
+      videoReferenceVideos = [ref];
       renderVideoStartFrame();
-      showToast("已添加在线视频链接。");
+      probeReferenceVideoMeta(ref, { openIfOverLimit: false });
+      showToast("已添加在线视频链接，可直接勾选去字幕水印，或点击裁剪截取片段。");
+    }
+
+    function renderVideoTrimFilmstripFallback(count = 10) {
+      const strip = $("#videoTrimFilmstrip");
+      if (!strip) return;
+      strip.innerHTML = Array.from({ length: count }, () => `<span class="video-trim-filmstrip-fallback"></span>`).join("");
+    }
+
+    async function extractVideoTrimFilmstrip(url, duration, jobId) {
+      const strip = $("#videoTrimFilmstrip");
+      if (!strip || !url || !Number.isFinite(duration) || duration <= 0) return;
+      renderVideoTrimFilmstripFallback(10);
+      const sampler = document.createElement("video");
+      sampler.muted = true;
+      sampler.playsInline = true;
+      sampler.preload = "auto";
+      sampler.src = url;
+      try {
+        await new Promise((resolve, reject) => {
+          sampler.onloadeddata = resolve;
+          sampler.onerror = reject;
+          setTimeout(() => reject(new Error("timeout")), 4500);
+        });
+        if (jobId !== videoTrimFilmstripJobId || !sampler.videoWidth) return;
+        const frames = 10;
+        const canvas = document.createElement("canvas");
+        const targetH = 64;
+        const targetW = Math.max(36, Math.round((sampler.videoWidth / sampler.videoHeight) * targetH));
+        canvas.width = targetW;
+        canvas.height = targetH;
+        const ctx = canvas.getContext("2d");
+        const urls = [];
+        for (let i = 0; i < frames; i++) {
+          if (jobId !== videoTrimFilmstripJobId) return;
+          const t = Math.min(Math.max(0.05, (duration * (i + 0.5)) / frames), Math.max(0.05, duration - 0.05));
+          await new Promise(resolve => {
+            const done = () => { sampler.onseeked = null; resolve(); };
+            sampler.onseeked = done;
+            setTimeout(done, 450);
+            try { sampler.currentTime = t; } catch { done(); }
+          });
+          ctx.drawImage(sampler, 0, 0, targetW, targetH);
+          urls.push(canvas.toDataURL("image/jpeg", 0.65));
+        }
+        if (jobId === videoTrimFilmstripJobId && urls.length) {
+          strip.innerHTML = urls.map(src => `<img src="${src}" alt="" draggable="false" />`).join("");
+        }
+      } catch {
+        // 跨域或无法解码时保留优雅占位条
+      } finally {
+        sampler.onloadeddata = null;
+        sampler.onseeked = null;
+        sampler.onerror = null;
+        sampler.removeAttribute("src");
+        sampler.load();
+      }
+    }
+
+    function updateVideoTrimUI() {
+      if (!videoTrimState) return;
+      const { duration, draftStart, draftEnd } = videoTrimState;
+      const safeDur = Math.max(VIDEO_REF_MIN_DURATION, duration || 15);
+      const leftPct = (draftStart / safeDur) * 100;
+      const rightPct = ((safeDur - draftEnd) / safeDur) * 100;
+      const widthPct = Math.max(0, 100 - leftPct - rightPct);
+      const selected = Math.max(0, draftEnd - draftStart);
+
+      const win = $("#videoTrimWindow");
+      const maskL = $("#videoTrimMaskLeft");
+      const maskR = $("#videoTrimMaskRight");
+      if (win) {
+        win.style.left = `${leftPct}%`;
+        win.style.width = `${widthPct}%`;
+      }
+      if (maskL) maskL.style.width = `${leftPct}%`;
+      if (maskR) maskR.style.width = `${rightPct}%`;
+
+      if ($("#videoTrimStartText")) $("#videoTrimStartText").textContent = formatVideoTimecode(draftStart);
+      if ($("#videoTrimEndText")) $("#videoTrimEndText").textContent = formatVideoTimecode(draftEnd);
+
+      const video = $("#videoTrimPreview");
+      const current = video && Number.isFinite(video.currentTime) ? video.currentTime : draftStart;
+      const clampedCurrent = Math.min(draftEnd, Math.max(draftStart, current));
+      const playhead = $("#videoTrimPlayhead");
+      if (playhead) playhead.style.left = `${(clampedCurrent / safeDur) * 100}%`;
+      if ($("#videoTrimTimecode")) {
+        $("#videoTrimTimecode").textContent = `${formatVideoTimecode(clampedCurrent)} / ${formatVideoTimecode(draftEnd)}`;
+      }
+      if ($("#videoTrimPlayBtn")) {
+        $("#videoTrimPlayBtn").textContent = video && !video.paused ? "⏸ 暂停预览" : "▶ 播放选区";
+      }
+      if ($("#videoTrimSummary")) {
+        $("#videoTrimSummary").innerHTML = `裁剪片段：<strong>${formatVideoTimecode(draftStart)} – ${formatVideoTimecode(draftEnd)}（${selected.toFixed(1)}s）</strong>`;
+      }
+    }
+
+    function tickVideoTrimPlayhead() {
+      if (!videoTrimState) return;
+      const video = $("#videoTrimPreview");
+      if (video && !video.paused) {
+        if (video.currentTime >= videoTrimState.draftEnd - 0.03) {
+          video.currentTime = videoTrimState.draftStart;
+        }
+        updateVideoTrimUI();
+        videoTrimRafId = requestAnimationFrame(tickVideoTrimPlayhead);
+      }
+    }
+
+    function openVideoRefTrimModal(reference, { autoOverLimit = false } = {}) {
+      if (!reference) return;
+      const duration = Number.isFinite(reference.duration) && reference.duration > 0 ? reference.duration : 18;
+      const defaultEnd = Number(Math.min(duration, VIDEO_REF_MAX_DURATION).toFixed(2));
+      const start = Number.isFinite(reference.trimStart) ? Math.max(0, Math.min(reference.trimStart, duration - VIDEO_REF_MIN_DURATION)) : 0;
+      const end = Number.isFinite(reference.trimEnd)
+        ? Math.max(start + VIDEO_REF_MIN_DURATION, Math.min(reference.trimEnd, start + VIDEO_REF_MAX_DURATION, duration))
+        : defaultEnd;
+
+      videoTrimState = {
+        ref: reference,
+        duration,
+        draftStart: Number(start.toFixed(2)),
+        draftEnd: Number(end.toFixed(2))
+      };
+
+      const sizeText = reference.width && reference.height ? ` · ${reference.width}×${reference.height}` : "";
+      $("#videoRefTrimMeta").textContent = `${reference.name} · 原时长 ${duration.toFixed(1)}s${sizeText}`;
+
+      const ruler = $("#videoTrimRuler");
+      if (ruler) {
+        const marks = 5;
+        ruler.innerHTML = Array.from({ length: marks }, (_, idx) =>
+          `<span>${formatVideoShortTime((duration * idx) / (marks - 1))}</span>`
+        ).join("");
+      }
+
+      const video = $("#videoTrimPreview");
+      const empty = $("#videoTrimStageEmpty");
+      if (video && empty) {
+        video.pause();
+        video.hidden = false;
+        empty.hidden = true;
+        video.muted = false;
+        $("#videoTrimMuteBtn").innerHTML = videoTrimSpeakerIcon(false);
+        video.onerror = () => {
+          video.hidden = true;
+          empty.hidden = false;
+        };
+        video.onloadedmetadata = () => {
+          if (videoTrimState && Number.isFinite(video.duration) && video.duration > 0) {
+            videoTrimState.duration = Number(video.duration.toFixed(2));
+            videoTrimState.ref.duration = videoTrimState.duration;
+            videoTrimState.draftEnd = Math.min(videoTrimState.draftEnd, videoTrimState.duration);
+            if (videoTrimState.draftEnd - videoTrimState.draftStart > VIDEO_REF_MAX_DURATION) {
+              videoTrimState.draftEnd = Number((videoTrimState.draftStart + VIDEO_REF_MAX_DURATION).toFixed(2));
+            }
+            if (ruler) {
+              const marks = 5;
+              ruler.innerHTML = Array.from({ length: marks }, (_, idx) =>
+                `<span>${formatVideoShortTime((videoTrimState.duration * idx) / (marks - 1))}</span>`
+              ).join("");
+            }
+            const jobId = ++videoTrimFilmstripJobId;
+            extractVideoTrimFilmstrip(reference.url, videoTrimState.duration, jobId);
+            updateVideoTrimUI();
+          }
+          try { video.currentTime = videoTrimState?.draftStart || 0; } catch {}
+        };
+        video.src = reference.url;
+        video.load();
+      }
+
+      const jobId = ++videoTrimFilmstripJobId;
+      extractVideoTrimFilmstrip(reference.url, duration, jobId);
+      updateVideoTrimUI();
+      $("#videoRefTrimModal").classList.add("show");
+    }
+
+    function closeVideoRefTrimModal() {
+      cancelAnimationFrame(videoTrimRafId);
+      videoTrimFilmstripJobId++;
+      const video = $("#videoTrimPreview");
+      if (video) {
+        video.pause();
+        video.onerror = null;
+        video.onloadedmetadata = null;
+      }
+      videoTrimState = null;
+      videoTrimDrag = null;
+      $("#videoRefTrimModal")?.classList.remove("show");
+    }
+
+    function addDouyinReferenceVideo(value) {
+      const normalized = normalizeDouyinLink(value);
+      if (normalized) {
+        $("#videoDouyinLink").value = normalized;
+        const ref = {
+          id: `reference-douyin-${Date.now()}`,
+          name: "抖音参考视频.mp4",
+          source: "douyin-demo",
+          originalUrl: normalized,
+          url: "./product-video-mix-media/demo-02.mp4",
+          isDemo: true,
+          removeSubtitle: false
+        };
+        videoReferenceVideos = [ref];
+        renderVideoStartFrame();
+        probeReferenceVideoMeta(ref, { openAlways: true });
+        showToast("已解析抖音参考视频，可拖动裁剪片段，返回后可一键开启去字幕水印。");
+        return;
+      }
+      addOnlineReferenceVideo(value);
+    }
+
+    function openDouyinReferenceLinkModal() {
+      openInputModal({
+        title: "添加抖音视频链接",
+        desc: "粘贴抖音分享链接或文案（也支持直接粘贴 http/https 视频地址），解析后可裁剪参考片段。",
+        label: "抖音视频链接",
+        inputType: "text",
+        placeholder: "例如：https://v.douyin.com/xxxxx/",
+        value: $("#videoDouyinLink")?.value || "",
+        onSubmit: addDouyinReferenceVideo
+      });
     }
 
     function openReferenceVideoLinkInput() {
@@ -15633,13 +17207,22 @@
     function positionImageSourceMenu(anchor) {
       const menu = $("#imageSourceMenu");
       if (!menu || !anchor) return;
+      const isVideoComposer = activeImagePickerTarget === "videoStart";
+      const douyinOption = $("#imageSourceDouyinOption");
+      if (douyinOption) douyinOption.hidden = !isVideoComposer;
+      const localDesc = $("#imageSourceLocalDesc");
+      if (localDesc) {
+        localDesc.textContent = isVideoComposer
+          ? "从电脑中选择一张或多张素材（支持图片/参考视频）"
+          : "从电脑中选择一张或多张图片";
+      }
       menu.hidden = false;
       const rect = anchor.getBoundingClientRect();
-      const menuWidth = 272;
+      const menuWidth = menu.offsetWidth || 272;
+      const menuHeight = menu.offsetHeight || (isVideoComposer ? 204 : 136);
       const left = Math.min(Math.max(12, rect.left), window.innerWidth - menuWidth - 12);
-      const estimatedHeight = 128;
-      const top = rect.bottom + estimatedHeight > window.innerHeight
-        ? Math.max(12, rect.top - estimatedHeight - 8)
+      const top = rect.bottom + menuHeight > window.innerHeight
+        ? Math.max(12, rect.top - menuHeight - 8)
         : rect.bottom + 8;
       menu.style.left = `${left}px`;
       menu.style.top = `${top}px`;
@@ -17909,21 +19492,98 @@
         return;
       }
 
-      const videoModelTab = event.target.closest("[data-video-model-tab]");
-      if (videoModelTab) {
-        setVideoModelTab(videoModelTab.dataset.videoModelTab);
-        return;
-      }
-
       const videoModelOption = event.target.closest("[data-video-model-value]");
       if (videoModelOption) {
         $("#videoModelSelect").value = videoModelOption.dataset.videoModelValue;
         syncVideoCreationModeFromModel();
-        setVideoModelMenuOpen(false);
         return;
       }
 
-      if (!event.target.closest(".video-model-picker")) setVideoModelMenuOpen(false);
+      const videoNormalRatioBtn = event.target.closest("[data-video-normal-ratio]");
+      if (videoNormalRatioBtn && !videoNormalRatioBtn.disabled) {
+        videoNormalRatio = videoNormalRatioBtn.dataset.videoNormalRatio;
+        $("#videoRatioSelect").value = videoNormalRatio;
+        updateVideoModelUI();
+        return;
+      }
+
+      const videoResolutionBtn = event.target.closest("[data-video-resolution]");
+      if (videoResolutionBtn && !videoResolutionBtn.disabled) {
+        if (videoCreationMode === "image") videoNormalImageQuality = videoResolutionBtn.dataset.videoResolution;
+        else videoNormalResolution = videoResolutionBtn.dataset.videoResolution;
+        updateVideoModelUI();
+        return;
+      }
+
+      if (event.target.closest("#videoRatioPrevBtn")) {
+        $("#videoNormalRatioTrack")?.scrollBy({ left: -168, behavior: "smooth" });
+        return;
+      }
+
+      if (event.target.closest("#videoRatioNextBtn")) {
+        $("#videoNormalRatioTrack")?.scrollBy({ left: 168, behavior: "smooth" });
+        return;
+      }
+
+      if (!event.target.closest(".video-model-picker") && !videoUnifiedPointerDownInside) setVideoModelMenuOpen(false);
+      videoUnifiedPointerDownInside = false;
+
+      if (event.target.closest("[data-close-video-trim-modal]") || event.target === $("#videoRefTrimModal")) {
+        closeVideoRefTrimModal();
+        return;
+      }
+
+      if (event.target.closest("#videoTrimConfirmBtn")) {
+        if (videoTrimState) {
+          const { ref, draftStart, draftEnd, duration } = videoTrimState;
+          ref.duration = duration;
+          ref.trimStart = draftStart;
+          ref.trimEnd = draftEnd;
+          renderVideoStartFrame();
+          const sel = (draftEnd - draftStart).toFixed(1);
+          showToast(`已保存裁剪片段：${formatVideoTimecode(draftStart)}–${formatVideoTimecode(draftEnd)}（${sel}s）`);
+        }
+        closeVideoRefTrimModal();
+        return;
+      }
+
+      if (event.target.closest("#videoTrimPlayBtn")) {
+        const video = $("#videoTrimPreview");
+        if (video && videoTrimState && !video.hidden) {
+          if (video.paused) {
+            if (video.currentTime < videoTrimState.draftStart || video.currentTime >= videoTrimState.draftEnd - 0.05) {
+              video.currentTime = videoTrimState.draftStart;
+            }
+            video.play().catch(() => {});
+          } else {
+            video.pause();
+          }
+          updateVideoTrimUI();
+        }
+        return;
+      }
+
+      if (event.target.closest("#videoTrimMuteBtn")) {
+        const video = $("#videoTrimPreview");
+        if (video) {
+          video.muted = !video.muted;
+          $("#videoTrimMuteBtn").innerHTML = videoTrimSpeakerIcon(video.muted);
+        }
+        return;
+      }
+
+      if (event.target.closest("#videoTrimResetBtn")) {
+        if (videoTrimState) {
+          videoTrimState.draftStart = 0;
+          videoTrimState.draftEnd = Number(Math.min(videoTrimState.duration, VIDEO_REF_MAX_DURATION).toFixed(2));
+          const video = $("#videoTrimPreview");
+          if (video && !video.hidden) {
+            try { video.currentTime = 0; } catch {}
+          }
+          updateVideoTrimUI();
+        }
+        return;
+      }
 
       const videoMentionButton = event.target.closest("#videoMentionButton");
       if (videoMentionButton) {
@@ -17978,6 +19638,24 @@
         return;
       }
 
+      const toggleVideoSubtitle = event.target.closest("[data-toggle-video-subtitle]");
+      if (toggleVideoSubtitle) {
+        const target = videoReferenceVideos.find(item => item.id === toggleVideoSubtitle.dataset.toggleVideoSubtitle) || videoReferenceVideos[0];
+        if (target) {
+          target.removeSubtitle = !target.removeSubtitle;
+          renderVideoStartFrame();
+          showToast(target.removeSubtitle ? "已开启去字幕水印，生成前将自动擦除。" : "已关闭去字幕水印。");
+        }
+        return;
+      }
+
+      const editVideoReference = event.target.closest("[data-edit-video-reference]");
+      if (editVideoReference) {
+        const target = videoReferenceVideos.find(item => item.id === editVideoReference.dataset.editVideoReference) || videoReferenceVideos[0];
+        if (target) openVideoRefTrimModal(target);
+        return;
+      }
+
       if (!event.target.closest("#videoMentionMenu")) closeVideoMentionMenu();
       if (!event.target.closest("#videoRoleMenu") && !event.target.closest("#videoReferenceSourceMenu")) closeVideoAuxiliaryMenus();
 
@@ -18001,6 +19679,10 @@
       if (imageSourceButton) {
         const source = imageSourceButton.dataset.imageSource;
         closeImageSourceMenu(true);
+        if (source === "douyin-link") {
+          openDouyinReferenceLinkModal();
+          return;
+        }
         if (source === "local") {
           if (activeImagePickerTarget === "singleImage") {
             const request = singleImageRequest;
@@ -18589,7 +20271,11 @@
 
       if (event.target === $("#videoStartImageInput")) {
         if (!event.target.files?.length) return;
-        addLocalImages(event.target.files, "videoStart");
+        const picked = Array.from(event.target.files);
+        const videoFiles = picked.filter(file => file.type?.startsWith("video/") || /\.(mp4|mov|webm|m4v)$/i.test(file.name));
+        const imageFiles = picked.filter(file => !videoFiles.includes(file));
+        if (videoFiles.length) addLocalReferenceVideo(videoFiles);
+        if (imageFiles.length) addLocalImages(imageFiles, "videoStart");
         return;
       }
 
@@ -18898,16 +20584,140 @@
         group.hidden = Boolean(keyword && !group.textContent.toLowerCase().includes(keyword));
       });
     });
+    document.addEventListener("pointerdown", event => {
+      videoUnifiedPointerDownInside = Boolean(event.target.closest(".video-model-picker"));
+    });
+    $("#videoNormalRatioTrack")?.addEventListener("scroll", updateVideoRatioScrollArrows);
+    $("#videoDurationSlider")?.addEventListener("input", event => {
+      setManualVideoDuration(event.target.value);
+    });
     $("#videoDurationInput").addEventListener("input", event => {
       const value = Number(event.target.value);
-      if (Number.isFinite(value) && value >= 0 && value <= 15) event.target.dataset.manualValue = event.target.value;
+      const model = getVideoUnifiedModel();
+      const min = model.minDuration ?? 4;
+      const max = model.maxDuration ?? 30;
+      if (Number.isFinite(value) && value >= min && value <= max) {
+        videoNormalDuration = Math.round(value);
+        event.target.dataset.manualValue = String(videoNormalDuration);
+        if ($("#videoDurationSlider")) $("#videoDurationSlider").value = String(videoNormalDuration);
+        const ratioSummary = videoNormalRatio === "smart" ? "比例" : videoNormalRatio;
+        const summaryEl = $("#videoUnifiedSummary");
+        if (summaryEl && videoCreationMode !== "image") {
+          summaryEl.textContent = `${ratioSummary} · ${videoNormalDuration}秒 · ${videoNormalResolution}`;
+        }
+      }
     });
     $("#videoDurationInput").addEventListener("wheel", event => {
       if (event.currentTarget.disabled) return;
       event.preventDefault();
-      const current = Number(event.currentTarget.value || event.currentTarget.dataset.manualValue || 8);
+      const current = Number(event.currentTarget.value || event.currentTarget.dataset.manualValue || videoNormalDuration || 10);
       setManualVideoDuration(current + (event.deltaY < 0 ? 1 : -1));
     }, { passive: false });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && $("#videoRefTrimModal")?.classList.contains("show")) {
+        closeVideoRefTrimModal();
+        return;
+      }
+      if (event.key === "Escape" && !$("#videoModelMenu")?.hidden) {
+        setVideoModelMenuOpen(false);
+        $("#videoModelButton")?.focus();
+      }
+    });
+
+    $("#videoTrimPreview")?.addEventListener("play", () => {
+      cancelAnimationFrame(videoTrimRafId);
+      tickVideoTrimPlayhead();
+      updateVideoTrimUI();
+    });
+    $("#videoTrimPreview")?.addEventListener("pause", () => {
+      cancelAnimationFrame(videoTrimRafId);
+      updateVideoTrimUI();
+    });
+    $("#videoTrimPreview")?.addEventListener("timeupdate", () => {
+      if (!videoTrimState) return;
+      const video = $("#videoTrimPreview");
+      if (video && !video.paused && video.currentTime >= videoTrimState.draftEnd - 0.03) {
+        video.currentTime = videoTrimState.draftStart;
+      }
+      updateVideoTrimUI();
+    });
+
+    $("#videoTrimTrack")?.addEventListener("pointerdown", event => {
+      if (!videoTrimState) return;
+      const track = $("#videoTrimTrack");
+      const rect = track.getBoundingClientRect();
+      if (!rect.width) return;
+      const isStart = Boolean(event.target.closest("#videoTrimHandleStart"));
+      const isEnd = Boolean(event.target.closest("#videoTrimHandleEnd"));
+      const isWindow = !isStart && !isEnd && Boolean(event.target.closest("#videoTrimWindow"));
+      const mode = isStart ? "start" : (isEnd ? "end" : (isWindow ? "move" : "seek"));
+
+      if (mode === "seek") {
+        const ratio = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
+        const targetSec = ratio * videoTrimState.duration;
+        const clamped = Math.min(videoTrimState.draftEnd, Math.max(videoTrimState.draftStart, targetSec));
+        const video = $("#videoTrimPreview");
+        if (video && !video.hidden) {
+          try { video.currentTime = clamped; } catch {}
+        }
+        updateVideoTrimUI();
+        return;
+      }
+
+      event.preventDefault();
+      track.setPointerCapture?.(event.pointerId);
+      videoTrimDrag = {
+        mode,
+        pointerId: event.pointerId,
+        startX: event.clientX,
+        trackWidth: rect.width,
+        origStart: videoTrimState.draftStart,
+        origEnd: videoTrimState.draftEnd
+      };
+    });
+
+    $("#videoTrimTrack")?.addEventListener("pointermove", event => {
+      if (!videoTrimDrag || !videoTrimState) return;
+      const { mode, startX, trackWidth, origStart, origEnd } = videoTrimDrag;
+      const dur = videoTrimState.duration;
+      const deltaSec = ((event.clientX - startX) / trackWidth) * dur;
+      let nextStart = origStart;
+      let nextEnd = origEnd;
+
+      if (mode === "start") {
+        nextStart = Math.max(0, Math.min(origEnd - VIDEO_REF_MIN_DURATION, origStart + deltaSec));
+        if (nextEnd - nextStart > VIDEO_REF_MAX_DURATION) {
+          nextEnd = Math.min(dur, nextStart + VIDEO_REF_MAX_DURATION);
+        }
+      } else if (mode === "end") {
+        nextEnd = Math.min(dur, Math.max(origStart + VIDEO_REF_MIN_DURATION, origEnd + deltaSec));
+        if (nextEnd - nextStart > VIDEO_REF_MAX_DURATION) {
+          nextStart = Math.max(0, nextEnd - VIDEO_REF_MAX_DURATION);
+        }
+      } else if (mode === "move") {
+        const span = origEnd - origStart;
+        nextStart = Math.max(0, Math.min(dur - span, origStart + deltaSec));
+        nextEnd = nextStart + span;
+      }
+
+      videoTrimState.draftStart = Number(nextStart.toFixed(2));
+      videoTrimState.draftEnd = Number(nextEnd.toFixed(2));
+
+      const video = $("#videoTrimPreview");
+      if (video && !video.hidden) {
+        const previewAt = mode === "end" ? videoTrimState.draftEnd : videoTrimState.draftStart;
+        try { video.currentTime = previewAt; } catch {}
+      }
+      updateVideoTrimUI();
+    });
+
+    const endVideoTrimDrag = event => {
+      if (!videoTrimDrag) return;
+      $("#videoTrimTrack")?.releasePointerCapture?.(event.pointerId);
+      videoTrimDrag = null;
+    };
+    $("#videoTrimTrack")?.addEventListener("pointerup", endVideoTrimDrag);
+    $("#videoTrimTrack")?.addEventListener("pointercancel", endVideoTrimDrag);
 
     function resizeComposerTextarea(textarea) {
       textarea.style.height = "42px";
@@ -19354,7 +21164,14 @@
     });
     $("#quotaExportBtn").addEventListener("click", () => showToast("额度报表已准备导出。"));
     window.addEventListener("resize", () => { closeUserRowMenu(); closeRoleRowMenu(); setVideoPreferenceOpen(false); setVideoModelMenuOpen(false); closeVideoMentionMenu(); closeVideoAuxiliaryMenus(); closeImageSourceMenu(); });
-    window.addEventListener("scroll", () => { closeUserRowMenu(); closeRoleRowMenu(); setVideoPreferenceOpen(false); setVideoModelMenuOpen(false); closeVideoAuxiliaryMenus(); }, true);
+    window.addEventListener("scroll", event => {
+      const target = event.target instanceof Element ? event.target : null;
+      closeUserRowMenu();
+      closeRoleRowMenu();
+      if (!target?.closest("#videoPreferencePanel")) setVideoPreferenceOpen(false);
+      if (!target?.closest("#videoModelMenu") && !target?.closest(".video-chat-thread")) setVideoModelMenuOpen(false);
+      closeVideoAuxiliaryMenus();
+    }, true);
 
     /* =========================
        人工审核 Demo
