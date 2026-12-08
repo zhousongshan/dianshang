@@ -1,0 +1,1462 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI 应用中心 · 管理层周度经营与研发汇报（2026.11.30–12.06）</title>
+<style>
+  :root {
+    --bg: #F4F6FA;
+    --surface: #FFFFFF;
+    --surface-soft: #F8FAFC;
+    --border: #E2E8F0;
+    --border-strong: #CBD5E1;
+    --ink: #0F172A;
+    --ink-2: #334155;
+    --muted: #64748B;
+    --primary: #2563EB;
+    --primary-dark: #1E3A8A;
+    --primary-soft: #EFF6FF;
+    --indigo: #4F46E5;
+    --emerald: #059669;
+    --emerald-soft: #ECFDF5;
+    --amber: #D97706;
+    --amber-soft: #FFFBEB;
+    --rose: #E11D48;
+    --rose-soft: #FFF1F2;
+    --purple: #7C3AED;
+    --purple-soft: #F5F3FF;
+    --radius: 14px;
+    --shadow-sm: 0 1px 3px rgba(15,23,42,0.04), 0 1px 2px rgba(15,23,42,0.03);
+    --shadow-md: 0 8px 24px rgba(15,23,42,0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 14px;
+    line-height: 1.55;
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+  }
+  .page {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 20px 24px 64px;
+  }
+
+  /* Top sticky nav */
+  .topbar {
+    position: sticky;
+    top: 10px;
+    z-index: 40;
+    background: rgba(255,255,255,0.92);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+    box-shadow: 0 4px 16px rgba(15,23,42,0.05);
+    flex-wrap: wrap;
+  }
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .nav-links a {
+    text-decoration: none;
+    color: var(--ink-2);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 6px 11px;
+    border-radius: 8px;
+    transition: all 0.15s;
+  }
+  .nav-links a:hover { background: var(--primary-soft); color: var(--primary); }
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .seg-switch {
+    display: inline-flex;
+    background: #EEF2F7;
+    padding: 3px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+  }
+  .seg-btn {
+    border: none;
+    background: transparent;
+    padding: 5px 12px;
+    border-radius: 7px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .seg-btn.active {
+    background: #FFFFFF;
+    color: var(--primary);
+    box-shadow: 0 1px 3px rgba(15,23,42,0.1);
+  }
+  .print-btn {
+    border: 1px solid var(--border-strong);
+    background: #FFFFFF;
+    color: var(--ink-2);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .print-btn:hover { background: var(--surface-soft); border-color: var(--primary); color: var(--primary); }
+
+  /* Hero */
+  .hero {
+    background: linear-gradient(135deg, #0B132B 0%, #172A5E 58%, #1D4ED8 100%);
+    color: #FFFFFF;
+    border-radius: 18px;
+    padding: 26px 30px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow-md);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::after {
+    content: "";
+    position: absolute;
+    right: -60px;
+    top: -60px;
+    width: 280px;
+    height: 280px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(96,165,250,0.28) 0%, rgba(96,165,250,0) 70%);
+    pointer-events: none;
+  }
+  .hero-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.6px;
+    color: #BFDBFE;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .hero h1 {
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    line-height: 1.25;
+  }
+  .hero-meta {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .hero-pill {
+    background: rgba(255,255,255,0.13);
+    border: 1px solid rgba(255,255,255,0.22);
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    color: #F8FAFC;
+  }
+  .exec-takeaway {
+    background: rgba(255,255,255,0.10);
+    border: 1px solid rgba(255,255,255,0.20);
+    border-left: 4px solid #34D399;
+    border-radius: 10px;
+    padding: 13px 16px;
+    font-size: 13.5px;
+    line-height: 1.65;
+    color: rgba(255,255,255,0.94);
+  }
+  .exec-takeaway strong { color: #FFFFFF; }
+  .hl-num {
+    background: rgba(52,211,153,0.22);
+    color: #A7F3D0;
+    padding: 1px 6px;
+    border-radius: 5px;
+    font-weight: 700;
+  }
+
+  /* Section header */
+  .section { margin-top: 24px; scroll-margin-top: 72px; }
+  .sec-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 12px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+  .sec-title-wrap { display: flex; align-items: center; gap: 10px; }
+  .sec-num {
+    width: 28px; height: 28px;
+    border-radius: 8px;
+    background: var(--primary);
+    color: #FFFFFF;
+    font-size: 13px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .sec-title { font-size: 18px; font-weight: 700; color: var(--ink); }
+  .sec-sub { font-size: 12.5px; color: var(--muted); }
+
+  /* KPI Grid */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  @media (max-width: 1220px) { .kpi-grid { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 720px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 15px 16px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+  }
+  .kpi-card.accent-blue {
+    border-color: #BFDBFE;
+    background: linear-gradient(180deg, #F0F7FF 0%, #FFFFFF 100%);
+  }
+  .kpi-card.accent-green {
+    border-color: #A7F3D0;
+    background: linear-gradient(180deg, #ECFDF5 0%, #FFFFFF 100%);
+  }
+  .kpi-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .kpi-label { font-size: 12px; font-weight: 600; color: var(--muted); }
+  .delta-pill {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .delta-up { background: var(--emerald-soft); color: var(--emerald); }
+  .delta-flat { background: #F1F5F9; color: #475569; }
+  .delta-warn { background: var(--amber-soft); color: var(--amber); }
+  .kpi-val {
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--ink);
+    line-height: 1.15;
+    margin-bottom: 6px;
+  }
+  .kpi-card.accent-blue .kpi-val { color: var(--primary-dark); }
+  .kpi-card.accent-green .kpi-val { color: #047857; }
+  .kpi-sub { font-size: 11.5px; color: var(--muted); line-height: 1.45; }
+
+  /* Card & layouts */
+  .grid-2 { display: grid; grid-template-columns: 1.35fr 1fr; gap: 14px; }
+  .grid-2-eq { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  @media (max-width: 1080px) { .grid-2, .grid-2-eq, .grid-3 { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    box-shadow: var(--shadow-sm);
+  }
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .card-title { font-size: 15px; font-weight: 700; color: var(--ink); }
+  .card-hint { font-size: 12px; color: var(--muted); }
+
+  /* Daily chart */
+  .chart-wrap { width: 100%; overflow-x: auto; }
+  .legend-row {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    font-size: 12px;
+    color: var(--muted);
+    flex-wrap: wrap;
+  }
+  .legend-dot {
+    width: 10px; height: 10px; border-radius: 3px; display: inline-block; margin-right: 5px; vertical-align: -1px;
+  }
+
+  /* Cost bars & funnel */
+  .bar-item { margin-bottom: 11px; }
+  .bar-item:last-child { margin-bottom: 0; }
+  .bar-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12.5px;
+    margin-bottom: 4px;
+    gap: 8px;
+  }
+  .bar-track {
+    height: 8px;
+    background: #EEF2F7;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .bar-fill { height: 100%; border-radius: 999px; transition: width 0.3s ease; }
+
+  .funnel-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px dashed var(--border);
+  }
+  .funnel-step {
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 10px;
+    text-align: center;
+  }
+  .funnel-step .f-num { font-size: 18px; font-weight: 800; color: var(--ink); }
+  .funnel-step .f-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .funnel-step .f-rate { font-size: 11px; font-weight: 600; color: var(--primary); margin-top: 3px; }
+
+  /* Tables */
+  .table-wrap { width: 100%; overflow-x: auto; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+  thead th {
+    background: #F8FAFC;
+    color: var(--muted);
+    font-weight: 600;
+    text-align: left;
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+    user-select: none;
+  }
+  thead th.sortable { cursor: pointer; }
+  thead th.sortable:hover { color: var(--primary); background: #EFF6FF; }
+  thead th.num, tbody td.num { text-align: right; }
+  thead th.center, tbody td.center { text-align: center; }
+  tbody td {
+    padding: 9px 10px;
+    border-bottom: 1px solid #F1F5F9;
+    color: var(--ink-2);
+    vertical-align: middle;
+  }
+  tbody tr:hover { background: #F8FAFC; }
+  tbody tr.row-highlight { background: #F0F9FF; }
+  .bold { font-weight: 700; color: var(--ink); }
+  .muted { color: var(--muted); }
+  .nowrap { white-space: nowrap; }
+  .title-cell {
+    max-width: 340px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Badges */
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .b-gold { background: #FEF3C7; color: #B45309; border: 1px solid #FDE68A; }
+  .b-green { background: var(--emerald-soft); color: var(--emerald); border: 1px solid #A7F3D0; }
+  .b-purple { background: var(--purple-soft); color: var(--purple); border: 1px solid #DDD6FE; }
+  .b-red { background: var(--rose-soft); color: var(--rose); border: 1px solid #FECDD3; }
+  .b-slate { background: #F1F5F9; color: #475569; border: 1px solid #E2E8F0; }
+  .b-neutral { background: #F8FAFC; color: #64748B; border: 1px solid #E2E8F0; }
+  .b-blue { background: var(--primary-soft); color: var(--primary); border: 1px solid #BFDBFE; }
+
+  .roi-pill {
+    display: inline-block;
+    min-width: 48px;
+    text-align: center;
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-size: 11.5px;
+    font-weight: 700;
+  }
+  .roi-hi { background: #DCFCE7; color: #166534; }
+  .roi-mid { background: #DBEAFE; color: #1E40AF; }
+  .roi-lo { background: #FEF3C7; color: #92400E; }
+  .roi-zero { background: #F1F5F9; color: #94A3B8; }
+
+  /* Filters */
+  .filter-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .pill-group { display: flex; gap: 6px; flex-wrap: wrap; }
+  .filter-pill {
+    border: 1px solid var(--border);
+    background: #FFFFFF;
+    color: var(--ink-2);
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .filter-pill:hover { border-color: var(--primary); color: var(--primary); }
+  .filter-pill.active { background: var(--primary); color: #FFFFFF; border-color: var(--primary); }
+  .filter-inputs { display: flex; gap: 8px; flex-wrap: wrap; }
+  .filter-inputs select, .filter-inputs input {
+    border: 1px solid var(--border-strong);
+    background: #FFFFFF;
+    color: var(--ink);
+    padding: 5px 10px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    outline: none;
+  }
+  .filter-inputs input:focus, .filter-inputs select:focus { border-color: var(--primary); }
+
+  /* Governance Alert Banner */
+  .gov-box {
+    margin-top: 14px;
+    background: linear-gradient(135deg, #FAF5FF 0%, #FFFBEB 100%);
+    border: 1px solid #DDD6FE;
+    border-left: 4px solid var(--purple);
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+  .gov-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #5B21B6;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .gov-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin: 10px 0;
+  }
+  @media (max-width: 780px) { .gov-grid { grid-template-columns: 1fr; } }
+  .gov-mini {
+    background: rgba(255,255,255,0.85);
+    border: 1px solid #E9D5FF;
+    border-radius: 9px;
+    padding: 9px 12px;
+    font-size: 12px;
+  }
+
+  /* Environment / Delivery Kanban */
+  .env-col {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+  .env-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--border);
+  }
+  .env-col.prod .env-head { border-bottom-color: var(--emerald); }
+  .env-col.test .env-head { border-bottom-color: var(--primary); }
+  .env-col.plan .env-head { border-bottom-color: var(--purple); }
+  .env-title { font-size: 15px; font-weight: 700; color: var(--ink); }
+  .env-ip { font-size: 11px; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+  .feat-item {
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 13px;
+  }
+  .feat-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 5px;
+  }
+  .feat-name { font-size: 13.5px; font-weight: 700; color: var(--ink); }
+  .feat-desc { font-size: 12px; color: var(--ink-2); line-height: 1.55; }
+  .feat-metric {
+    margin-top: 7px;
+    padding-top: 7px;
+    border-top: 1px dashed var(--border);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--emerald);
+  }
+  .feat-metric.warn { color: var(--amber); }
+  .feat-metric.info { color: var(--primary); }
+
+  /* Rollout strip */
+  .rollout-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  @media (max-width: 960px) { .rollout-strip { grid-template-columns: repeat(2, 1fr); } }
+  .rollout-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 13px 15px;
+    box-shadow: var(--shadow-sm);
+  }
+  .rollout-card .r-tag { font-size: 11px; font-weight: 700; color: var(--primary); margin-bottom: 4px; }
+  .rollout-card .r-val { font-size: 20px; font-weight: 800; color: var(--ink); }
+  .rollout-card .r-sub { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+
+  /* Risk & Next week plan */
+  .plan-list { display: flex; flex-direction: column; gap: 10px; }
+  .plan-item {
+    display: flex;
+    gap: 12px;
+    padding: 12px 14px;
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+  .plan-idx {
+    width: 24px; height: 24px;
+    border-radius: 7px;
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .plan-idx.risk { background: var(--rose-soft); color: var(--rose); }
+  .plan-body h4 { font-size: 13.5px; font-weight: 700; color: var(--ink); margin-bottom: 3px; }
+  .plan-body p { font-size: 12px; color: var(--ink-2); line-height: 1.55; }
+
+  .tab-bar { display: inline-flex; gap: 6px; }
+  .tab-btn {
+    border: 1px solid var(--border);
+    background: #FFFFFF;
+    color: var(--muted);
+    padding: 4px 11px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .tab-btn.active { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
+
+  .footer-note {
+    margin-top: 28px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    font-size: 11.5px;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    background: #EEF2F7;
+    color: #334155;
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+
+  @media print {
+    body { background: #FFFFFF; }
+    .topbar, .filter-bar .filter-inputs, .print-btn { display: none !important; }
+    .page { max-width: 100%; padding: 0; }
+    .card, .kpi-card, .env-col, .hero { break-inside: avoid; box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Sticky Navigation -->
+  <nav class="topbar">
+    <div class="nav-links">
+      <a href="#sec-overview">01 经营总览与累计</a>
+      <a href="#sec-depts">02 各部门产投</a>
+      <a href="#sec-people">03 个人明细与治理</a>
+      <a href="#sec-launch">04 上周功能上线</a>
+      <a href="#sec-plan">05 风险与下周计划</a>
+    </div>
+    <div class="controls">
+      <div class="seg-switch" role="tablist" aria-label="统计周期切换">
+        <button class="seg-btn active" data-window="w7" onclick="switchWindow('w7')">本周 7天 (11/30–12/06)</button>
+        <button class="seg-btn" data-window="d30" onclick="switchWindow('d30')">近30天大盘 (11/07–12/06)</button>
+      </div>
+      <button class="print-btn" onclick="window.print()">导出 / 打印 PDF</button>
+    </div>
+  </nav>
+
+  <!-- Hero Banner -->
+  <header class="hero">
+    <div class="hero-top">
+      <div>
+        <div class="hero-eyebrow">AI APPLICATION CENTER · EXECUTIVE WEEKLY BRIEFING</div>
+        <h1>AI 应用中心 · 周度经营产投与研发交付汇报</h1>
+      </div>
+      <div class="hero-meta">
+        <span class="hero-pill" id="hero-window-pill">核心周期：2026.11.30 — 2026.12.06</span>
+      </div>
+    </div>
+    <div class="exec-takeaway" id="exec-takeaway"></div>
+  </header>
+
+  <!-- Section 01: Executive Overview & Cost Structure -->
+  <section class="section" id="sec-overview">
+    <div class="sec-head">
+      <div class="sec-title-wrap">
+        <span class="sec-num">01</span>
+        <div>
+          <h2 class="sec-title">超韧 AI 历史累计总盘与上周投入产出总览</h2>
+          <p class="sec-sub" id="overview-sub">口径清晰区分：① 历史累计总盘（上线至今截至 12/07）；② 上周全量在投（所有超韧AI素材在上周跑出的消耗与成交）；③ 上周纯新建素材起量。</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cumulative Lifetime Banner -->
+    <div class="rollout-strip" style="margin-bottom:14px;">
+      <div class="rollout-card" style="border-color:#A7F3D0; background:linear-gradient(180deg,#ECFDF5 0%,#FFFFFF 100%);">
+        <div class="r-tag" style="color:#047857;">🏆 超韧 AI 历史累计带动成交（截至 12/07）</div>
+        <div class="r-val" style="color:#047857;">¥219.37 万</div>
+        <div class="r-sub">精确累计 ¥2,193,654.15 · 整体累计投放 ROI <strong>3.92</strong></div>
+      </div>
+      <div class="rollout-card" style="border-color:#BFDBFE; background:linear-gradient(180deg,#EFF6FF 0%,#FFFFFF 100%);">
+        <div class="r-tag">📈 超韧 AI 历史累计千川消耗</div>
+        <div class="r-val" style="color:#1E3A8A;">¥56.00 万</div>
+        <div class="r-sub">精确累计 ¥559,992.29 · 商业化持续放量</div>
+      </div>
+      <div class="rollout-card">
+        <div class="r-tag">🎯 历史累计产生消耗的纯 AI 素材</div>
+        <div class="r-val">7,932 条</div>
+        <div class="r-sub">视频 2,111 条 + 图片 5,821 张（均已真实入池消耗）</div>
+      </div>
+      <div class="rollout-card">
+        <div class="r-tag">🏭 平台累计生产就绪 AI 资产</div>
+        <div class="r-val">49,512 件</div>
+        <div class="r-sub">视频 11,296 条 + 图片 38,216 张 · 累计 110 位创作者</div>
+      </div>
+    </div>
+
+    <div class="kpi-grid" id="kpi-grid"></div>
+
+    <div class="grid-2">
+      <!-- Left: Daily Cost & Output Trend -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">近 8 日超韧 AI 每日花费与过审产出走势（11/30 — 12/07）</div>
+            <div class="card-hint">含 12/05 生产大版本发布及 12/07 上线首个工作日实况</div>
+          </div>
+          <div class="legend-row">
+            <span><i class="legend-dot" style="background:#2563EB"></i>视频实付(元)</span>
+            <span><i class="legend-dot" style="background:#8B5CF6"></i>生图估算(元)</span>
+            <span><i class="legend-dot" style="background:#10B981;border-radius:50%"></i>过审下载(件)</span>
+          </div>
+        </div>
+        <div class="chart-wrap" id="daily-chart"></div>
+      </div>
+
+      <!-- Right: Cost Breakdown + Asset Funnel -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">超韧 AI 成本构成拆解与资产流转漏斗</div>
+            <div class="card-hint" id="cost-card-hint">本周视频占 91.7%、生图占 8.3%</div>
+          </div>
+        </div>
+        <div id="cost-breakdown"></div>
+        <div class="funnel-grid" id="funnel-grid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 02: Department ROI -->
+  <section class="section" id="sec-depts">
+    <div class="sec-head">
+      <div class="sec-title-wrap">
+        <span class="sec-num">02</span>
+        <div>
+          <h2 class="sec-title">各业务部门 AI 投入与商业产出全景</h2>
+          <p class="sec-sub">按纯 AI 带动成交额排序，点击表头可切换任意维度排序；AI 成本 ROI = 纯 AI 成交额 ÷ AI 总花费，全链路 ROI = 成交额 ÷ (千川消耗 + AI 花费)。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">各部门纯 AI 带动成交额与投入产出对比</div>
+          <div class="card-hint" id="dept-chart-hint">TOP 6 业务部门贡献 99%+ 成交</div>
+        </div>
+        <div id="dept-bars"></div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">管理层视角：部门梯队诊断结论</div>
+          <div class="card-hint">基于真实产投数据分级赋能</div>
+        </div>
+        <div id="dept-insights" class="plan-list"></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px;">
+      <div class="card-head">
+        <div class="card-title">各部门投入产出明细账单</div>
+        <div class="card-hint" id="dept-table-hint">共 11 个活跃业务部门</div>
+      </div>
+      <div class="table-wrap">
+        <table id="dept-table">
+          <thead>
+            <tr>
+              <th>部门名称</th>
+              <th class="num sortable" onclick="sortDepts('activeUsers')">活跃人数</th>
+              <th class="num sortable" onclick="sortDepts('vidCost')">AI 视频花费</th>
+              <th class="num sortable" onclick="sortDepts('imgCnt')">AI 生图(张/费)</th>
+              <th class="num sortable" onclick="sortDepts('totCost')">AI 总花费</th>
+              <th class="num sortable" onclick="sortDepts('ready')">平台就绪/过审</th>
+              <th class="num sortable" onclick="sortDepts('adAll')">在投千川消耗</th>
+              <th class="num sortable" onclick="sortDepts('adSales')">带动成交额 ▼</th>
+              <th class="num sortable" title="视频效率 = 纯AI视频成交额 ÷ 纯AI视频千川消耗" onclick="sortDepts('vidRoi')">视频效率</th>
+              <th class="num sortable" title="图片效率 = 纯AI图片成交额 ÷ 纯AI图片千川消耗" onclick="sortDepts('imgRoi')">图片效率</th>
+              <th class="num sortable" title="投放ROI = 纯AI总成交额 ÷ 纯AI千川广告消耗（不含AI费）" onclick="sortDepts('adRoi')">投放 ROI</th>
+              <th class="num sortable" title="全链路ROI = 纯AI总成交额 ÷ (千川广告消耗 + AI总花费)" onclick="sortDepts('allInRoi')">全链路 ROI</th>
+              <th class="num sortable" title="AI成本ROI = 纯AI总成交额 ÷ AI总花费" onclick="sortDepts('aiEff')">AI 成本 ROI</th>
+            </tr>
+          </thead>
+          <tbody id="dept-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 03: Individual Performance & Cost Governance -->
+  <section class="section" id="sec-people">
+    <div class="sec-head">
+      <div class="sec-title-wrap">
+        <span class="sec-num">03</span>
+        <div>
+          <h2 class="sec-title">各业务成员投入产出明细与成本治理排查</h2>
+          <p class="sec-sub">全量展示有 AI 投入或纯 AI 投放产出的业务成员（剔除 AI 应用中心内部测试账号），支持按部门、治理标签、姓名即时检索与排序。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="filter-bar">
+        <div class="pill-group" id="tag-pills">
+          <button class="filter-pill active" data-tag="all" onclick="setTagFilter('all')">全部成员</button>
+          <button class="filter-pill" data-tag="star" onclick="setTagFilter('star')">核心标杆 & 高杠杆</button>
+          <button class="filter-pill" data-tag="purple" onclick="setTagFilter('purple')">疑似归因漏标</button>
+          <button class="filter-pill" data-tag="red" onclick="setTagFilter('red')">高耗低产排查</button>
+        </div>
+        <div class="filter-inputs">
+          <select id="dept-select" onchange="renderPeople()">
+            <option value="">全部部门</option>
+          </select>
+          <input type="text" id="name-search" placeholder="搜索成员姓名或别名..." oninput="renderPeople()" />
+        </div>
+      </div>
+
+      <div class="table-wrap" style="max-height:540px; overflow-y:auto;">
+        <table>
+          <thead style="position:sticky; top:0; z-index:5;">
+            <tr>
+              <th class="center">#</th>
+              <th>成员</th>
+              <th>所属部门</th>
+              <th class="num sortable" onclick="sortPeople('activeDayCnt')">活跃天</th>
+              <th class="num sortable" onclick="sortPeople('vidCost')">AI 视频(条/费)</th>
+              <th class="num sortable" onclick="sortPeople('imgCnt')">AI 生图(张/费)</th>
+              <th class="num sortable" onclick="sortPeople('totCost')">AI 总花费</th>
+              <th class="num sortable" onclick="sortPeople('ready')">就绪 / 过审</th>
+              <th class="num sortable" onclick="sortPeople('adAll')">千川消耗</th>
+              <th class="num sortable" onclick="sortPeople('adSales')">带动成交额 ▼</th>
+              <th class="num sortable" title="视频效率 = 视频成交 ÷ 视频消耗" onclick="sortPeople('vidRoi')">视频效率</th>
+              <th class="num sortable" title="图片效率 = 图片成交 ÷ 图片消耗" onclick="sortPeople('imgRoi')">图片效率</th>
+              <th class="num sortable" title="投放ROI = 总成交 ÷ 千川广告消耗" onclick="sortPeople('adRoi')">投放 ROI</th>
+              <th class="num sortable" title="全链路ROI = 总成交 ÷ (千川广告消耗 + AI花费)" onclick="sortPeople('allInRoi')">全链路 ROI</th>
+              <th class="num sortable" title="AI成本ROI = 总成交 ÷ AI花费" onclick="sortPeople('aiEff')">AI 成本 ROI</th>
+              <th class="center">状态标签</th>
+            </tr>
+          </thead>
+          <tbody id="people-tbody"></tbody>
+        </table>
+      </div>
+      <div style="margin-top:8px; font-size:12px; color:var(--muted); display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+        <span id="people-count-hint"></span>
+        <span>注：字母别名（LYJ=李淤晋、WYY=王娅、WN=吴楠、ZX=周鑫、QAX=覃傲雪）已与平台实名自动对齐合并。</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 04: Last Week Feature Launches (Clean & Concise) -->
+  <section class="section" id="sec-launch">
+    <div class="sec-head">
+      <div class="sec-title-wrap">
+        <span class="sec-num">04</span>
+        <div>
+          <h2 class="sec-title">上周已上线核心功能与研发进展</h2>
+          <p class="sec-sub">聚焦已上线生产环境的核心业务能力与首日真实使用实况，同步列明下周即将推生产的重点储备。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="plan-list">
+        <div class="plan-item">
+          <span class="plan-idx" style="background:#ECFDF5;color:#059669;">1</span>
+          <div class="plan-body">
+            <h4>批量视频复刻正式上线生产（拍剪、商品卡） <span class="badge b-green" style="margin-left:6px;">12/05 已上线</span></h4>
+            <p>打通意图确认、文案槽位、参考视频转码及批量换品换背景全链路。<strong>上线首个工作日（12/07）即爆发 31 批次、12 位业务骨干试用，截至目前累计 44 批、667 条成功成片（成功率 99.85%）</strong>。</p>
+          </div>
+        </div>
+        <div class="plan-item">
+          <span class="plan-idx" style="background:#ECFDF5;color:#059669;">2</span>
+          <div class="plan-body">
+            <h4>AI 自动混剪 V3 正式上线生产（商品卡、跨境） <span class="badge b-green" style="margin-left:6px;">12/05 已上线</span></h4>
+            <p>支持多段商品素材中英文自动口播配音、3 秒开场防静音与 15 首双语曲库自动剪辑。12/07 首日 4 位业务尝鲜实跑 12 单（7 单成功 / 5 单失败，已定位失败原因，下周重点优化稳定性）。</p>
+          </div>
+        </div>
+        <div class="plan-item">
+          <span class="plan-idx" style="background:#ECFDF5;color:#059669;">3</span>
+          <div class="plan-body">
+            <h4>电商 AI 模板血缘溯源与累计衍生消耗统计上线（电商） <span class="badge b-green" style="margin-left:6px;">12/05 已上线</span></h4>
+            <p>上线公共模板衍生血缘追踪、69 码归类及按衍生投放消耗排序能力，帮业务直接锁定高产母版。<strong>上线至今已自动沉淀 1,936 条血缘链路，覆盖 135 个公共母版与 1,097 件衍生素材</strong>。</p>
+          </div>
+        </div>
+        <div class="plan-item">
+          <span class="plan-idx" style="background:#ECFDF5;color:#059669;">4</span>
+          <div class="plan-body">
+            <h4>工作台提速、画质抬高与跨境利润补录（全公司、跨境） <span class="badge b-green" style="margin-left:6px;">12/01–05 已上线</span></h4>
+            <p>工作台跳过未变更 checkpoint 文件大幅提速、修复飞书授权锁冲突与视频框越界；Wan 3.0 Super 移除 480p 提升成片画质底线；跨境利润补录 22 个商品规格及 31 条测算记录。</p>
+          </div>
+        </div>
+        <div class="plan-item">
+          <span class="plan-idx" style="background:#ECFDF5;color:#059669;">5</span>
+          <div class="plan-body">
+            <h4>千川素材分发稳定性修复 &amp; 抖音视频数据分析服务上线（全公司） <span class="badge b-green" style="margin-left:6px;">12/01–07 已上线</span></h4>
+            <p>千川素材分发系统连续修复 51010 接口超时、补齐退避重试与分页断点续查（23 项单测通过）及数据库 checkpoint 修复；12/03 生产上线抖音视频数据分析服务，支持批量抓取与 Excel 导出，<strong>已累计解析 1,029 条视频</strong>。</p>
+          </div>
+        </div>
+        <div class="plan-item">
+          <span class="plan-idx" style="background:#EFF6FF;color:#2563EB;">+</span>
+          <div class="plan-body">
+            <h4>测试验收与下一波需求储备（下周推进） <span class="badge b-blue" style="margin-left:6px;">测试中 / PRD定稿</span></h4>
+            <p><strong>测试服已合入待推生产：</strong>参考视频裁剪与字幕擦除、飞书 OAuth 一键登录、工作台废稿自动隐藏；<strong>需求原型已定稿待立项：</strong>《千川自动上传（自动投放）PRD v1.0》（20 次迭代，彻底根治人工搬运与归因漏标）与《系统效能监控模块》。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 05: Risks & Next Week Plan -->
+  <section class="section" id="sec-plan">
+    <div class="sec-head">
+      <div class="sec-title-wrap">
+        <span class="sec-num">05</span>
+        <div>
+          <h2 class="sec-title">核心风险排查与下周重点作战计划（12.07 — 12.12）</h2>
+          <p class="sec-sub">坚持“既报成果、更露问题、给方案”的负责人汇报原则，明确下周四条可验收交付目标。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2-eq">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">⚠ 当前暴露的 3 个关键问题与应对</div>
+          <span class="badge b-red">需重点跟进</span>
+        </div>
+        <div class="plan-list">
+          <div class="plan-item">
+            <span class="plan-idx risk">1</span>
+            <div class="plan-body">
+              <h4>AI 自动混剪 V3 上线首日失败率偏高（5 / 12 失败）</h4>
+              <p><strong>现状：</strong>12/07 首个工作日 4 位业务试用共跑 12 单，7 单成功、5 单失败。<br/><strong>对策：</strong>已逐单拉取线上日志排查素材编解码/超时边界，下周优先修复并补齐友好失败提示，确保稳定后再全员宣导。</p>
+            </div>
+          </div>
+          <div class="plan-item">
+            <span class="plan-idx risk">2</span>
+            <div class="plan-body">
+              <h4>高耗低产与 BI 归因漏标并存（3 人合计 ¥1,113 未见产出）</h4>
+              <p><strong>现状：</strong>吴学林（¥610.9）、冉雨婷（¥257.3）、王晓清（¥244.6）占本周 AI 总成本 18.7%，但 BI 纯 AI 消耗显示 ¥0；另有孵化中心整体 AI 成本 ROI 仅 2.4x。<br/><strong>对策：</strong>下周先核查命名规范厘清“漏标 vs 低效”，中长期靠「千川自动上传」强制闭环归因。</p>
+            </div>
+          </div>
+          <div class="plan-item">
+            <span class="plan-idx risk">3</span>
+            <div class="plan-body">
+              <h4>全公司活跃渗透率仍有提升空间（本周 62 / 260 人，23.8%）</h4>
+              <p><strong>现状：</strong>核心产能集中在商品卡（18人）、MINISO短视频（18人）、MCN（2人）；跨境、设计等团队仍以低频试水生图为主。<br/><strong>对策：</strong>借助测试服「飞书一键登录」降门槛 + 「批量视频复刻」首日爆发口碑，定向做 2 场业务部门实操带教。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">🎯 下周重点工作计划（12.07 — 12.12）</div>
+          <span class="badge b-blue">4 大交付里程碑</span>
+        </div>
+        <div class="plan-list">
+          <div class="plan-item">
+            <span class="plan-idx">1</span>
+            <div class="plan-body">
+              <h4>三大新上线能力生产护航与批量复刻扩面（优先级 P0）</h4>
+              <p>跟进「批量视频复刻」高并发稳定性，推动核心爆款组规模化出片；攻关「AI 自动混剪 V3」首日失败问题将成功率拉升至 90%+；跟踪「模板血缘溯源」真实衍生消耗榜单。</p>
+            </div>
+          </div>
+          <div class="plan-item">
+            <span class="plan-idx">2</span>
+            <div class="plan-body">
+              <h4>「千川自动上传」与「效能监控」需求评审及研发排期（优先级 P0）</h4>
+              <p>组织研发与业务联合评审两份定稿 PRD，锁定巨量千川 OAuth 授权、自动入池归因与效能监控大屏开发排期，建议领导批准优先立项以打通“生产-投放-归因”最后一公里。</p>
+            </div>
+          </div>
+          <div class="plan-item">
+            <span class="plan-idx">3</span>
+            <div class="plan-body">
+              <h4>测试服两大提效功能验收上线生产（优先级 P1）</h4>
+              <p>完成测试服（47.96.253.153）「参考视频裁剪与字幕擦除」「飞书 OAuth 一键登录」及工作台废稿隐藏回归验收，择机同步生产环境。</p>
+            </div>
+          </div>
+          <div class="plan-item">
+            <span class="plan-idx">4</span>
+            <div class="plan-body">
+              <h4>周边业务工具持续运维与部门成本复盘（优先级 P1）</h4>
+              <p>持续保障千川素材分发系统（qc-material-web）与抖音视频数据分析服务稳定运行；对接 MCN 及孵化中心完成 3 位漏标/高耗成员的归因复盘与打法对齐。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer-note">
+    <div>数据来源：阿里云生产环境（120.26.226.232 <code>chaoren_production</code> + BI 千川全量快照）、阿里云测试环境（47.96.253.153 Git &amp; 发布归档）及飞书 AI 应用中心周报文档。</div>
+    <div>计价说明：视频费用采用平台官方账单引擎 <code>loadVideoTaskCosts()</code> 实算；AI 生图按统一口径 ¥0.12/张 估算；AI 应用中心自测消耗单列不混入业务部门产投。</div>
+  </footer>
+</div>
+
+<script>
+const DATA = {"meta": {"title": "AI 应用中心 · 管理层周度经营与研发汇报", "period": "2026年11月30日 — 12月6日（含 12月7–8日上线实况）", "owner": "周松山 · AI 应用中心负责人", "generatedAt": "2026-12-08 13:30 CST", "imgUnitPrice": 0.12}, "wow": {"totCostPct": 1.6, "vidCostPct": 1.3, "imgCntPct": 5.5, "readyPct": 2.6, "vettedPct": -12.2, "activeDiff": -1, "prevCost": 5844.73, "prevReady": 5209, "prevVetted": 901, "prevActive": 63}, "daily": [{"date": "2026-11-30", "label": "11-30", "vidCost": 990.57, "imgCost": 84.84, "totCost": 1075.41, "vidSucc": 195, "imgCnt": 707, "ready": 925, "vetted": 112, "note": "", "isNextWeek": false}, {"date": "2026-12-01", "label": "12-01", "vidCost": 767.72, "imgCost": 92.28, "totCost": 860.0, "vidSucc": 163, "imgCnt": 769, "ready": 872, "vetted": 115, "note": "", "isNextWeek": false}, {"date": "2026-12-02", "label": "12-02", "vidCost": 835.64, "imgCost": 79.44, "totCost": 915.08, "vidSucc": 207, "imgCnt": 662, "ready": 838, "vetted": 100, "note": "", "isNextWeek": false}, {"date": "2026-12-03", "label": "12-03", "vidCost": 934.77, "imgCost": 66.84, "totCost": 1001.61, "vidSucc": 211, "imgCnt": 557, "ready": 803, "vetted": 157, "note": "", "isNextWeek": false}, {"date": "2026-12-04", "label": "12-04", "vidCost": 1227.46, "imgCost": 102.0, "totCost": 1329.46, "vidSucc": 262, "imgCnt": 850, "ready": 1170, "vetted": 135, "note": "周峰值", "isNextWeek": false}, {"date": "2026-12-05", "label": "12-05", "vidCost": 623.32, "imgCost": 66.84, "totCost": 690.16, "vidSucc": 151, "imgCnt": 557, "ready": 720, "vetted": 168, "note": "大版本上线", "isNextWeek": false}, {"date": "2026-12-06", "label": "12-06", "vidCost": 66.19, "imgCost": 0.48, "totCost": 66.67, "vidSucc": 9, "imgCnt": 4, "ready": 15, "vetted": 4, "note": "", "isNextWeek": false}, {"date": "2026-12-07", "label": "12-07", "vidCost": 837.51, "imgCost": 41.16, "totCost": 878.67, "vidSucc": 168, "imgCnt": 343, "ready": 587, "vetted": 56, "note": "复刻首日31批", "isNextWeek": true}], "w7": {"summary": {"window": "2026-11-30 至 2026-12-06", "activeBizUsers": 62, "totalBizTracked": 80, "activeDepts": 11, "activeTotalAccounts": 260, "aiCenterCost": 7.63, "aiCenterActive": 4, "vidCost": 5445.66, "vidTasks": 1232, "vidSucc": 1198, "vidFail": 34, "vidSuccRate": 97.2, "imgCnt": 4106, "imgCost": 492.72, "totCost": 5938.38, "ready": 5343, "approved": 1077, "downloaded": 1017, "vetted": 791, "adVidAll": 65157.75, "adVidSales": 313122.7, "vidRoi": 4.81, "adImgAll": 22735.23, "adImgSales": 86098.51, "imgRoi": 3.79, "adAll": 87892.98, "adSales": 399221.21, "adRoi": 4.54, "aiEff": 67.2, "allInRoi": 4.25, "nonAiSpend": 214971.45, "aiSharePct": 29.0, "adNewCnt": 165, "adNewV": 86, "adNewI": 79, "adNewSpend": 3714.81, "adNewSales": 10845.42, "adNewRoi": 2.92}, "depts": [{"dept": "商品卡运营组", "users": 22, "activeUsers": 18, "vidCost": 1583.06, "vidSucc": 338, "imgCnt": 2521, "imgCost": 302.52, "totCost": 1885.58, "ready": 2676, "approved": 683, "vetted": 631, "adVidAll": 27725.1, "adVidSales": 101747.82, "adImgAll": 17304.43, "adImgSales": 65499.39, "adAll": 45029.53, "adSales": 167247.21, "adNewSpend": 2531.24, "adNewSales": 6290.32, "adRoi": 3.71, "vidRoi": 3.67, "imgRoi": 3.79, "aiEff": 88.7, "allInRoi": 3.56}, {"dept": "MINISO短视频组", "users": 21, "activeUsers": 18, "vidCost": 965.69, "vidSucc": 199, "imgCnt": 608, "imgCost": 72.96, "totCost": 1038.65, "ready": 837, "approved": 202, "vetted": 53, "adVidAll": 24271.93, "adVidSales": 150221.98, "adImgAll": 2728.71, "adImgSales": 9473.76, "adAll": 27000.64, "adSales": 159695.74, "adNewSpend": 464.31, "adNewSales": 926.9, "adRoi": 5.91, "vidRoi": 6.19, "imgRoi": 3.47, "aiEff": 153.8, "allInRoi": 5.7}, {"dept": "MCN短视频运营部", "users": 3, "activeUsers": 2, "vidCost": 1367.06, "vidSucc": 254, "imgCnt": 0, "imgCost": 0.0, "totCost": 1367.06, "ready": 323, "approved": 0, "vetted": 0, "adVidAll": 10568.51, "adVidSales": 49909.5, "adImgAll": 0.0, "adImgSales": 0.0, "adAll": 10568.51, "adSales": 49909.5, "adNewSpend": 323.06, "adNewSales": 682.0, "adRoi": 4.72, "vidRoi": 4.72, "imgRoi": 0.0, "aiEff": 36.5, "allInRoi": 4.18}, {"dept": "茶颜悦色项目组", "users": 4, "activeUsers": 3, "vidCost": 654.28, "vidSucc": 96, "imgCnt": 345, "imgCost": 41.4, "totCost": 695.68, "ready": 498, "approved": 91, "vetted": 85, "adVidAll": 347.44, "adVidSales": 1940.3, "adImgAll": 1644.69, "adImgSales": 7948.6, "adAll": 1992.13, "adSales": 9888.9, "adNewSpend": 363.12, "adNewSales": 2886.5, "adRoi": 4.96, "vidRoi": 5.58, "imgRoi": 4.83, "aiEff": 14.2, "allInRoi": 3.68}, {"dept": "数码香薰品类运营", "users": 1, "activeUsers": 1, "vidCost": 123.27, "vidSucc": 16, "imgCnt": 57, "imgCost": 6.84, "totCost": 130.11, "ready": 78, "approved": 42, "vetted": 10, "adVidAll": 1814.59, "adVidSales": 8211.6, "adImgAll": 132.48, "adImgSales": 433.2, "adAll": 1947.07, "adSales": 8644.8, "adNewSpend": 33.08, "adNewSales": 59.7, "adRoi": 4.44, "vidRoi": 4.53, "imgRoi": 3.27, "aiEff": 66.4, "allInRoi": 4.16}, {"dept": "孵化中心短视频组", "users": 10, "activeUsers": 9, "vidCost": 704.8, "vidSucc": 271, "imgCnt": 401, "imgCost": 48.12, "totCost": 752.92, "ready": 714, "approved": 54, "vetted": 8, "adVidAll": 410.2, "adVidSales": 997.0, "adImgAll": 300.48, "adImgSales": 846.8, "adAll": 710.68, "adSales": 1843.8, "adNewSpend": 0.0, "adNewSales": 0.0, "adRoi": 2.59, "vidRoi": 2.43, "imgRoi": 2.82, "aiEff": 2.4, "allInRoi": 1.26}, {"dept": "TME项目组", "users": 2, "activeUsers": 1, "vidCost": 0.0, "vidSucc": 0, "imgCnt": 4, "imgCost": 0.48, "totCost": 0.48, "ready": 4, "approved": 0, "vetted": 0, "adVidAll": 0.0, "adVidSales": 0.0, "adImgAll": 379.01, "adImgSales": 1344.5, "adAll": 379.01, "adSales": 1344.5, "adNewSpend": 0.0, "adNewSales": 0.0, "adRoi": 3.55, "vidRoi": 0.0, "imgRoi": 3.55, "aiEff": 2801.0, "allInRoi": 3.54}, {"dept": "短视频组", "users": 4, "activeUsers": 1, "vidCost": 0.0, "vidSucc": 9, "imgCnt": 0, "imgCost": 0.0, "totCost": 0.0, "ready": 13, "approved": 5, "vetted": 4, "adVidAll": 14.81, "adVidSales": 94.5, "adImgAll": 242.81, "adImgSales": 552.26, "adAll": 257.62, "adSales": 646.76, "adNewSpend": 0.0, "adNewSales": 0.0, "adRoi": 2.51, "vidRoi": 6.38, "imgRoi": 2.27, "aiEff": null, "allInRoi": 2.51}, {"dept": "小羲传媒运营中心", "users": 1, "activeUsers": 1, "vidCost": 47.5, "vidSucc": 15, "imgCnt": 0, "imgCost": 0.0, "totCost": 47.5, "ready": 17, "approved": 0, "vetted": 0, "adVidAll": 0.0, "adVidSales": 0.0, "adImgAll": 0.0, "adImgSales": 0.0, "adAll": 0.0, "adSales": 0.0, "adNewSpend": 0.0, "adNewSales": 0.0, "adRoi": 0.0, "vidRoi": 0.0, "imgRoi": 0.0, "aiEff": 0.0, "allInRoi": 0.0}, {"dept": "跨境运营组", "users": 3, "activeUsers": 3, "vidCost": 0.0, "vidSucc": 0, "imgCnt": 88, "imgCost": 10.56, "totCost": 10.56, "ready": 101, "approved": 0, "vetted": 0, "adVidAll": 0.0, "adVidSales": 0.0, "adImgAll": 0.45, "adImgSales": 0.0, "adAll": 0.45, "adSales": 0.0, "adNewSpend": 0.0, "adNewSales": 0.0, "adRoi": 0.0, "vidRoi": 0.0, "imgRoi": 0.0, "aiEff": 0.0, "allInRoi": 0.0}, {"dept": "设计组", "users": 4, "activeUsers": 4, "vidCost": 0.0, "vidSucc": 0, "imgCnt": 81, "imgCost": 9.72, "totCost": 9.72, "ready": 81, "approved": 0, "vetted": 0, "adVidAll": 0.0, "adVidSales": 0.0, "adImgAll": 0.0, "adImgSales": 0.0, "adAll": 0.0, "adSales": 0.0, "adNewSpend": 0.0, "adNewSales": 0.0, "adRoi": 0.0, "vidRoi": 0.0, "imgRoi": 0.0, "aiEff": 0.0, "allInRoi": 0.0}], "people": [{"name": "谭静", "alias": "", "dept": "MINISO运营中心 / 短视频运营部 / MINISO短视频组", "deptShort": "MINISO短视频组", "pos": "拍剪助理", "isAi": false, "vidCost": 26.64, "vidTasks": 4, "vidSucc": 4, "vidFail": 0, "vidNormal": 4, "vidSmart": 0, "vidBatch": 0, "imgCnt": 0, "imgCreation": 0, "imgWb": 0, "imgTool": 0, "ready": 4, "readyV": 4, "readyI": 0, "submitted": 1, "approved": 1, "downloaded": 1, "vetted": 1, "vettedV": 1, "vettedI": 0, "adVidAll": 16609.87, "adVidSales": 115985.6, "adVidCnt": 36, "adImgAll": 123.34, "adImgSales": 303.0, "adImgCnt": 8, "adNewSpend": 52.47, "adNewSales": 0.0, "adNewCnt": 1, "imgCost": 0.0, "totCost": 26.64, "adAll": 16733.21, "adSales": 116288.6, "activeDayCnt": 2, "adRoi": 6.95, "vidRoi": 6.98, "imgRoi": 2.46, "aiEff": 4365.2, "allInRoi": 6.94, "tag": "核心标杆", "tagCls": "gold"}, {"name": "陈静怡", "alias": "", "dept": "MINISO运营中心 / 商品卡运营组", "deptShort": "商品卡运营组", "pos": "运营助理", "isAi": false, "vidCost": 85.92, "vidTasks": 23, "vidSucc": 23, "vidFail": 0, "vidNormal": 23, "vidSmart": 0, "vidBatch": 0, "imgCnt": 37, "imgCreation": 36, "imgWb": 0, "imgTool": 1, "ready": 60, "readyV": 23, "readyI": 37, "submitted": 25, "approved": 25, "downloaded": 25, "vetted": 24, "vettedV": 11, "vettedI": 13, "adVidAll": 10874.36, "adVidSales": 48615.97000000001, "adVidCnt": 69, "adImgAll": 2151.57, "adImgSales": 9150.559999999996, "adImgCnt": 106, "adNewSpend": 162.86, "adNewSales": 571.0, "adNewCnt": 6, "imgCost": 4.44, "totCost": 90.36, "adAll": 13025.93, "adSales": 57766.53, "activeDayCnt": 6, "adRoi": 4.43, "vidRoi": 4.47, "imgRoi": 4.25, "aiEff": 639.3, "allInRoi": 4.4, "tag": "核心标杆", "tagCls": "gold"}, {"name": "李淤晋", "alias": "LYJ", "dept": "小羲传媒运营中心 / MCN短视频运营部", "deptShort": "MCN短视频运营部", "pos": "AI编导", "isAi": false, "vidCost": 756.15, "vidTasks": 144, "vidSucc": 141, "vidFail": 3, "vidNormal": 122, "vidSmart": 22, "vidBatch": 0, "imgCnt": 0, "imgCreation": 0, "imgWb": 0, "imgTool": 0, "ready": 205, "readyV": 155, "readyI": 50, "submitted": 0, "approved": 0, "downloaded": 42, "vetted": 0, "vettedV": 0, "vettedI": 0, "adVidAll": 8341.02, "adVidSales": 32452.500000000004, "adVidCnt": 136, "adImgAll": 0.0, "adImgSales": 0.0, "adImgCnt": 0, "adNewSpend": 323.06, "adNewSales": 682.0, "adNewCnt": 10, "imgCost": 0.0, "totCost": 756.15, "adAll": 8341.02, "adSales": 32452.5, "activeDayCnt": 5, "adRoi": 3.89, "vidRoi": 3.89, "imgRoi": 0.0, "aiEff": 42.9, "allInRoi": 3.57, "tag": "核心标杆", "tagCls": "gold"}, {"name": "刘美玲", "alias": "", "dept": "MINISO运营中心 / 商品卡运营组", "deptShort": "商品卡运营组", "pos": "运营助理", "isAi": false, "vidCost": 72.96, "vidTasks": 31, "vidSucc": 28, "vidFail": 3, "vidNormal": 31, "vidSmart": 0, "vidBatch": 0, "imgCnt": 47, "imgCreation": 47, "imgWb": 0, "imgTool": 0, "ready": 73, "readyV": 28, "readyI": 45, "submitted": 38, "approved": 37, "downloaded": 37, "vetted": 37, "vettedV": 12, "vettedI": 25, "adVidAll": 2374.52, "adVidSales": 9221.049999999994, "adVidCnt": 65, "adImgAll": 2964.12, "adImgSales": 11154.019999999995, "adImgCnt": 111, "adNewSpend": 119.1, "adNewSales": 218.5, "adNewCnt": 3, "imgCost": 5.64, "totCost": 78.6, "adAll": 5338.64, "adSales": 20375.07, "activeDayCnt": 6, "adRoi": 3.82, "vidRoi": 3.88, "imgRoi": 3.76, "aiEff": 259.2, "allInRoi": 3.76, "tag": "核心标杆", "tagCls": "gold"}, {"name": "陈永霞", "alias": "", "dept": "MINISO运营中心 / 商品卡运营组", "deptShort": "商品卡运营组", "pos": "运营助理", "isAi": false, "vidCost": 200.38, "vidTasks": 26, "vidSucc": 26, "vidFail": 0, "vidNormal": 26, "vidSmart": 0, "vidBatch": 0, "imgCnt": 223, "imgCreation": 164, "imgWb": 59, "imgTool": 0, "ready": 252, "readyV": 29, "readyI": 223, "submitted": 99, "approved": 99, "downloaded": 98, "vetted": 95, "vettedV": 15, "vettedI": 80, "adVidAll": 5157.92, "adVidSales": 13821.099999999999, "adVidCnt": 34, "adImgAll": 1790.74, "adImgSales": 6522.319999999996, "adImgCnt": 276, "adNewSpend": 175.62, "adNewSales": 505.92, "adNewCnt": 19, "imgCost": 26.76, "totCost": 227.14, "adAll": 6948.66, "adSales": 20343.42, "activeDayCnt": 6, "adRoi": 2.93, "vidRoi": 2.68, "imgRoi": 3.64, "aiEff": 89.6, "allInRoi": 2.84, "tag": "核心标杆", "tagCls": "gold"}, {"name": "梁青娜", "alias": "", "dept": "MINISO运营中心 / 短视频运营部 / MINISO短视频组", "deptShort": "MINISO短视频组", "pos": "拍剪助理", "isAi": false, "vidCost": 73.13, "vidTasks": 11, "vidSucc": 11, "vidFail": 0, "vidNormal": 11, "vidSmart": 0, "vidBatch": 0, "imgCnt": 0, "imgCreation": 0, "imgWb": 0, "imgTool": 0, "ready": 11, "readyV": 11, "readyI": 0, "submitted": 6, "approved": 6, "downloaded": 6, "vetted": 6, "vettedV": 6, "vettedI": 0, "adVidAll": 3133.85, "adVidSales": 19016.800000000003, "adVidCnt": 22, "adImgAll": 0.0, "adImgSales": 0.0, "adImgCnt": 0, "adNewSpend": 20.54, "adNewSales": 69.9, "adNewCnt": 1, "imgCost": 0.0, "totCost": 73.13, "adAll": 3133.85, "adSales": 19016.8, "activeDayCnt": 1, "adRoi": 6.07, "vidRoi": 6.07, "imgRoi": 0.0, "aiEff": 260.0, "allInRoi": 5.93, "tag": "核心标杆", "tagCls": "gold"}, {"name": "赖文静", "alias": "", "dept": "小羲传媒运营中心 / MCN短视频运营部", "deptShort": "MCN短视频运营部", "pos": "拍剪实习生", "isAi": false, "vidCost": 0.0, "vidTasks": 0, "vidSucc": 0, "vidFail": 0, "vidNormal": 0, "vidSmart": 0, "vidBatch": 0, "imgCnt": 0, "imgCreation": 0, "imgWb": 0, "imgTool": 0, "ready": 0, "readyV": 0, "readyI": 0, "submitted": 0, "approved": 0, "downloaded": 0, "vetted": 0, "vettedV": 0, "vettedI": 0, "adVidAll": 2227.49, "adVidSales": 17457.0, "adVidCnt": 3, "adImgAll": 0.0, "adImgSales": 0.0, "adImgCnt": 0, "adNewSpend": 0.0, "adNewSales": 0.0, "adNewCnt": 0, "imgCost": 0.0, "totCost": 0.0, "adAll": 2227.49, "adSales": 17457.0, "activeDayCnt": 0, "adRoi": 7.84, "vidRoi": 7.84, "imgRoi": 0.0, "aiEff": null, "allInRoi": 7.84, "tag": "核心标杆", "tagCls": "gold"}, {"name": "黄建波", "alias": "", "dept": "MINISO运营中心 / 商品卡运营组", "deptShort": "商品卡运营组", "pos": "运营专员", "isAi": false, "vidCost": 41.17, "vidTasks": 7, "vidSucc": 7, "vidFail": 0, "vidNormal": 7, "vidSmart": 0, "vidBatch": 0, "imgCnt": 0, "imgCreation": 0, "imgWb": 0, "imgTool": 0, "ready": 7, "readyV": 7, "readyI": 0, "submitted": 4, "approved": 4, "downloaded": 4, "vetted": 4, "vettedV": 4, "vettedI": 0, "adVidAll": 3422.86, "adVidSales": 16022.0, "adVidCnt": 35, "adImgAll": 225.04, "adImgSales": 897.0, "adImgCnt": 9, "adNewSpend": 0.0, "adNewSales": 0.0, "adNewCnt": 0, "imgCost": 0.0, "totCost": 41.17, "adAll": 3647.9, "adSales": 16919.0, "activeDayCnt": 4, "adRoi": 4.64, "vidRoi": 4.68, "imgRoi": 3.99, "aiEff": 411.0, "allInRoi": 4.59, "tag": "核心标杆", "tagCls": "gold"}, {"name": "吴楠", "alias": "WN", "dept": "MINISO运营中心 / 商品卡运营组", "deptShort": "商品卡运营组", "pos": "运营助理", "isAi": false, "vidCost": 32.83, "vidTasks": 17, "vidSucc": 11, "vidFail": 6, "vidNormal": 17, "vidSmart": 0, "vidBatch": 0, "imgCnt": 229, "imgCreation": 229, "imgWb": 0, "imgTool": 0, "ready": 42, "readyV": 12, "readyI": 30, "submitted": 29, "approved": 29, "downloaded": 28, "vetted": 28, "vettedV": 10, "vettedI": 18, "adVidAll": 362.96, "adVidSales": 900.8, "adVidCnt": 42, "adImgAll": 3415.87, "adImgSales": 14045.169999999993, "adImgCnt": 130, "adNewSpend": 102.6, "adNewSales": 264.5, "adNewCnt": 4, "imgCost": 27.48, "totCost": 60.31, "adAll": 3778.83, "adSales": 14945.97, "activeDayCnt": 6, "adRoi": 3.96, "vidRoi": 2.48, "imgRoi": 4.11, "aiEff": 247.8, "allInRoi": 3.89, "tag": "高杠杆黑马", "tagCls": "green"}, {"name": "王娅", "alias": "WYY", "dept": "MINISO运营中心 / 商品卡运营组", "deptShort": "商品卡运营组", "pos": "运营助理", "isAi": false, "vidCost": 297.39, "vidTasks": 37, "vidSucc": 36, "vidFail": 1, "vidNormal": 37, "vidSmart": 0, "vidBatch": 0, "imgCnt": 359, "imgCreation": 334, "imgWb": 25, "imgTool": 0, "ready": 403, "readyV": 44, "readyI": 359, "submitted": 95, "approved": 95, "downloaded": 103, "vetted": 95, "vettedV": 12, "vettedI": 83, "adVidAll": 1618.67, "adVidSales": 3440.9000000000015, "adVidCnt": 54, "adImgAll": 2658.38, "adImgSales": 9793.299999999976, "adImgCnt": 487, "adNewSpend": 103.39, "adNewSales": 278.0, "adNewCnt": 15, "imgCost": 43.08, "totCost": 340.47, "adAll": 4277.05, "adSales": 13234.2, "activeDayCnt": 7, "adRoi": 3.09, "vidRoi": 2.13, "imgRoi": 3.68, "aiEff": 38.9, "allInRoi": 2.87, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "易英", "alias": "", "dept": "MINISO运营中心 / 数码香薰品类运营", "deptShort": "数码香薰品类运营", "pos": "运营专员", "isAi": false, "vidCost": 123.27, "vidTasks": 16, "vidSucc": 16, "vidFail": 0, "vidNormal": 16, "vidSmart": 0, "vidBatch": 0, "imgCnt": 57, "imgCreation": 41, "imgWb": 16, "imgTool": 0, "ready": 78, "readyV": 21, "readyI": 57, "submitted": 42, "approved": 42, "downloaded": 14, "vetted": 10, "vettedV": 10, "vettedI": 0, "adVidAll": 1814.59, "adVidSales": 8211.6, "adVidCnt": 12, "adImgAll": 132.48, "adImgSales": 433.1999999999999, "adImgCnt": 50, "adNewSpend": 33.08, "adNewSales": 59.7, "adNewCnt": 3, "imgCost": 6.84, "totCost": 130.11, "adAll": 1947.07, "adSales": 8644.8, "activeDayCnt": 5, "adRoi": 4.44, "vidRoi": 4.53, "imgRoi": 3.27, "aiEff": 66.4, "allInRoi": 4.16, "tag": "高杠杆黑马", "tagCls": "green"}, {"name": "杨用双", "alias": "", "dept": "MINISO运营中心 / 短视频运营部 / MINISO短视频组", "deptShort": "MINISO短视频组", "pos": "拍剪组长", "isAi": false, "vidCost": 12.93, "vidTasks": 4, "vidSucc": 4, "vidFail": 0, "vidNormal": 4, "vidSmart": 0, "vidBatch": 0, "imgCnt": 50, "imgCreation": 50, "imgWb": 0, "imgTool": 0, "ready": 54, "readyV": 4, "readyI": 50, "submitted": 10, "approved": 10, "downloaded": 10, "vetted": 10, "vettedV": 1, "vettedI": 9, "adVidAll": 1478.9, "adVidSales": 6220.219999999999, "adVidCnt": 18, "adImgAll": 197.05, "adImgSales": 797.9999999999998, "adImgCnt": 26, "adNewSpend": 47.3, "adNewSales": 287.2, "adNewCnt": 2, "imgCost": 6.0, "totCost": 18.93, "adAll": 1675.95, "adSales": 7018.22, "activeDayCnt": 4, "adRoi": 4.19, "vidRoi": 4.21, "imgRoi": 4.05, "aiEff": 370.7, "allInRoi": 4.14, "tag": "高杠杆黑马", "tagCls": "green"}, {"name": "谭邱月", "alias": "", "dept": "项目孵化中心 / 茶颜悦色项目组", "deptShort": "茶颜悦色项目组", "pos": "运营助理", "isAi": false, "vidCost": 349.41, "vidTasks": 51, "vidSucc": 51, "vidFail": 0, "vidNormal": 51, "vidSmart": 0, "vidBatch": 0, "imgCnt": 181, "imgCreation": 171, "imgWb": 9, "imgTool": 1, "ready": 243, "readyV": 62, "readyI": 181, "submitted": 53, "approved": 49, "downloaded": 52, "vetted": 44, "vettedV": 19, "vettedI": 25, "adVidAll": 244.76, "adVidSales": 1611.3, "adVidCnt": 16, "adImgAll": 487.91, "adImgSales": 2698.900000000001, "adImgCnt": 89, "adNewSpend": 345.81, "adNewSales": 2772.8, "adNewCnt": 7, "imgCost": 21.72, "totCost": 371.13, "adAll": 732.67, "adSales": 4310.2, "activeDayCnt": 6, "adRoi": 5.88, "vidRoi": 6.58, "imgRoi": 5.53, "aiEff": 11.6, "allInRoi": 3.9, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "陈恩娴", "alias": "", "dept": "MINISO运营中心 / 短视频运营部 / MINISO短视频组", "deptShort": "MINISO短视频组", "pos": "拍剪助理", "isAi": false, "vidCost": 14.97, "vidTasks": 3, "vidSucc": 3, "vidFail": 0, "vidNormal": 3, "vidSmart": 0, "vidBatch": 0, "imgCnt": 0, "imgCreation": 0, "imgWb": 0, "imgTool": 0, "ready": 3, "readyV": 3, "readyI": 0, "submitted": 1, "approved": 1, "downloaded": 1, "vetted": 1, "vettedV": 1, "vettedI": 0, "adVidAll": 987.34, "adVidSales": 3768.56, "adVidCnt": 13, "adImgAll": 0.0, "adImgSales": 0.0, "adImgCnt": 0, "adNewSpend": 0.0, "adNewSales": 0.0, "adNewCnt": 0, "imgCost": 0.0, "totCost": 14.97, "adAll": 987.34, "adSales": 3768.56, "activeDayCnt": 1, "adRoi": 3.82, "vidRoi": 3.82, "imgRoi": 0.0, "aiEff": 251.7, "allInRoi": 3.76, "tag": "高杠杆黑马", "tagCls": "green"}, {"name": "夏玲玲", "alias": "", "dept": "MINISO运营中心 / 短视频运营部 / MINISO短视频组", "deptShort": "MINISO短视频组", "pos": "拍剪助理", "isAi": false, "vidCost": 9.0, "vidTasks": 1, "vidSucc": 1, "vidFail": 0, "vidNormal": 1, "vidSmart": 0, "vidBatch": 0, "imgCnt": 39, "imgCreation": 39, "imgWb": 0, "imgTool": 0, "ready": 40, "readyV": 1, "readyI": 39, "submitted": 12, "approved": 12, "downloaded": 1, "vetted": 1, "vettedV": 0, "vettedI": 1, "adVidAll": 62.55, "adVidSales": 103.7, "adVidCnt": 15, "adImgAll": 950.21, "adImgSales": 3587.780000000001, "adImgCnt": 84, "adNewSpend": 0.0, "adNewSales": 0.0, "adNewCnt": 0, "imgCost": 4.68, "totCost": 13.68, "adAll": 1012.76, "adSales": 3691.48, "activeDayCnt": 6, "adRoi": 3.64, "vidRoi": 1.66, "imgRoi": 3.78, "aiEff": 269.8, "allInRoi": 3.6, "tag": "高杠杆黑马", "tagCls": "green"}, {"name": "黄佳凤", "alias": "", "dept": "MINISO运营中心 / 商品卡运营组", "deptShort": "商品卡运营组", "pos": "运营助理", "isAi": false, "vidCost": 120.37, "vidTasks": 29, "vidSucc": 29, "vidFail": 0, "vidNormal": 29, "vidSmart": 0, "vidBatch": 0, "imgCnt": 112, "imgCreation": 112, "imgWb": 0, "imgTool": 0, "ready": 143, "readyV": 31, "readyI": 112, "submitted": 83, "approved": 83, "downloaded": 70, "vetted": 68, "vettedV": 15, "vettedI": 53, "adVidAll": 451.47, "adVidSales": 1121.3, "adVidCnt": 33, "adImgAll": 603.84, "adImgSales": 2062.800000000001, "adImgCnt": 161, "adNewSpend": 62.21, "adNewSales": 148.1, "adNewCnt": 8, "imgCost": 13.44, "totCost": 133.81, "adAll": 1055.31, "adSales": 3184.1, "activeDayCnt": 7, "adRoi": 3.02, "vidRoi": 2.48, "imgRoi": 3.42, "aiEff": 23.8, "allInRoi": 2.68, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "李濮寒", "alias": "", "dept": "项目孵化中心 / 茶颜悦色项目组", "deptShort": "茶颜悦色项目组", "pos": "运营助理", "isAi": false, "vidCost": 201.99, "vidTasks": 26, "vidSucc": 26, "vidFail": 0, "vidNormal": 26, "vidSmart": 0, "vidBatch": 0, "imgCnt": 114, "imgCreation": 36, "imgWb": 78, "imgTool": 0, "ready": 141, "readyV": 27, "readyI": 114, "submitted": 29, "approved": 29, "downloaded": 30, "vetted": 29, "vettedV": 15, "vettedI": 14, "adVidAll": 102.45, "adVidSales": 328.99999999999994, "adVidCnt": 18, "adImgAll": 746.05, "adImgSales": 2785.900000000001, "adImgCnt": 116, "adNewSpend": 17.31, "adNewSales": 113.7, "adNewCnt": 8, "imgCost": 13.68, "totCost": 215.67, "adAll": 848.5, "adSales": 3114.9, "activeDayCnt": 6, "adRoi": 3.67, "vidRoi": 3.21, "imgRoi": 3.73, "aiEff": 14.4, "allInRoi": 2.93, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "谢晶晶", "alias": "", "dept": "MINISO运营中心 / 商品卡运营组", "deptShort": "商品卡运营组", "pos": "运营助理", "isAi": false, "vidCost": 15.35, "vidTasks": 3, "vidSucc": 3, "vidFail": 0, "vidNormal": 3, "vidSmart": 0, "vidBatch": 0, "imgCnt": 193, "imgCreation": 193, "imgWb": 0, "imgTool": 0, "ready": 195, "readyV": 3, "readyI": 192, "submitted": 1, "approved": 1, "downloaded": 0, "vetted": 0, "vettedV": 0, "vettedI": 0, "adVidAll": 319.16, "adVidSales": 1203.2000000000003, "adVidCnt": 31, "adImgAll": 474.88, "adImgSales": 1758.1000000000001, "adImgCnt": 70, "adNewSpend": 0.0, "adNewSales": 0.0, "adNewCnt": 0, "imgCost": 23.16, "totCost": 38.51, "adAll": 794.04, "adSales": 2961.3, "activeDayCnt": 5, "adRoi": 3.73, "vidRoi": 3.77, "imgRoi": 3.7, "aiEff": 76.9, "allInRoi": 3.56, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "覃傲雪", "alias": "QAX", "dept": "MINISO运营中心 / 商品卡运营组", "deptShort": "商品卡运营组", "pos": "运营助理", "isAi": false, "vidCost": 76.88, "vidTasks": 15, "vidSucc": 14, "vidFail": 1, "vidNormal": 15, "vidSmart": 0, "vidBatch": 0, "imgCnt": 12, "imgCreation": 12, "imgWb": 0, "imgTool": 0, "ready": 26, "readyV": 14, "readyI": 12, "submitted": 13, "approved": 13, "downloaded": 11, "vetted": 11, "vettedV": 10, "vettedI": 1, "adVidAll": 970.11, "adVidSales": 2451.0, "adVidCnt": 35, "adImgAll": 19.89, "adImgSales": 49.0, "adImgCnt": 24, "adNewSpend": 330.52, "adNewSales": 870.0, "adNewCnt": 4, "imgCost": 1.44, "totCost": 78.32, "adAll": 990.0, "adSales": 2500.0, "activeDayCnt": 6, "adRoi": 2.53, "vidRoi": 2.53, "imgRoi": 2.46, "aiEff": 31.9, "allInRoi": 2.34, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "陈应芳", "alias": "", "dept": "项目孵化中心 / 茶颜悦色项目组", "deptShort": "茶颜悦色项目组", "pos": "运营专员", "isAi": false, "vidCost": 0.0, "vidTasks": 0, "vidSucc": 0, "vidFail": 0, "vidNormal": 0, "vidSmart": 0, "vidBatch": 0, "imgCnt": 0, "imgCreation": 0, "imgWb": 0, "imgTool": 0, "ready": 42, "readyV": 42, "readyI": 0, "submitted": 0, "approved": 0, "downloaded": 42, "vetted": 0, "vettedV": 0, "vettedI": 0, "adVidAll": 0.23, "adVidSales": 0.0, "adVidCnt": 1, "adImgAll": 410.73, "adImgSales": 2463.8, "adImgCnt": 19, "adNewSpend": 0.0, "adNewSales": 0.0, "adNewCnt": 0, "imgCost": 0.0, "totCost": 0.0, "adAll": 410.96, "adSales": 2463.8, "activeDayCnt": 0, "adRoi": 6.0, "vidRoi": 0.0, "imgRoi": 6.0, "aiEff": null, "allInRoi": 6.0, "tag": "历史爆款长尾", "tagCls": "slate"}, {"name": "陈枫", "alias": "", "dept": "MINISO运营中心 / 商品卡运营组", "deptShort": "商品卡运营组", "pos": "运营助理", "isAi": false, "vidCost": 43.89, "vidTasks": 19, "vidSucc": 18, "vidFail": 1, "vidNormal": 19, "vidSmart": 0, "vidBatch": 0, "imgCnt": 61, "imgCreation": 60, "imgWb": 0, "imgTool": 1, "ready": 76, "readyV": 19, "readyI": 57, "submitted": 30, "approved": 28, "downloaded": 31, "vetted": 27, "vettedV": 6, "vettedI": 21, "adVidAll": 131.12, "adVidSales": 623.5, "adVidCnt": 13, "adImgAll": 469.95, "adImgSales": 1768.2, "adImgCnt": 58, "adNewSpend": 270.43, "adNewSales": 1080.1, "adNewCnt": 8, "imgCost": 7.32, "totCost": 51.21, "adAll": 601.07, "adSales": 2391.7, "activeDayCnt": 6, "adRoi": 3.98, "vidRoi": 4.76, "imgRoi": 3.76, "aiEff": 46.7, "allInRoi": 3.67, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "吴雨洁", "alias": "", "dept": "MINISO运营中心 / 商品卡运营组", "deptShort": "商品卡运营组", "pos": "运营助理", "isAi": false, "vidCost": 44.84, "vidTasks": 9, "vidSucc": 8, "vidFail": 1, "vidNormal": 9, "vidSmart": 0, "vidBatch": 0, "imgCnt": 3, "imgCreation": 0, "imgWb": 0, "imgTool": 3, "ready": 11, "readyV": 8, "readyI": 3, "submitted": 5, "approved": 5, "downloaded": 8, "vetted": 5, "vettedV": 5, "vettedI": 0, "adVidAll": 354.08, "adVidSales": 1334.0, "adVidCnt": 25, "adImgAll": 284.6, "adImgSales": 784.0, "adImgCnt": 21, "adNewSpend": 51.33, "adNewSales": 0.0, "adNewCnt": 1, "imgCost": 0.36, "totCost": 45.2, "adAll": 638.68, "adSales": 2118.0, "activeDayCnt": 3, "adRoi": 3.32, "vidRoi": 3.77, "imgRoi": 2.75, "aiEff": 46.9, "allInRoi": 3.1, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "易晓蒙", "alias": "", "dept": "MINISO运营中心 / 短视频运营部 / MINISO短视频组", "deptShort": "MINISO短视频组", "pos": "拍剪助理", "isAi": false, "vidCost": 5.6, "vidTasks": 2, "vidSucc": 2, "vidFail": 0, "vidNormal": 2, "vidSmart": 0, "vidBatch": 0, "imgCnt": 12, "imgCreation": 12, "imgWb": 0, "imgTool": 0, "ready": 14, "readyV": 2, "readyI": 12, "submitted": 8, "approved": 8, "downloaded": 0, "vetted": 0, "vettedV": 0, "vettedI": 0, "adVidAll": 185.79, "adVidSales": 1103.6000000000001, "adVidCnt": 11, "adImgAll": 200.15, "adImgSales": 752.8, "adImgCnt": 46, "adNewSpend": 0.0, "adNewSales": 0.0, "adNewCnt": 0, "imgCost": 1.44, "totCost": 7.04, "adAll": 385.94, "adSales": 1856.4, "activeDayCnt": 3, "adRoi": 4.81, "vidRoi": 5.94, "imgRoi": 3.76, "aiEff": 263.7, "allInRoi": 4.72, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "宁欣悦", "alias": "", "dept": "MINISO运营中心 / 商品卡运营组", "deptShort": "商品卡运营组", "pos": "运营助理", "isAi": false, "vidCost": 0.0, "vidTasks": 0, "vidSucc": 0, "vidFail": 0, "vidNormal": 0, "vidSmart": 0, "vidBatch": 0, "imgCnt": 0, "imgCreation": 0, "imgWb": 0, "imgTool": 0, "ready": 0, "readyV": 0, "readyI": 0, "submitted": 0, "approved": 0, "downloaded": 0, "vetted": 0, "vettedV": 0, "vettedI": 0, "adVidAll": 206.7, "adVidSales": 483.59999999999997, "adVidCnt": 5, "adImgAll": 473.56, "adImgSales": 1349.5000000000007, "adImgCnt": 103, "adNewSpend": 0.0, "adNewSales": 0.0, "adNewCnt": 0, "imgCost": 0.0, "totCost": 0.0, "adAll": 680.26, "adSales": 1833.1, "activeDayCnt": 0, "adRoi": 2.69, "vidRoi": 2.34, "imgRoi": 2.85, "aiEff": null, "allInRoi": 2.69, "tag": "历史爆款长尾", "tagCls": "slate"}, {"name": "申雪莲", "alias": "", "dept": "MINISO运营中心 / 商品卡运营组", "deptShort": "商品卡运营组", "pos": "运营实习生", "isAi": false, "vidCost": 136.37, "vidTasks": 29, "vidSucc": 29, "vidFail": 0, "vidNormal": 29, "vidSmart": 0, "vidBatch": 0, "imgCnt": 275, "imgCreation": 246, "imgWb": 18, "imgTool": 11, "ready": 307, "readyV": 32, "readyI": 275, "submitted": 111, "approved": 111, "downloaded": 104, "vetted": 101, "vettedV": 13, "vettedI": 88, "adVidAll": 81.11, "adVidSales": 197.60000000000002, "adVidCnt": 13, "adImgAll": 468.27, "adImgSales": 1550.5000000000002, "adImgCnt": 64, "adNewSpend": 396.74, "adNewSales": 1290.7, "adNewCnt": 24, "imgCost": 33.0, "totCost": 169.37, "adAll": 549.38, "adSales": 1748.1, "activeDayCnt": 6, "adRoi": 3.18, "vidRoi": 2.44, "imgRoi": 3.31, "aiEff": 10.3, "allInRoi": 2.43, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "周鑫", "alias": "ZX", "dept": "MINISO运营中心 / 商品卡运营组", "deptShort": "商品卡运营组", "pos": "运营助理", "isAi": false, "vidCost": 65.71, "vidTasks": 16, "vidSucc": 14, "vidFail": 2, "vidNormal": 16, "vidSmart": 0, "vidBatch": 0, "imgCnt": 6, "imgCreation": 6, "imgWb": 0, "imgTool": 0, "ready": 20, "readyV": 14, "readyI": 6, "submitted": 18, "approved": 18, "downloaded": 18, "vetted": 18, "vettedV": 12, "vettedI": 6, "adVidAll": 751.6, "adVidSales": 1467.0, "adVidCnt": 49, "adImgAll": 50.35, "adImgSales": 169.6, "adImgCnt": 30, "adNewSpend": 506.69, "adNewSales": 562.0, "adNewCnt": 9, "imgCost": 0.72, "totCost": 66.43, "adAll": 801.95, "adSales": 1636.6, "activeDayCnt": 4, "adRoi": 2.04, "vidRoi": 1.95, "imgRoi": 3.37, "aiEff": 24.6, "allInRoi": 1.88, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "杨啊丽", "alias": "", "dept": "MINISO运营中心 / 短视频运营部 / 孵化中心短视频组", "deptShort": "孵化中心短视频组", "pos": "短视频运营", "isAi": false, "vidCost": 26.76, "vidTasks": 15, "vidSucc": 15, "vidFail": 0, "vidNormal": 15, "vidSmart": 0, "vidBatch": 0, "imgCnt": 28, "imgCreation": 28, "imgWb": 0, "imgTool": 0, "ready": 43, "readyV": 15, "readyI": 28, "submitted": 0, "approved": 0, "downloaded": 6, "vetted": 0, "vettedV": 0, "vettedI": 0, "adVidAll": 403.25, "adVidSales": 997.0, "adVidCnt": 1, "adImgAll": 213.02, "adImgSales": 621.3, "adImgCnt": 5, "adNewSpend": 0.0, "adNewSales": 0.0, "adNewCnt": 0, "imgCost": 3.36, "totCost": 30.12, "adAll": 616.27, "adSales": 1618.3, "activeDayCnt": 4, "adRoi": 2.63, "vidRoi": 2.47, "imgRoi": 2.92, "aiEff": 53.7, "allInRoi": 2.5, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "洪欢", "alias": "", "dept": "MINISO运营中心 / 短视频运营部 / MINISO短视频组", "deptShort": "MINISO短视频组", "pos": "拍剪专员", "isAi": false, "vidCost": 63.39, "vidTasks": 8, "vidSucc": 8, "vidFail": 0, "vidNormal": 8, "vidSmart": 0, "vidBatch": 0, "imgCnt": 0, "imgCreation": 0, "imgWb": 0, "imgTool": 0, "ready": 8, "readyV": 8, "readyI": 0, "submitted": 3, "approved": 3, "downloaded": 3, "vetted": 3, "vettedV": 3, "vettedI": 0, "adVidAll": 812.99, "adVidSales": 1566.0, "adVidCnt": 20, "adImgAll": 0.0, "adImgSales": 0.0, "adImgCnt": 0, "adNewSpend": 129.31, "adNewSales": 218.0, "adNewCnt": 2, "imgCost": 0.0, "totCost": 63.39, "adAll": 812.99, "adSales": 1566.0, "activeDayCnt": 1, "adRoi": 1.93, "vidRoi": 1.93, "imgRoi": 0.0, "aiEff": 24.7, "allInRoi": 1.79, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "雷森", "alias": "", "dept": "MINISO运营中心 / 短视频运营部 / MINISO短视频组", "deptShort": "MINISO短视频组", "pos": "拍剪组长", "isAi": false, "vidCost": 152.55, "vidTasks": 28, "vidSucc": 28, "vidFail": 0, "vidNormal": 28, "vidSmart": 0, "vidBatch": 0, "imgCnt": 210, "imgCreation": 210, "imgWb": 0, "imgTool": 0, "ready": 238, "readyV": 28, "readyI": 210, "submitted": 81, "approved": 76, "downloaded": 16, "vetted": 16, "vettedV": 11, "vettedI": 5, "adVidAll": 132.36, "adVidSales": 467.0, "adVidCnt": 21, "adImgAll": 434.01, "adImgSales": 972.9799999999998, "adImgCnt": 58, "adNewSpend": 191.33, "adNewSales": 318.0, "adNewCnt": 8, "imgCost": 25.2, "totCost": 177.75, "adAll": 566.37, "adSales": 1439.98, "activeDayCnt": 6, "adRoi": 2.54, "vidRoi": 3.53, "imgRoi": 2.24, "aiEff": 8.1, "allInRoi": 1.94, "tag": "高耗低产排查", "tagCls": "red"}, {"name": "史言梦麟", "alias": "", "dept": "MINISO运营中心 / 商品卡运营组", "deptShort": "商品卡运营组", "pos": "运营助理", "isAi": false, "vidCost": 58.2, "vidTasks": 9, "vidSucc": 9, "vidFail": 0, "vidNormal": 9, "vidSmart": 0, "vidBatch": 0, "imgCnt": 509, "imgCreation": 509, "imgWb": 0, "imgTool": 0, "ready": 517, "readyV": 9, "readyI": 508, "submitted": 76, "approved": 74, "downloaded": 70, "vetted": 70, "vettedV": 6, "vettedI": 64, "adVidAll": 80.21, "adVidSales": 39.9, "adVidCnt": 15, "adImgAll": 300.63, "adImgSales": 1312.4000000000003, "adImgCnt": 63, "adNewSpend": 60.97, "adNewSales": 116.8, "adNewCnt": 3, "imgCost": 61.08, "totCost": 119.28, "adAll": 380.84, "adSales": 1352.3, "activeDayCnt": 5, "adRoi": 3.55, "vidRoi": 0.5, "imgRoi": 4.37, "aiEff": 11.3, "allInRoi": 2.7, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "杜艾佳", "alias": "", "dept": "项目孵化中心 / TME项目组", "deptShort": "TME项目组", "pos": "运营助理", "isAi": false, "vidCost": 0.0, "vidTasks": 0, "vidSucc": 0, "vidFail": 0, "vidNormal": 0, "vidSmart": 0, "vidBatch": 0, "imgCnt": 0, "imgCreation": 0, "imgWb": 0, "imgTool": 0, "ready": 0, "readyV": 0, "readyI": 0, "submitted": 0, "approved": 0, "downloaded": 0, "vetted": 0, "vettedV": 0, "vettedI": 0, "adVidAll": 0.0, "adVidSales": 0.0, "adVidCnt": 0, "adImgAll": 379.01, "adImgSales": 1344.5, "adImgCnt": 16, "adNewSpend": 0.0, "adNewSales": 0.0, "adNewCnt": 0, "imgCost": 0.0, "totCost": 0.0, "adAll": 379.01, "adSales": 1344.5, "activeDayCnt": 0, "adRoi": 3.55, "vidRoi": 0.0, "imgRoi": 3.55, "aiEff": null, "allInRoi": 3.55, "tag": "历史爆款长尾", "tagCls": "slate"}, {"name": "刘枫", "alias": "", "dept": "MINISO运营中心 / 短视频运营部 / MINISO短视频组", "deptShort": "MINISO短视频组", "pos": "拍剪助理", "isAi": false, "vidCost": 132.33, "vidTasks": 37, "vidSucc": 31, "vidFail": 6, "vidNormal": 22, "vidSmart": 15, "vidBatch": 0, "imgCnt": 159, "imgCreation": 159, "imgWb": 0, "imgTool": 0, "ready": 203, "readyV": 44, "readyI": 159, "submitted": 47, "approved": 45, "downloaded": 15, "vetted": 7, "vettedV": 5, "vettedI": 2, "adVidAll": 74.85, "adVidSales": 120.30000000000001, "adVidCnt": 12, "adImgAll": 346.06, "adImgSales": 1024.1, "adImgCnt": 53, "adNewSpend": 18.98, "adNewSales": 33.8, "adNewCnt": 7, "imgCost": 19.08, "totCost": 151.41, "adAll": 420.91, "adSales": 1144.4, "activeDayCnt": 6, "adRoi": 2.72, "vidRoi": 1.61, "imgRoi": 2.96, "aiEff": 7.6, "allInRoi": 2.0, "tag": "高耗低产排查", "tagCls": "red"}, {"name": "丁冬艳", "alias": "", "dept": "MINISO运营中心 / 短视频运营部 / MINISO短视频组", "deptShort": "MINISO短视频组", "pos": "拍剪助理", "isAi": false, "vidCost": 0.0, "vidTasks": 0, "vidSucc": 0, "vidFail": 0, "vidNormal": 0, "vidSmart": 0, "vidBatch": 0, "imgCnt": 0, "imgCreation": 0, "imgWb": 0, "imgTool": 0, "ready": 0, "readyV": 0, "readyI": 0, "submitted": 0, "approved": 0, "downloaded": 0, "vetted": 0, "vettedV": 0, "vettedI": 0, "adVidAll": 2.45, "adVidSales": 25.0, "adVidCnt": 4, "adImgAll": 316.68, "adImgSales": 1054.0, "adImgCnt": 84, "adNewSpend": 0.0, "adNewSales": 0.0, "adNewCnt": 0, "imgCost": 0.0, "totCost": 0.0, "adAll": 319.13, "adSales": 1079.0, "activeDayCnt": 0, "adRoi": 3.38, "vidRoi": 10.2, "imgRoi": 3.33, "aiEff": null, "allInRoi": 3.38, "tag": "历史爆款长尾", "tagCls": "slate"}, {"name": "余海婷", "alias": "", "dept": "MINISO运营中心 / 商品卡运营组", "deptShort": "商品卡运营组", "pos": "运营助理", "isAi": false, "vidCost": 83.76, "vidTasks": 21, "vidSucc": 21, "vidFail": 0, "vidNormal": 20, "vidSmart": 1, "vidBatch": 0, "imgCnt": 404, "imgCreation": 403, "imgWb": 0, "imgTool": 1, "ready": 426, "readyV": 22, "readyI": 404, "submitted": 11, "approved": 11, "downloaded": 1, "vetted": 1, "vettedV": 1, "vettedI": 0, "adVidAll": 34.71, "adVidSales": 0.0, "adVidCnt": 10, "adImgAll": 310.01, "adImgSales": 996.4999999999998, "adImgCnt": 41, "adNewSpend": 0.0, "adNewSales": 0.0, "adNewCnt": 0, "imgCost": 48.48, "totCost": 132.24, "adAll": 344.72, "adSales": 996.5, "activeDayCnt": 5, "adRoi": 2.89, "vidRoi": 0.0, "imgRoi": 3.21, "aiEff": 7.5, "allInRoi": 2.09, "tag": "高耗低产排查", "tagCls": "red"}, {"name": "陈晓霞", "alias": "", "dept": "MINISO运营中心 / 商品卡运营组", "deptShort": "商品卡运营组", "pos": "运营助理", "isAi": false, "vidCost": 39.41, "vidTasks": 21, "vidSucc": 21, "vidFail": 0, "vidNormal": 21, "vidSmart": 0, "vidBatch": 0, "imgCnt": 41, "imgCreation": 40, "imgWb": 1, "imgTool": 0, "ready": 62, "readyV": 21, "readyI": 41, "submitted": 29, "approved": 28, "downloaded": 26, "vetted": 26, "vettedV": 9, "vettedI": 17, "adVidAll": 72.97, "adVidSales": 158.9, "adVidCnt": 40, "adImgAll": 137.93, "adImgSales": 551.8, "adImgCnt": 33, "adNewSpend": 105.95, "adNewSales": 261.9, "adNewCnt": 4, "imgCost": 4.92, "totCost": 44.33, "adAll": 210.9, "adSales": 710.7, "activeDayCnt": 5, "adRoi": 3.37, "vidRoi": 2.18, "imgRoi": 4.0, "aiEff": 16.0, "allInRoi": 2.78, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "张议心", "alias": "ZYX", "dept": "MINISO运营中心 / 商品卡运营组", "deptShort": "商品卡运营组", "pos": "运营实习生", "isAi": false, "vidCost": 0.0, "vidTasks": 0, "vidSucc": 0, "vidFail": 0, "vidNormal": 0, "vidSmart": 0, "vidBatch": 0, "imgCnt": 0, "imgCreation": 0, "imgWb": 0, "imgTool": 0, "ready": 0, "readyV": 0, "readyI": 0, "submitted": 0, "approved": 0, "downloaded": 0, "vetted": 0, "vettedV": 0, "vettedI": 0, "adVidAll": 0.0, "adVidSales": 0.0, "adVidCnt": 0, "adImgAll": 242.06, "adImgSales": 690.3199999999999, "adImgCnt": 23, "adNewSpend": 0.0, "adNewSales": 0.0, "adNewCnt": 0, "imgCost": 0.0, "totCost": 0.0, "adAll": 242.06, "adSales": 690.32, "activeDayCnt": 0, "adRoi": 2.85, "vidRoi": 0.0, "imgRoi": 2.85, "aiEff": null, "allInRoi": 2.85, "tag": "历史爆款长尾", "tagCls": "slate"}, {"name": "谢江文", "alias": "", "dept": "MINISO运营中心 / 短视频运营部 / MINISO短视频组", "deptShort": "MINISO短视频组", "pos": "拍剪助理", "isAi": false, "vidCost": 0.0, "vidTasks": 0, "vidSucc": 0, "vidFail": 0, "vidNormal": 0, "vidSmart": 0, "vidBatch": 0, "imgCnt": 0, "imgCreation": 0, "imgWb": 0, "imgTool": 0, "ready": 0, "readyV": 0, "readyI": 0, "submitted": 0, "approved": 0, "downloaded": 0, "vetted": 0, "vettedV": 0, "vettedI": 0, "adVidAll": 3.89, "adVidSales": 0.0, "adVidCnt": 6, "adImgAll": 72.29, "adImgSales": 606.4, "adImgCnt": 4, "adNewSpend": 0.0, "adNewSales": 0.0, "adNewCnt": 0, "imgCost": 0.0, "totCost": 0.0, "adAll": 76.18, "adSales": 606.4, "activeDayCnt": 0, "adRoi": 7.96, "vidRoi": 0.0, "imgRoi": 8.39, "aiEff": null, "allInRoi": 7.96, "tag": "历史爆款长尾", "tagCls": "slate"}, {"name": "郭璐娜", "alias": "", "dept": "MINISO运营中心 / 短视频运营部 / MINISO短视频组", "deptShort": "MINISO短视频组", "pos": "短视频运营", "isAi": false, "vidCost": 0.0, "vidTasks": 0, "vidSucc": 0, "vidFail": 0, "vidNormal": 0, "vidSmart": 0, "vidBatch": 0, "imgCnt": 0, "imgCreation": 0, "imgWb": 0, "imgTool": 0, "ready": 0, "readyV": 0, "readyI": 0, "submitted": 0, "approved": 0, "downloaded": 0, "vetted": 0, "vettedV": 0, "vettedI": 0, "adVidAll": 266.36, "adVidSales": 580.0, "adVidCnt": 8, "adImgAll": 0.0, "adImgSales": 0.0, "adImgCnt": 0, "adNewSpend": 0.0, "adNewSales": 0.0, "adNewCnt": 0, "imgCost": 0.0, "totCost": 0.0, "adAll": 266.36, "adSales": 580.0, "activeDayCnt": 0, "adRoi": 2.18, "vidRoi": 2.18, "imgRoi": 0.0, "aiEff": null, "allInRoi": 2.18, "tag": "历史爆款长尾", "tagCls": "slate"}, {"name": "何梦娇", "alias": "", "dept": "MINISO运营中心 / 短视频组", "deptShort": "短视频组", "pos": "拍剪助理", "isAi": false, "vidCost": 0.0, "vidTasks": 0, "vidSucc": 0, "vidFail": 0, "vidNormal": 0, "vidSmart": 0, "vidBatch": 0, "imgCnt": 0, "imgCreation": 0, "imgWb": 0, "imgTool": 0, "ready": 0, "readyV": 0, "readyI": 0, "submitted": 0, "approved": 0, "downloaded": 0, "vetted": 0, "vettedV": 0, "vettedI": 0, "adVidAll": 14.81, "adVidSales": 94.5, "adVidCnt": 3, "adImgAll": 208.95, "adImgSales": 481.6599999999999, "adImgCnt": 56, "adNewSpend": 0.0, "adNewSales": 0.0, "adNewCnt": 0, "imgCost": 0.0, "totCost": 0.0, "adAll": 223.76, "adSales": 576.16, "activeDayCnt": 0, "adRoi": 2.57, "vidRoi": 6.38, "imgRoi": 2.31, "aiEff": null, "allInRoi": 2.57, "tag": "历史爆款长尾", "tagCls": "slate"}, {"name": "冯仁娇", "alias": "", "dept": "MINISO运营中心 / 短视频运营部 / MINISO短视频组", "deptShort": "MINISO短视频组", "pos": "拍剪专员", "isAi": false, "vidCost": 151.19, "vidTasks": 51, "vidSucc": 47, "vidFail": 4, "vidNormal": 9, "vidSmart": 42, "vidBatch": 0, "imgCnt": 8, "imgCreation": 8, "imgWb": 0, "imgTool": 0, "ready": 74, "readyV": 66, "readyI": 8, "submitted": 4, "approved": 4, "downloaded": 1, "vetted": 1, "vettedV": 1, "vettedI": 0, "adVidAll": 292.76, "adVidSales": 517.7, "adVidCnt": 17, "adImgAll": 14.71, "adImgSales": 37.4, "adImgCnt": 9, "adNewSpend": 3.86, "adNewSales": 0.0, "adNewCnt": 2, "imgCost": 0.96, "totCost": 152.15, "adAll": 307.47, "adSales": 555.1, "activeDayCnt": 5, "adRoi": 1.81, "vidRoi": 1.77, "imgRoi": 2.54, "aiEff": 3.6, "allInRoi": 1.21, "tag": "高耗低产排查", "tagCls": "red"}, {"name": "郑典", "alias": "", "dept": "MINISO运营中心 / 短视频运营部 / MINISO短视频组", "deptShort": "MINISO短视频组", "pos": "拍剪助理", "isAi": false, "vidCost": 179.76, "vidTasks": 29, "vidSucc": 29, "vidFail": 0, "vidNormal": 29, "vidSmart": 0, "vidBatch": 0, "imgCnt": 3, "imgCreation": 3, "imgWb": 0, "imgTool": 0, "ready": 32, "readyV": 29, "readyI": 3, "submitted": 3, "approved": 3, "downloaded": 3, "vetted": 3, "vettedV": 3, "vettedI": 0, "adVidAll": 117.4, "adVidSales": 470.0, "adVidCnt": 16, "adImgAll": 0.0, "adImgSales": 0.0, "adImgCnt": 0, "adNewSpend": 0.0, "adNewSales": 0.0, "adNewCnt": 0, "imgCost": 0.36, "totCost": 180.12, "adAll": 117.4, "adSales": 470.0, "activeDayCnt": 3, "adRoi": 4.0, "vidRoi": 4.0, "imgRoi": 0.0, "aiEff": 2.6, "allInRoi": 1.58, "tag": "高耗低产排查", "tagCls": "red"}, {"name": "李婷婷", "alias": "", "dept": "MINISO运营中心 / 商品卡运营组", "deptShort": "商品卡运营组", "pos": "运营专员", "isAi": false, "vidCost": 0.0, "vidTasks": 0, "vidSucc": 0, "vidFail": 0, "vidNormal": 0, "vidSmart": 0, "vidBatch": 0, "imgCnt": 0, "imgCreation": 0, "imgWb": 0, "imgTool": 0, "ready": 0, "readyV": 0, "readyI": 0, "submitted": 0, "approved": 0, "downloaded": 0, "vetted": 0, "vettedV": 0, "vettedI": 0, "adVidAll": 0.0, "adVidSales": 0.0, "adVidCnt": 0, "adImgAll": 164.39, "adImgSales": 451.79999999999995, "adImgCnt": 29, "adNewSpend": 0.0, "adNewSales": 0.0, "adNewCnt": 0, "imgCost": 0.0, "totCost": 0.0, "adAll": 164.39, "adSales": 451.8, "activeDayCnt": 0, "adRoi": 2.75, "vidRoi": 0.0, "imgRoi": 2.75, "aiEff": null, "allInRoi": 2.75, "tag": "历史爆款长尾", "tagCls": "slate"}, {"name": "李凤仪", "alias": "", "dept": "MINISO运营中心 / 商品卡运营组", "deptShort": "商品卡运营组", "pos": "运营实习生", "isAi": false, "vidCost": 98.44, "vidTasks": 32, "vidSucc": 27, "vidFail": 5, "vidNormal": 32, "vidSmart": 0, "vidBatch": 0, "imgCnt": 0, "imgCreation": 0, "imgWb": 0, "imgTool": 0, "ready": 27, "readyV": 27, "readyI": 0, "submitted": 10, "approved": 10, "downloaded": 10, "vetted": 10, "vettedV": 10, "vettedI": 0, "adVidAll": 337.51, "adVidSales": 421.5, "adVidCnt": 31, "adImgAll": 0.0, "adImgSales": 0.0, "adImgCnt": 0, "adNewSpend": 32.81, "adNewSales": 0.0, "adNewCnt": 1, "imgCost": 0.0, "totCost": 98.44, "adAll": 337.51, "adSales": 421.5, "activeDayCnt": 3, "adRoi": 1.25, "vidRoi": 1.25, "imgRoi": 0.0, "aiEff": 4.3, "allInRoi": 0.97, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "傅依婷", "alias": "", "dept": "MINISO运营中心 / 商品卡运营组", "deptShort": "商品卡运营组", "pos": "运营助理", "isAi": false, "vidCost": 0.0, "vidTasks": 0, "vidSucc": 0, "vidFail": 0, "vidNormal": 0, "vidSmart": 0, "vidBatch": 0, "imgCnt": 0, "imgCreation": 0, "imgWb": 0, "imgTool": 0, "ready": 0, "readyV": 0, "readyI": 0, "submitted": 0, "approved": 0, "downloaded": 0, "vetted": 0, "vettedV": 0, "vettedI": 0, "adVidAll": 0.0, "adVidSales": 0.0, "adVidCnt": 0, "adImgAll": 89.2, "adImgSales": 399.6, "adImgCnt": 28, "adNewSpend": 0.0, "adNewSales": 0.0, "adNewCnt": 0, "imgCost": 0.0, "totCost": 0.0, "adAll": 89.2, "adSales": 399.6, "activeDayCnt": 0, "adRoi": 4.48, "vidRoi": 0.0, "imgRoi": 4.48, "aiEff": null, "allInRoi": 4.48, "tag": "历史爆款长尾", "tagCls": "slate"}, {"name": "易江", "alias": "", "dept": "MINISO运营中心 / 短视频运营部 / MINISO短视频组", "deptShort": "MINISO短视频组", "pos": "短视频运营", "isAi": false, "vidCost": 16.91, "vidTasks": 2, "vidSucc": 2, "vidFail": 0, "vidNormal": 2, "vidSmart": 0, "vidBatch": 0, "imgCnt": 4, "imgCreation": 4, "imgWb": 0, "imgTool": 0, "ready": 6, "readyV": 2, "readyI": 4, "submitted": 0, "approved": 0, "downloaded": 3, "vetted": 0, "vettedV": 0, "vettedI": 0, "adVidAll": 78.67, "adVidSales": 243.59999999999997, "adVidCnt": 5, "adImgAll": 48.94, "adImgSales": 80.7, "adImgCnt": 14, "adNewSpend": 0.0, "adNewSales": 0.0, "adNewCnt": 0, "imgCost": 0.48, "totCost": 17.39, "adAll": 127.61, "adSales": 324.3, "activeDayCnt": 3, "adRoi": 2.54, "vidRoi": 3.1, "imgRoi": 1.65, "aiEff": 18.6, "allInRoi": 2.24, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "段心园", "alias": "", "dept": "MINISO运营中心 / 短视频运营部 / MINISO短视频组", "deptShort": "MINISO短视频组", "pos": "拍剪实习生", "isAi": false, "vidCost": 33.67, "vidTasks": 6, "vidSucc": 6, "vidFail": 0, "vidNormal": 6, "vidSmart": 0, "vidBatch": 0, "imgCnt": 15, "imgCreation": 15, "imgWb": 0, "imgTool": 0, "ready": 21, "readyV": 6, "readyI": 15, "submitted": 7, "approved": 7, "downloaded": 1, "vetted": 1, "vettedV": 1, "vettedI": 0, "adVidAll": 11.95, "adVidSales": 33.9, "adVidCnt": 3, "adImgAll": 22.62, "adImgSales": 239.7, "adImgCnt": 5, "adNewSpend": 0.0, "adNewSales": 0.0, "adNewCnt": 0, "imgCost": 1.8, "totCost": 35.47, "adAll": 34.57, "adSales": 273.6, "activeDayCnt": 2, "adRoi": 7.91, "vidRoi": 2.84, "imgRoi": 10.6, "aiEff": 7.7, "allInRoi": 3.91, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "易芯羽", "alias": "YXY", "dept": "MINISO运营中心 / 商品卡运营组", "deptShort": "商品卡运营组", "pos": "运营专员", "isAi": false, "vidCost": 69.19, "vidTasks": 14, "vidSucc": 14, "vidFail": 0, "vidNormal": 14, "vidSmart": 0, "vidBatch": 0, "imgCnt": 10, "imgCreation": 10, "imgWb": 0, "imgTool": 0, "ready": 29, "readyV": 19, "readyI": 10, "submitted": 13, "approved": 12, "downloaded": 15, "vetted": 11, "vettedV": 7, "vettedI": 4, "adVidAll": 123.06, "adVidSales": 224.5, "adVidCnt": 30, "adImgAll": 9.15, "adImgSales": 42.9, "adImgCnt": 12, "adNewSpend": 50.02, "adNewSales": 122.8, "adNewCnt": 4, "imgCost": 1.2, "totCost": 70.39, "adAll": 132.21, "adSales": 267.4, "activeDayCnt": 5, "adRoi": 2.02, "vidRoi": 1.82, "imgRoi": 4.69, "aiEff": 3.8, "allInRoi": 1.32, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "杨旸", "alias": "", "dept": "MINISO运营中心 / 短视频运营部 / 孵化中心短视频组", "deptShort": "孵化中心短视频组", "pos": "短视频运营", "isAi": false, "vidCost": 26.87, "vidTasks": 9, "vidSucc": 9, "vidFail": 0, "vidNormal": 9, "vidSmart": 0, "vidBatch": 0, "imgCnt": 0, "imgCreation": 0, "imgWb": 0, "imgTool": 0, "ready": 11, "readyV": 11, "readyI": 0, "submitted": 0, "approved": 0, "downloaded": 4, "vetted": 0, "vettedV": 0, "vettedI": 0, "adVidAll": 0.0, "adVidSales": 0.0, "adVidCnt": 0, "adImgAll": 57.82, "adImgSales": 118.5, "adImgCnt": 25, "adNewSpend": 0.0, "adNewSales": 0.0, "adNewCnt": 0, "imgCost": 0.0, "totCost": 26.87, "adAll": 57.82, "adSales": 118.5, "activeDayCnt": 2, "adRoi": 2.05, "vidRoi": 0.0, "imgRoi": 2.05, "aiEff": 4.4, "allInRoi": 1.4, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "鲜汶烨", "alias": "", "dept": "MINISO运营中心 / 短视频运营部 / 孵化中心短视频组", "deptShort": "孵化中心短视频组", "pos": "拍剪助理", "isAi": false, "vidCost": 6.19, "vidTasks": 5, "vidSucc": 5, "vidFail": 0, "vidNormal": 5, "vidSmart": 0, "vidBatch": 0, "imgCnt": 20, "imgCreation": 20, "imgWb": 0, "imgTool": 0, "ready": 29, "readyV": 9, "readyI": 20, "submitted": 4, "approved": 3, "downloaded": 5, "vetted": 1, "vettedV": 1, "vettedI": 0, "adVidAll": 6.95, "adVidSales": 0.0, "adVidCnt": 5, "adImgAll": 21.52, "adImgSales": 73.1, "adImgCnt": 2, "adNewSpend": 0.0, "adNewSales": 0.0, "adNewCnt": 0, "imgCost": 2.4, "totCost": 8.59, "adAll": 28.47, "adSales": 73.1, "activeDayCnt": 3, "adRoi": 2.57, "vidRoi": 0.0, "imgRoi": 3.4, "aiEff": 8.5, "allInRoi": 1.97, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "杨涵", "alias": "", "dept": "MINISO运营中心 / 短视频组", "deptShort": "短视频组", "pos": "拍剪专员", "isAi": false, "vidCost": 0.0, "vidTasks": 0, "vidSucc": 0, "vidFail": 0, "vidNormal": 0, "vidSmart": 0, "vidBatch": 0, "imgCnt": 0, "imgCreation": 0, "imgWb": 0, "imgTool": 0, "ready": 0, "readyV": 0, "readyI": 0, "submitted": 0, "approved": 0, "downloaded": 0, "vetted": 0, "vettedV": 0, "vettedI": 0, "adVidAll": 0.0, "adVidSales": 0.0, "adVidCnt": 0, "adImgAll": 33.86, "adImgSales": 70.6, "adImgCnt": 7, "adNewSpend": 0.0, "adNewSales": 0.0, "adNewCnt": 0, "imgCost": 0.0, "totCost": 0.0, "adAll": 33.86, "adSales": 70.6, "activeDayCnt": 0, "adRoi": 2.09, "vidRoi": 0.0, "imgRoi": 2.09, "aiEff": null, "allInRoi": 2.09, "tag": "历史爆款长尾", "tagCls": "slate"}, {"name": "耿娅", "alias": "", "dept": "MINISO运营中心 / 短视频运营部 / 孵化中心短视频组", "deptShort": "孵化中心短视频组", "pos": "拍剪助理", "isAi": false, "vidCost": 4.39, "vidTasks": 3, "vidSucc": 3, "vidFail": 0, "vidNormal": 3, "vidSmart": 0, "vidBatch": 0, "imgCnt": 29, "imgCreation": 29, "imgWb": 0, "imgTool": 0, "ready": 32, "readyV": 3, "readyI": 29, "submitted": 0, "approved": 0, "downloaded": 1, "vetted": 0, "vettedV": 0, "vettedI": 0, "adVidAll": 0.0, "adVidSales": 0.0, "adVidCnt": 0, "adImgAll": 7.38, "adImgSales": 33.9, "adImgCnt": 5, "adNewSpend": 0.0, "adNewSales": 0.0, "adNewCnt": 0, "imgCost": 3.48, "totCost": 7.87, "adAll": 7.38, "adSales": 33.9, "activeDayCnt": 3, "adRoi": 4.59, "vidRoi": 0.0, "imgRoi": 4.59, "aiEff": 4.3, "allInRoi": 2.22, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "邵艳", "alias": "", "dept": "MINISO运营中心 / 短视频运营部 / MINISO短视频组", "deptShort": "MINISO短视频组", "pos": "运营助理", "isAi": false, "vidCost": 14.03, "vidTasks": 5, "vidSucc": 5, "vidFail": 0, "vidNormal": 0, "vidSmart": 5, "vidBatch": 0, "imgCnt": 84, "imgCreation": 84, "imgWb": 0, "imgTool": 0, "ready": 91, "readyV": 7, "readyI": 84, "submitted": 17, "approved": 15, "downloaded": 0, "vetted": 0, "vettedV": 0, "vettedI": 0, "adVidAll": 0.0, "adVidSales": 0.0, "adVidCnt": 0, "adImgAll": 2.24, "adImgSales": 16.9, "adImgCnt": 5, "adNewSpend": 0.52, "adNewSales": 0.0, "adNewCnt": 1, "imgCost": 10.08, "totCost": 24.11, "adAll": 2.24, "adSales": 16.9, "activeDayCnt": 3, "adRoi": 7.54, "vidRoi": 0.0, "imgRoi": 7.54, "aiEff": 0.7, "allInRoi": 0.64, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "吴学林", "alias": "", "dept": "小羲传媒运营中心 / MCN短视频运营部", "deptShort": "MCN短视频运营部", "pos": "AI编导", "isAi": false, "vidCost": 610.91, "vidTasks": 113, "vidSucc": 113, "vidFail": 0, "vidNormal": 86, "vidSmart": 27, "vidBatch": 0, "imgCnt": 0, "imgCreation": 0, "imgWb": 0, "imgTool": 0, "ready": 118, "readyV": 118, "readyI": 0, "submitted": 0, "approved": 0, "downloaded": 36, "vetted": 0, "vettedV": 0, "vettedI": 0, "adVidAll": 0.0, "adVidSales": 0.0, "adVidCnt": 0, "adImgAll": 0.0, "adImgSales": 0.0, "adImgCnt": 0, "adNewSpend": 0.0, "adNewSales": 0.0, "adNewCnt": 0, "imgCost": 0.0, "totCost": 610.91, "adAll": 0.0, "adSales": 0.0, "activeDayCnt": 4, "adRoi": 0.0, "vidRoi": 0.0, "imgRoi": 0.0, "aiEff": 0.0, "allInRoi": 0.0, "tag": "疑似归因漏标", "tagCls": "purple"}, {"name": "冉雨婷", "alias": "", "dept": "MINISO运营中心 / 短视频运营部 / 孵化中心短视频组", "deptShort": "孵化中心短视频组", "pos": "拍剪助理", "isAi": false, "vidCost": 230.69, "vidTasks": 95, "vidSucc": 95, "vidFail": 0, "vidNormal": 0, "vidSmart": 95, "vidBatch": 0, "imgCnt": 222, "imgCreation": 222, "imgWb": 0, "imgTool": 0, "ready": 339, "readyV": 117, "readyI": 222, "submitted": 34, "approved": 34, "downloaded": 0, "vetted": 0, "vettedV": 0, "vettedI": 0, "adVidAll": 0.0, "adVidSales": 0.0, "adVidCnt": 0, "adImgAll": 0.0, "adImgSales": 0.0, "adImgCnt": 0, "adNewSpend": 0.0, "adNewSales": 0.0, "adNewCnt": 0, "imgCost": 26.64, "totCost": 257.33, "adAll": 0.0, "adSales": 0.0, "activeDayCnt": 6, "adRoi": 0.0, "vidRoi": 0.0, "imgRoi": 0.0, "aiEff": 0.0, "allInRoi": 0.0, "tag": "疑似归因漏标", "tagCls": "purple"}, {"name": "王晓清", "alias": "", "dept": "MINISO运营中心 / 短视频运营部 / 孵化中心短视频组", "deptShort": "孵化中心短视频组", "pos": "拍剪组长", "isAi": false, "vidCost": 235.63, "vidTasks": 75, "vidSucc": 74, "vidFail": 1, "vidNormal": 30, "vidSmart": 45, "vidBatch": 0, "imgCnt": 75, "imgCreation": 75, "imgWb": 0, "imgTool": 0, "ready": 161, "readyV": 86, "readyI": 75, "submitted": 0, "approved": 0, "downloaded": 12, "vetted": 0, "vettedV": 0, "vettedI": 0, "adVidAll": 0.0, "adVidSales": 0.0, "adVidCnt": 0, "adImgAll": 0.0, "adImgSales": 0.0, "adImgCnt": 0, "adNewSpend": 0.0, "adNewSales": 0.0, "adNewCnt": 0, "imgCost": 9.0, "totCost": 244.63, "adAll": 0.0, "adSales": 0.0, "activeDayCnt": 6, "adRoi": 0.0, "vidRoi": 0.0, "imgRoi": 0.0, "aiEff": 0.0, "allInRoi": 0.0, "tag": "疑似归因漏标", "tagCls": "purple"}, {"name": "向梅", "alias": "", "dept": "项目孵化中心 / 茶颜悦色项目组", "deptShort": "茶颜悦色项目组", "pos": "运营助理", "isAi": false, "vidCost": 102.88, "vidTasks": 19, "vidSucc": 19, "vidFail": 0, "vidNormal": 19, "vidSmart": 0, "vidBatch": 0, "imgCnt": 50, "imgCreation": 41, "imgWb": 8, "imgTool": 1, "ready": 72, "readyV": 22, "readyI": 50, "submitted": 14, "approved": 13, "downloaded": 16, "vetted": 12, "vettedV": 12, "vettedI": 0, "adVidAll": 0.0, "adVidSales": 0.0, "adVidCnt": 0, "adImgAll": 0.0, "adImgSales": 0.0, "adImgCnt": 0, "adNewSpend": 0.0, "adNewSales": 0.0, "adNewCnt": 0, "imgCost": 6.0, "totCost": 108.88, "adAll": 0.0, "adSales": 0.0, "activeDayCnt": 4, "adRoi": 0.0, "vidRoi": 0.0, "imgRoi": 0.0, "aiEff": 0.0, "allInRoi": 0.0, "tag": "高耗低产排查", "tagCls": "red"}, {"name": "李思晨", "alias": "", "dept": "MINISO运营中心 / 短视频运营部 / 孵化中心短视频组", "deptShort": "孵化中心短视频组", "pos": "拍剪助理", "isAi": false, "vidCost": 99.59, "vidTasks": 41, "vidSucc": 41, "vidFail": 0, "vidNormal": 39, "vidSmart": 2, "vidBatch": 0, "imgCnt": 22, "imgCreation": 22, "imgWb": 0, "imgTool": 0, "ready": 64, "readyV": 42, "readyI": 22, "submitted": 15, "approved": 12, "downloaded": 3, "vetted": 3, "vettedV": 3, "vettedI": 0, "adVidAll": 0.0, "adVidSales": 0.0, "adVidCnt": 0, "adImgAll": 0.0, "adImgSales": 0.0, "adImgCnt": 0, "adNewSpend": 0.0, "adNewSales": 0.0, "adNewCnt": 0, "imgCost": 2.64, "totCost": 102.23, "adAll": 0.0, "adSales": 0.0, "activeDayCnt": 3, "adRoi": 0.0, "vidRoi": 0.0, "imgRoi": 0.0, "aiEff": 0.0, "allInRoi": 0.0, "tag": "高耗低产排查", "tagCls": "red"}, {"name": "邓梦雅", "alias": "", "dept": "MINISO运营中心 / 短视频运营部 / MINISO短视频组", "deptShort": "MINISO短视频组", "pos": "拍剪助理", "isAi": false, "vidCost": 72.32, "vidTasks": 15, "vidSucc": 15, "vidFail": 0, "vidNormal": 15, "vidSmart": 0, "vidBatch": 0, "imgCnt": 3, "imgCreation": 3, "imgWb": 0, "imgTool": 0, "ready": 18, "readyV": 15, "readyI": 3, "submitted": 3, "approved": 3, "downloaded": 2, "vetted": 2, "vettedV": 2, "vettedI": 0, "adVidAll": 13.69, "adVidSales": 0.0, "adVidCnt": 4, "adImgAll": 0.0, "adImgSales": 0.0, "adImgCnt": 0, "adNewSpend": 0.0, "adNewSales": 0.0, "adNewCnt": 0, "imgCost": 0.36, "totCost": 72.68, "adAll": 13.69, "adSales": 0.0, "activeDayCnt": 2, "adRoi": 0.0, "vidRoi": 0.0, "imgRoi": 0.0, "aiEff": 0.0, "allInRoi": 0.0, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "高海迪", "alias": "", "dept": "小羲传媒运营中心", "deptShort": "小羲传媒运营中心", "pos": "部门高级经理", "isAi": false, "vidCost": 47.5, "vidTasks": 15, "vidSucc": 15, "vidFail": 0, "vidNormal": 0, "vidSmart": 15, "vidBatch": 0, "imgCnt": 0, "imgCreation": 0, "imgWb": 0, "imgTool": 0, "ready": 17, "readyV": 17, "readyI": 0, "submitted": 0, "approved": 0, "downloaded": 0, "vetted": 0, "vettedV": 0, "vettedI": 0, "adVidAll": 0.0, "adVidSales": 0.0, "adVidCnt": 0, "adImgAll": 0.0, "adImgSales": 0.0, "adImgCnt": 0, "adNewSpend": 0.0, "adNewSales": 0.0, "adNewCnt": 0, "imgCost": 0.0, "totCost": 47.5, "adAll": 0.0, "adSales": 0.0, "activeDayCnt": 1, "adRoi": 0.0, "vidRoi": 0.0, "imgRoi": 0.0, "aiEff": 0.0, "allInRoi": 0.0, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "雷裕婷", "alias": "", "dept": "MINISO运营中心 / 短视频运营部 / 孵化中心短视频组", "deptShort": "孵化中心短视频组", "pos": "拍剪助理", "isAi": false, "vidCost": 45.58, "vidTasks": 22, "vidSucc": 22, "vidFail": 0, "vidNormal": 22, "vidSmart": 0, "vidBatch": 0, "imgCnt": 5, "imgCreation": 5, "imgWb": 0, "imgTool": 0, "ready": 27, "readyV": 22, "readyI": 5, "submitted": 5, "approved": 5, "downloaded": 4, "vetted": 4, "vettedV": 4, "vettedI": 0, "adVidAll": 0.0, "adVidSales": 0.0, "adVidCnt": 0, "adImgAll": 0.0, "adImgSales": 0.0, "adImgCnt": 0, "adNewSpend": 0.0, "adNewSales": 0.0, "adNewCnt": 0, "imgCost": 0.6, "totCost": 46.18, "adAll": 0.0, "adSales": 0.0, "activeDayCnt": 4, "adRoi": 0.0, "vidRoi": 0.0, "imgRoi": 0.0, "aiEff": 0.0, "allInRoi": 0.0, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "李琴", "alias": "", "dept": "MINISO运营中心 / 短视频运营部 / 孵化中心短视频组", "deptShort": "孵化中心短视频组", "pos": "拍剪助理", "isAi": false, "vidCost": 29.1, "vidTasks": 7, "vidSucc": 7, "vidFail": 0, "vidNormal": 7, "vidSmart": 0, "vidBatch": 0, "imgCnt": 0, "imgCreation": 0, "imgWb": 0, "imgTool": 0, "ready": 8, "readyV": 8, "readyI": 0, "submitted": 0, "approved": 0, "downloaded": 1, "vetted": 0, "vettedV": 0, "vettedI": 0, "adVidAll": 0.0, "adVidSales": 0.0, "adVidCnt": 0, "adImgAll": 0.0, "adImgSales": 0.0, "adImgCnt": 0, "adNewSpend": 0.0, "adNewSales": 0.0, "adNewCnt": 0, "imgCost": 0.0, "totCost": 29.1, "adAll": 0.0, "adSales": 0.0, "activeDayCnt": 3, "adRoi": 0.0, "vidRoi": 0.0, "imgRoi": 0.0, "aiEff": 0.0, "allInRoi": 0.0, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "熊安娜", "alias": "", "dept": "MINISO运营中心 / 跨境运营组", "deptShort": "跨境运营组", "pos": "运营助理", "isAi": false, "vidCost": 0.0, "vidTasks": 0, "vidSucc": 0, "vidFail": 0, "vidNormal": 0, "vidSmart": 0, "vidBatch": 0, "imgCnt": 62, "imgCreation": 47, "imgWb": 15, "imgTool": 0, "ready": 56, "readyV": 0, "readyI": 56, "submitted": 0, "approved": 0, "downloaded": 0, "vetted": 0, "vettedV": 0, "vettedI": 0, "adVidAll": 0.0, "adVidSales": 0.0, "adVidCnt": 0, "adImgAll": 0.0, "adImgSales": 0.0, "adImgCnt": 0, "adNewSpend": 0.0, "adNewSales": 0.0, "adNewCnt": 0, "imgCost": 7.44, "totCost": 7.44, "adAll": 0.0, "adSales": 0.0, "activeDayCnt": 5, "adRoi": 0.0, "vidRoi": 0.0, "imgRoi": 0.0, "aiEff": 0.0, "allInRoi": 0.0, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "牛颖涵", "alias": "", "dept": "设计公司 / 设计组", "deptShort": "设计组", "pos": "初级设计师", "isAi": false, "vidCost": 0.0, "vidTasks": 0, "vidSucc": 0, "vidFail": 0, "vidNormal": 0, "vidSmart": 0, "vidBatch": 0, "imgCnt": 38, "imgCreation": 0, "imgWb": 38, "imgTool": 0, "ready": 38, "readyV": 0, "readyI": 38, "submitted": 0, "approved": 0, "downloaded": 0, "vetted": 0, "vettedV": 0, "vettedI": 0, "adVidAll": 0.0, "adVidSales": 0.0, "adVidCnt": 0, "adImgAll": 0.0, "adImgSales": 0.0, "adImgCnt": 0, "adNewSpend": 0.0, "adNewSales": 0.0, "adNewCnt": 0, "imgCost": 4.56, "totCost": 4.56, "adAll": 0.0, "adSales": 0.0, "activeDayCnt": 5, "adRoi": 0.0, "vidRoi": 0.0, "imgRoi": 0.0, "aiEff": 0.0, "allInRoi": 0.0, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "熊小青", "alias": "", "dept": "MINISO运营中心 / 短视频运营部 / MINISO短视频组", "deptShort": "MINISO短视频组", "pos": "短视频运营", "isAi": false, "vidCost": 4.32, "vidTasks": 2, "vidSucc": 2, "vidFail": 0, "vidNormal": 2, "vidSmart": 0, "vidBatch": 0, "imgCnt": 0, "imgCreation": 0, "imgWb": 0, "imgTool": 0, "ready": 2, "readyV": 2, "readyI": 0, "submitted": 0, "approved": 0, "downloaded": 1, "vetted": 0, "vettedV": 0, "vettedI": 0, "adVidAll": 2.83, "adVidSales": 0.0, "adVidCnt": 5, "adImgAll": 0.0, "adImgSales": 0.0, "adImgCnt": 0, "adNewSpend": 0.0, "adNewSales": 0.0, "adNewCnt": 0, "imgCost": 0.0, "totCost": 4.32, "adAll": 2.83, "adSales": 0.0, "activeDayCnt": 2, "adRoi": 0.0, "vidRoi": 0.0, "imgRoi": 0.0, "aiEff": 0.0, "allInRoi": 0.0, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "马利洋", "alias": "", "dept": "设计公司 / 设计组", "deptShort": "设计组", "pos": "初级设计师", "isAi": false, "vidCost": 0.0, "vidTasks": 0, "vidSucc": 0, "vidFail": 0, "vidNormal": 0, "vidSmart": 0, "vidBatch": 0, "imgCnt": 36, "imgCreation": 0, "imgWb": 36, "imgTool": 0, "ready": 36, "readyV": 0, "readyI": 36, "submitted": 0, "approved": 0, "downloaded": 0, "vetted": 0, "vettedV": 0, "vettedI": 0, "adVidAll": 0.0, "adVidSales": 0.0, "adVidCnt": 0, "adImgAll": 0.0, "adImgSales": 0.0, "adImgCnt": 0, "adNewSpend": 0.0, "adNewSales": 0.0, "adNewCnt": 0, "imgCost": 4.32, "totCost": 4.32, "adAll": 0.0, "adSales": 0.0, "activeDayCnt": 3, "adRoi": 0.0, "vidRoi": 0.0, "imgRoi": 0.0, "aiEff": 0.0, "allInRoi": 0.0, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "孙秀萱", "alias": "", "dept": "MINISO运营中心 / 跨境运营组", "deptShort": "跨境运营组", "pos": "运营专员", "isAi": false, "vidCost": 0.0, "vidTasks": 0, "vidSucc": 0, "vidFail": 0, "vidNormal": 0, "vidSmart": 0, "vidBatch": 0, "imgCnt": 25, "imgCreation": 25, "imgWb": 0, "imgTool": 0, "ready": 44, "readyV": 0, "readyI": 44, "submitted": 0, "approved": 0, "downloaded": 18, "vetted": 0, "vettedV": 0, "vettedI": 0, "adVidAll": 0.0, "adVidSales": 0.0, "adVidCnt": 0, "adImgAll": 0.45, "adImgSales": 0.0, "adImgCnt": 1, "adNewSpend": 0.0, "adNewSales": 0.0, "adNewCnt": 0, "imgCost": 3.0, "totCost": 3.0, "adAll": 0.45, "adSales": 0.0, "activeDayCnt": 3, "adRoi": 0.0, "vidRoi": 0.0, "imgRoi": 0.0, "aiEff": 0.0, "allInRoi": 0.0, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "李恩雨", "alias": "", "dept": "MINISO运营中心 / 短视频运营部 / MINISO短视频组", "deptShort": "MINISO短视频组", "pos": "拍剪助理", "isAi": false, "vidCost": 2.95, "vidTasks": 1, "vidSucc": 1, "vidFail": 0, "vidNormal": 1, "vidSmart": 0, "vidBatch": 0, "imgCnt": 0, "imgCreation": 0, "imgWb": 0, "imgTool": 0, "ready": 1, "readyV": 1, "readyI": 0, "submitted": 1, "approved": 1, "downloaded": 1, "vetted": 1, "vettedV": 1, "vettedI": 0, "adVidAll": 3.43, "adVidSales": 0.0, "adVidCnt": 9, "adImgAll": 0.41, "adImgSales": 0.0, "adImgCnt": 1, "adNewSpend": 0.0, "adNewSales": 0.0, "adNewCnt": 0, "imgCost": 0.0, "totCost": 2.95, "adAll": 3.84, "adSales": 0.0, "activeDayCnt": 1, "adRoi": 0.0, "vidRoi": 0.0, "imgRoi": 0.0, "aiEff": 0.0, "allInRoi": 0.0, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "杨欣意", "alias": "", "dept": "MINISO运营中心 / 短视频运营部 / MINISO短视频组", "deptShort": "MINISO短视频组", "pos": "拍剪实习生", "isAi": false, "vidCost": 0.0, "vidTasks": 0, "vidSucc": 0, "vidFail": 0, "vidNormal": 0, "vidSmart": 0, "vidBatch": 0, "imgCnt": 21, "imgCreation": 21, "imgWb": 0, "imgTool": 0, "ready": 17, "readyV": 0, "readyI": 17, "submitted": 8, "approved": 7, "downloaded": 0, "vetted": 0, "vettedV": 0, "vettedI": 0, "adVidAll": 0.0, "adVidSales": 0.0, "adVidCnt": 0, "adImgAll": 0.0, "adImgSales": 0.0, "adImgCnt": 0, "adNewSpend": 0.0, "adNewSales": 0.0, "adNewCnt": 0, "imgCost": 2.52, "totCost": 2.52, "adAll": 0.0, "adSales": 0.0, "activeDayCnt": 2, "adRoi": 0.0, "vidRoi": 0.0, "imgRoi": 0.0, "aiEff": 0.0, "allInRoi": 0.0, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "梁芯艺", "alias": "", "dept": "项目孵化中心 / TME项目组", "deptShort": "TME项目组", "pos": "运营专员", "isAi": false, "vidCost": 0.0, "vidTasks": 0, "vidSucc": 0, "vidFail": 0, "vidNormal": 0, "vidSmart": 0, "vidBatch": 0, "imgCnt": 4, "imgCreation": 4, "imgWb": 0, "imgTool": 0, "ready": 4, "readyV": 0, "readyI": 4, "submitted": 0, "approved": 0, "downloaded": 0, "vetted": 0, "vettedV": 0, "vettedI": 0, "adVidAll": 0.0, "adVidSales": 0.0, "adVidCnt": 0, "adImgAll": 0.0, "adImgSales": 0.0, "adImgCnt": 0, "adNewSpend": 0.0, "adNewSales": 0.0, "adNewCnt": 0, "imgCost": 0.48, "totCost": 0.48, "adAll": 0.0, "adSales": 0.0, "activeDayCnt": 1, "adRoi": 0.0, "vidRoi": 0.0, "imgRoi": 0.0, "aiEff": 0.0, "allInRoi": 0.0, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "刘莉", "alias": "", "dept": "设计公司 / 设计组", "deptShort": "设计组", "pos": "初级设计师", "isAi": false, "vidCost": 0.0, "vidTasks": 0, "vidSucc": 0, "vidFail": 0, "vidNormal": 0, "vidSmart": 0, "vidBatch": 0, "imgCnt": 4, "imgCreation": 0, "imgWb": 4, "imgTool": 0, "ready": 4, "readyV": 0, "readyI": 4, "submitted": 0, "approved": 0, "downloaded": 0, "vetted": 0, "vettedV": 0, "vettedI": 0, "adVidAll": 0.0, "adVidSales": 0.0, "adVidCnt": 0, "adImgAll": 0.0, "adImgSales": 0.0, "adImgCnt": 0, "adNewSpend": 0.0, "adNewSales": 0.0, "adNewCnt": 0, "imgCost": 0.48, "totCost": 0.48, "adAll": 0.0, "adSales": 0.0, "activeDayCnt": 2, "adRoi": 0.0, "vidRoi": 0.0, "imgRoi": 0.0, "aiEff": 0.0, "allInRoi": 0.0, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "宁新新", "alias": "", "dept": "设计公司 / 设计组", "deptShort": "设计组", "pos": "初级设计师", "isAi": false, "vidCost": 0.0, "vidTasks": 0, "vidSucc": 0, "vidFail": 0, "vidNormal": 0, "vidSmart": 0, "vidBatch": 0, "imgCnt": 3, "imgCreation": 3, "imgWb": 0, "imgTool": 0, "ready": 3, "readyV": 0, "readyI": 3, "submitted": 0, "approved": 0, "downloaded": 0, "vetted": 0, "vettedV": 0, "vettedI": 0, "adVidAll": 0.0, "adVidSales": 0.0, "adVidCnt": 0, "adImgAll": 0.0, "adImgSales": 0.0, "adImgCnt": 0, "adNewSpend": 0.0, "adNewSales": 0.0, "adNewCnt": 0, "imgCost": 0.36, "totCost": 0.36, "adAll": 0.0, "adSales": 0.0, "activeDayCnt": 2, "adRoi": 0.0, "vidRoi": 0.0, "imgRoi": 0.0, "aiEff": 0.0, "allInRoi": 0.0, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "李嘉亮", "alias": "", "dept": "MINISO运营中心 / 跨境运营组", "deptShort": "跨境运营组", "pos": "品类运营经理", "isAi": false, "vidCost": 0.0, "vidTasks": 0, "vidSucc": 0, "vidFail": 0, "vidNormal": 0, "vidSmart": 0, "vidBatch": 0, "imgCnt": 1, "imgCreation": 0, "imgWb": 1, "imgTool": 0, "ready": 1, "readyV": 0, "readyI": 1, "submitted": 0, "approved": 0, "downloaded": 0, "vetted": 0, "vettedV": 0, "vettedI": 0, "adVidAll": 0.0, "adVidSales": 0.0, "adVidCnt": 0, "adImgAll": 0.0, "adImgSales": 0.0, "adImgCnt": 0, "adNewSpend": 0.0, "adNewSales": 0.0, "adNewCnt": 0, "imgCost": 0.12, "totCost": 0.12, "adAll": 0.0, "adSales": 0.0, "activeDayCnt": 1, "adRoi": 0.0, "vidRoi": 0.0, "imgRoi": 0.0, "aiEff": 0.0, "allInRoi": 0.0, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "黄宇兰", "alias": "", "dept": "经销运营中心 / 跨境经销运营组", "deptShort": "跨境经销运营组", "pos": "运营专员", "isAi": false, "vidCost": 0.0, "vidTasks": 0, "vidSucc": 0, "vidFail": 0, "vidNormal": 0, "vidSmart": 0, "vidBatch": 0, "imgCnt": 1, "imgCreation": 0, "imgWb": 1, "imgTool": 0, "ready": 1, "readyV": 0, "readyI": 1, "submitted": 0, "approved": 0, "downloaded": 0, "vetted": 0, "vettedV": 0, "vettedI": 0, "adVidAll": 0.0, "adVidSales": 0.0, "adVidCnt": 0, "adImgAll": 0.0, "adImgSales": 0.0, "adImgCnt": 0, "adNewSpend": 0.0, "adNewSales": 0.0, "adNewCnt": 0, "imgCost": 0.12, "totCost": 0.12, "adAll": 0.0, "adSales": 0.0, "activeDayCnt": 1, "adRoi": 0.0, "vidRoi": 0.0, "imgRoi": 0.0, "aiEff": 0.0, "allInRoi": 0.0, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "王辛灵", "alias": "", "dept": "经销运营中心 / 短视频组", "deptShort": "短视频组", "pos": "拍剪专员", "isAi": false, "vidCost": 0.0, "vidTasks": 9, "vidSucc": 9, "vidFail": 0, "vidNormal": 9, "vidSmart": 0, "vidBatch": 0, "imgCnt": 0, "imgCreation": 0, "imgWb": 0, "imgTool": 0, "ready": 12, "readyV": 12, "readyI": 0, "submitted": 5, "approved": 5, "downloaded": 7, "vetted": 4, "vettedV": 4, "vettedI": 0, "adVidAll": 0.0, "adVidSales": 0.0, "adVidCnt": 0, "adImgAll": 0.0, "adImgSales": 0.0, "adImgCnt": 0, "adNewSpend": 0.0, "adNewSales": 0.0, "adNewCnt": 0, "imgCost": 0.0, "totCost": 0.0, "adAll": 0.0, "adSales": 0.0, "activeDayCnt": 2, "adRoi": 0.0, "vidRoi": 0.0, "imgRoi": 0.0, "aiEff": null, "allInRoi": 0.0, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "张雅", "alias": "", "dept": "经销运营中心 / 短视频组", "deptShort": "短视频组", "pos": "拍剪组长", "isAi": false, "vidCost": 0.0, "vidTasks": 0, "vidSucc": 0, "vidFail": 0, "vidNormal": 0, "vidSmart": 0, "vidBatch": 0, "imgCnt": 0, "imgCreation": 0, "imgWb": 0, "imgTool": 0, "ready": 1, "readyV": 1, "readyI": 0, "submitted": 0, "approved": 0, "downloaded": 0, "vetted": 0, "vettedV": 0, "vettedI": 0, "adVidAll": 0.0, "adVidSales": 0.0, "adVidCnt": 0, "adImgAll": 0.0, "adImgSales": 0.0, "adImgCnt": 0, "adNewSpend": 0.0, "adNewSales": 0.0, "adNewCnt": 0, "imgCost": 0.0, "totCost": 0.0, "adAll": 0.0, "adSales": 0.0, "activeDayCnt": 0, "adRoi": 0.0, "vidRoi": 0.0, "imgRoi": 0.0, "aiEff": null, "allInRoi": 0.0, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "周劲", "alias": "", "dept": "MINISO运营中心 / 毛绒品类运营", "deptShort": "毛绒品类运营", "pos": "品类运营经理", "isAi": false, "vidCost": 0.0, "vidTasks": 0, "vidSucc": 0, "vidFail": 0, "vidNormal": 0, "vidSmart": 0, "vidBatch": 0, "imgCnt": 0, "imgCreation": 0, "imgWb": 0, "imgTool": 0, "ready": 0, "readyV": 0, "readyI": 0, "submitted": 0, "approved": 0, "downloaded": 0, "vetted": 0, "vettedV": 0, "vettedI": 0, "adVidAll": 5.17, "adVidSales": 0.0, "adVidCnt": 2, "adImgAll": 0.0, "adImgSales": 0.0, "adImgCnt": 0, "adNewSpend": 0.0, "adNewSales": 0.0, "adNewCnt": 0, "imgCost": 0.0, "totCost": 0.0, "adAll": 5.17, "adSales": 0.0, "activeDayCnt": 0, "adRoi": 0.0, "vidRoi": 0.0, "imgRoi": 0.0, "aiEff": null, "allInRoi": 0.0, "tag": "历史爆款长尾", "tagCls": "slate"}, {"name": "WN墩墩鸡1", "alias": "", "dept": "", "deptShort": "未分配", "pos": "", "isAi": false, "vidCost": 0.0, "vidTasks": 0, "vidSucc": 0, "vidFail": 0, "vidNormal": 0, "vidSmart": 0, "vidBatch": 0, "imgCnt": 0, "imgCreation": 0, "imgWb": 0, "imgTool": 0, "ready": 0, "readyV": 0, "readyI": 0, "submitted": 0, "approved": 0, "downloaded": 0, "vetted": 0, "vettedV": 0, "vettedI": 0, "adVidAll": 0.0, "adVidSales": 0.0, "adVidCnt": 0, "adImgAll": 1.7, "adImgSales": 0.0, "adImgCnt": 1, "adNewSpend": 0.0, "adNewSales": 0.0, "adNewCnt": 0, "imgCost": 0.0, "totCost": 0.0, "adAll": 1.7, "adSales": 0.0, "activeDayCnt": 0, "adRoi": 0.0, "vidRoi": 0.0, "imgRoi": 0.0, "aiEff": null, "allInRoi": 0.0, "tag": "历史爆款长尾", "tagCls": "slate"}, {"name": "曾文红", "alias": "", "dept": "MINISO运营中心 / 短视频运营部 / 孵化中心短视频组", "deptShort": "孵化中心短视频组", "pos": "拍剪助理", "isAi": false, "vidCost": 0.0, "vidTasks": 0, "vidSucc": 0, "vidFail": 0, "vidNormal": 0, "vidSmart": 0, "vidBatch": 0, "imgCnt": 0, "imgCreation": 0, "imgWb": 0, "imgTool": 0, "ready": 0, "readyV": 0, "readyI": 0, "submitted": 0, "approved": 0, "downloaded": 0, "vetted": 0, "vettedV": 0, "vettedI": 0, "adVidAll": 0.0, "adVidSales": 0.0, "adVidCnt": 0, "adImgAll": 0.74, "adImgSales": 0.0, "adImgCnt": 1, "adNewSpend": 0.0, "adNewSales": 0.0, "adNewCnt": 0, "imgCost": 0.0, "totCost": 0.0, "adAll": 0.74, "adSales": 0.0, "activeDayCnt": 0, "adRoi": 0.0, "vidRoi": 0.0, "imgRoi": 0.0, "aiEff": null, "allInRoi": 0.0, "tag": "历史爆款长尾", "tagCls": "slate"}, {"name": "墩墩鸡(11)2", "alias": "", "dept": "", "deptShort": "未分配", "pos": "", "isAi": false, "vidCost": 0.0, "vidTasks": 0, "vidSucc": 0, "vidFail": 0, "vidNormal": 0, "vidSmart": 0, "vidBatch": 0, "imgCnt": 0, "imgCreation": 0, "imgWb": 0, "imgTool": 0, "ready": 0, "readyV": 0, "readyI": 0, "submitted": 0, "approved": 0, "downloaded": 0, "vetted": 0, "vettedV": 0, "vettedI": 0, "adVidAll": 0.0, "adVidSales": 0.0, "adVidCnt": 0, "adImgAll": 0.34, "adImgSales": 0.0, "adImgCnt": 1, "adNewSpend": 0.0, "adNewSales": 0.0, "adNewCnt": 0, "imgCost": 0.0, "totCost": 0.0, "adAll": 0.34, "adSales": 0.0, "activeDayCnt": 0, "adRoi": 0.0, "vidRoi": 0.0, "imgRoi": 0.0, "aiEff": null, "allInRoi": 0.0, "tag": "历史爆款长尾", "tagCls": "slate"}, {"name": "WN猪肚鸡5", "alias": "", "dept": "", "deptShort": "未分配", "pos": "", "isAi": false, "vidCost": 0.0, "vidTasks": 0, "vidSucc": 0, "vidFail": 0, "vidNormal": 0, "vidSmart": 0, "vidBatch": 0, "imgCnt": 0, "imgCreation": 0, "imgWb": 0, "imgTool": 0, "ready": 0, "readyV": 0, "readyI": 0, "submitted": 0, "approved": 0, "downloaded": 0, "vetted": 0, "vettedV": 0, "vettedI": 0, "adVidAll": 0.0, "adVidSales": 0.0, "adVidCnt": 0, "adImgAll": 0.13, "adImgSales": 0.0, "adImgCnt": 1, "adNewSpend": 0.0, "adNewSales": 0.0, "adNewCnt": 0, "imgCost": 0.0, "totCost": 0.0, "adAll": 0.13, "adSales": 0.0, "activeDayCnt": 0, "adRoi": 0.0, "vidRoi": 0.0, "imgRoi": 0.0, "aiEff": null, "allInRoi": 0.0, "tag": "历史爆款长尾", "tagCls": "slate"}], "models": [{"name": "Wan 3.0 Video", "tasks": 969, "succ": 950, "cost": 4692.88}, {"name": "Wan 3.0 Super", "tasks": 184, "succ": 175, "cost": 614.86}, {"name": "可灵 / 第三方视频通道", "tasks": 50, "succ": 44, "cost": 123.2}, {"name": "豆包 Seedance 2.0 Mini", "tasks": 3, "succ": 3, "cost": 7.38}, {"name": "豆包 Seedance 2.0 Fast", "tasks": 2, "succ": 2, "cost": 7.35}, {"name": "RunningHub MiniMax H3", "tasks": 21, "succ": 21, "cost": 0.0}, {"name": "MiniMax H3", "tasks": 3, "succ": 3, "cost": 0.0}], "topAll": [{"type": "视频", "title": "1127-谭静-YOYO点亮圣诞系列2(AI复刻)-超韧AI-盲盒.mp4", "author": "谭静", "dept": "MINISO短视频组", "category": "盲盒", "spend": 15088.88, "sales": 109055.6, "roi": 7.23, "impressions": 744519}, {"type": "视频", "title": "1028-陈静怡-翅膀猪和鸡肚猪（AI复刻）-超韧AI-其他毛绒.mp4", "author": "陈静怡", "dept": "商品卡运营组", "category": "毛绒", "spend": 5857.87, "sales": 29315.92, "roi": 5, "impressions": 779951}, {"type": "视频", "title": "1029-陈永霞-商品10（AI复刻）-超韧AI-家居日用 (1).mp4", "author": "陈永霞", "dept": "商品卡运营组", "category": "家居日用", "spend": 4890.97, "sales": 13299.9, "roi": 2.72, "impressions": 607902}, {"type": "视频", "title": "1127-黄建波-kt冰箱贴1（AI复刻）-超韧AI-盲盒.mp4", "author": "黄建波", "dept": "商品卡运营组", "category": "盲盒", "spend": 3198.13, "sales": 15039.7, "roi": 4.7, "impressions": 65294}, {"type": "视频", "title": "1126-梁青娜-YOYO点亮圣诞(AI复刻)-超韧AI-盲盒.mp4", "author": "梁青娜", "dept": "MINISO短视频组", "category": "盲盒", "spend": 2781.84, "sales": 18487.9, "roi": 6.65, "impressions": 75161}, {"type": "视频", "title": "1022-LYJ-YOYO萌动心愿（AI复刻）-超韧AI-盲盒.mp4", "author": "李淤晋", "dept": "MCN短视频运营部", "category": "盲盒", "spend": 2677.68, "sales": 10240, "roi": 3.82, "impressions": 116462}, {"type": "视频", "title": "1112-LYJ-YOYO花野蓬蓬1(AI复刻)-超韧AI-盲盒.mp4", "author": "李淤晋", "dept": "MCN短视频运营部", "category": "盲盒", "spend": 2082.07, "sales": 7910, "roi": 3.8, "impressions": 121505}, {"type": "视频", "title": "1029-易英-月芽美乐蒂夜灯2（ai复刻）-超韧ai-数码服饰.mp4", "author": "易英", "dept": "数码香薰品类运营", "category": "数码服饰", "spend": 1704.94, "sales": 7797, "roi": 4.57, "impressions": 182100}, {"type": "视频", "title": "1106-陈静怡-啵啵猪系列1（AI复刻）-超韧AI-其他毛绒.mp4", "author": "陈静怡", "dept": "商品卡运营组", "category": "毛绒", "spend": 1486.33, "sales": 4862.3, "roi": 3.27, "impressions": 65619}, {"type": "视频", "title": "1128-赖文静-YOYO点亮圣诞7（AI复刻）-超韧AI-盲盒.mp4", "author": "赖文静", "dept": "MCN短视频运营部", "category": "盲盒", "spend": 1470.66, "sales": 12989, "roi": 8.83, "impressions": 67270}, {"type": "图片", "title": "1105-WN-啵啵猪2（AI复刻）-超韧AI-其他毛绒 .png", "author": "吴楠", "dept": "商品卡运营组", "category": "毛绒", "spend": 1442.93, "sales": 6388.27, "roi": 4.43, "impressions": 53263}, {"type": "视频", "title": "1013-杨用双-鸡肚猪公仔（AI复刻）-超韧AI-其他毛绒.mp4", "author": "杨用双", "dept": "MINISO短视频组", "category": "毛绒", "spend": 1345.56, "sales": 5743.62, "roi": 4.27, "impressions": 416696}], "topNew": [{"type": "视频", "title": "1202-谭邱月-小猪B BO系列趴姿毛绒公仔1（AI复刻）-超韧AI-其他毛绒.mp4", "author": "谭邱月", "dept": "茶颜悦色项目组", "category": "毛绒", "spend": 199.81, "sales": 1338.1, "roi": 6.7, "impressions": 2665}, {"type": "视频", "title": "1203-ZX-YOYOS2系列1（AI复刻）-超韧AI-盲盒.mp4", "author": "周鑫", "dept": "商品卡运营组", "category": "盲盒", "spend": 175.25, "sales": 232, "roi": 1.32, "impressions": 1451}, {"type": "视频", "title": "1202-ZX-YOYO萌动心愿1（AI复刻）-超韧AI-盲盒.mp4", "author": "周鑫", "dept": "商品卡运营组", "category": "盲盒", "spend": 161.23, "sales": 116, "roi": 0.72, "impressions": 1509}, {"type": "图片", "title": "1203-雷森- 檀木长柄细齿顺发扁梳4（11）-超韧AI-家居日用.jpg", "author": "雷森", "dept": "MINISO短视频组", "category": "家居日用", "spend": 155.01, "sales": 244.5, "roi": 1.58, "impressions": 9754}, {"type": "视频", "title": "1204-LYJ-YOYO艺术大体2（AI复刻）-超韧AI-盲盒.mp4", "author": "李淤晋", "dept": "MCN短视频运营部", "category": "盲盒", "spend": 151.75, "sales": 299, "roi": 1.97, "impressions": 4616}, {"type": "视频", "title": "1202-QAX-YOYO S2+萌动心愿1（AI复刻）-超韧AI-盲盒.mp4", "author": "覃傲雪", "dept": "商品卡运营组", "category": "盲盒", "spend": 125.89, "sales": 406, "roi": 3.23, "impressions": 1668}, {"type": "图片", "title": "1130-申雪莲-眼线笔19（AI复刻）-超韧AI-家居日用.jpg", "author": "申雪莲", "dept": "商品卡运营组", "category": "家居日用", "spend": 107.06, "sales": 357.8, "roi": 3.34, "impressions": 2573}, {"type": "图片", "title": "1203-申雪莲-骨梳8（AI复刻）-超韧AI-家居日用.jpg", "author": "申雪莲", "dept": "商品卡运营组", "category": "家居日用", "spend": 94.04, "sales": 233.1, "roi": 2.48, "impressions": 5212}, {"type": "视频", "title": "1201-QAX-萌动心愿2（AI复刻）-超韧AI-盲盒.mp4", "author": "覃傲雪", "dept": "商品卡运营组", "category": "盲盒", "spend": 92.33, "sales": 58, "roi": 0.63, "impressions": 699}, {"type": "视频", "title": "1130-洪欢-YOYO点亮圣诞10（AI复刻）-超韧AI-盲盒.mp4", "author": "洪欢", "dept": "MINISO短视频组", "category": "盲盒", "spend": 91.39, "sales": 218, "roi": 2.39, "impressions": 565}]}, "d30": {"summary": {"window": "2026-11-07 至 2026-12-06", "activeBizUsers": 81, "totalBizTracked": 95, "activeDepts": 14, "activeTotalAccounts": 260, "aiCenterCost": 75.92, "aiCenterActive": 5, "vidCost": 23003.25, "vidTasks": 5407, "vidSucc": 5215, "vidFail": 192, "vidSuccRate": 96.4, "imgCnt": 16330, "imgCost": 1959.6, "totCost": 24962.85, "ready": 22088, "approved": 4804, "downloaded": 4804, "vetted": 4804, "adVidAll": 229068.1, "adVidSales": 1021536.86, "vidRoi": 4.46, "adImgAll": 79558.48, "adImgSales": 315948.35, "imgRoi": 3.97, "adAll": 308626.58, "adSales": 1337485.21, "adRoi": 4.33, "aiEff": 53.6, "allInRoi": 4.01, "nonAiSpend": 856932.48, "aiSharePct": 26.5, "adNewCnt": 2830, "adNewV": 1116, "adNewI": 1714, "adNewSpend": 148548.16, "adNewSales": 704116.64, "adNewRoi": 4.74}, "depts": [{"dept": "商品卡运营组", "users": 22, "activeUsers": 18, "vidCost": 8167.34, "vidSucc": 1833, "imgCnt": 8409, "imgCost": 1009.08, "totCost": 9176.42, "ready": 9796, "approved": 2860, "vetted": 2860, "adVidAll": 93038.39, "adVidSales": 347661.95, "adImgAll": 62321.02, "adImgSales": 252697.46, "adAll": 155359.41, "adSales": 600359.41, "adNewSpend": 52005.24, "adNewSales": 182795.6, "adRoi": 3.86, "vidRoi": 3.74, "imgRoi": 4.05, "aiEff": 65.4, "allInRoi": 3.65}, {"dept": "MINISO短视频组", "users": 22, "activeUsers": 21, "vidCost": 5219.41, "vidSucc": 1176, "imgCnt": 2278, "imgCost": 273.36, "totCost": 5492.77, "ready": 3640, "approved": 721, "vetted": 721, "adVidAll": 62586.79, "adVidSales": 351845.81, "adImgAll": 7493.91, "adImgSales": 28978.85, "adAll": 70080.7, "adSales": 380824.66, "adNewSpend": 47484.8, "adNewSales": 296857.44, "adRoi": 5.43, "vidRoi": 5.62, "imgRoi": 3.87, "aiEff": 69.3, "allInRoi": 5.04}, {"dept": "MCN短视频运营部", "users": 3, "activeUsers": 2, "vidCost": 4958.6, "vidSucc": 1004, "imgCnt": 16, "imgCost": 1.92, "totCost": 4960.52, "ready": 1373, "approved": 0, "vetted": 0, "adVidAll": 59761.19, "adVidSales": 269358.5, "adImgAll": 0.0, "adImgSales": 0.0, "adAll": 59761.19, "adSales": 269358.5, "adNewSpend": 44555.48, "adNewSales": 206307.6, "adRoi": 4.51, "vidRoi": 4.51, "imgRoi": 0.0, "aiEff": 54.3, "allInRoi": 4.16}, {"dept": "数码香薰品类运营", "users": 1, "activeUsers": 1, "vidCost": 311.98, "vidSucc": 47, "imgCnt": 184, "imgCost": 22.08, "totCost": 334.06, "ready": 239, "approved": 140, "vetted": 140, "adVidAll": 6915.73, "adVidSales": 28258.5, "adImgAll": 576.37, "adImgSales": 1743.0, "adAll": 7492.1, "adSales": 30001.5, "adNewSpend": 129.51, "adNewSales": 353.6, "adRoi": 4.0, "vidRoi": 4.09, "imgRoi": 3.02, "aiEff": 89.8, "allInRoi": 3.83}, {"dept": "茶颜悦色项目组", "users": 4, "activeUsers": 4, "vidCost": 1822.54, "vidSucc": 333, "imgCnt": 2266, "imgCost": 271.92, "totCost": 2094.46, "ready": 2654, "approved": 681, "vetted": 681, "adVidAll": 2346.63, "adVidSales": 8478.9, "adImgAll": 4837.16, "adImgSales": 20184.34, "adAll": 7183.79, "adSales": 28663.24, "adNewSpend": 4016.91, "adNewSales": 16420.7, "adRoi": 3.99, "vidRoi": 3.61, "imgRoi": 4.17, "aiEff": 13.7, "allInRoi": 3.09}, {"dept": "孵化中心短视频组", "users": 10, "activeUsers": 10, "vidCost": 1582.32, "vidSucc": 570, "imgCnt": 1851, "imgCost": 222.12, "totCost": 1804.44, "ready": 2525, "approved": 366, "vetted": 366, "adVidAll": 4267.74, "adVidSales": 15141.3, "adImgAll": 975.79, "adImgSales": 2875.9, "adAll": 5243.53, "adSales": 18017.2, "adNewSpend": 66.81, "adNewSales": 157.7, "adRoi": 3.44, "vidRoi": 3.55, "imgRoi": 2.95, "aiEff": 10.0, "allInRoi": 2.56}, {"dept": "TME项目组", "users": 2, "activeUsers": 1, "vidCost": 0.0, "vidSucc": 0, "imgCnt": 13, "imgCost": 1.56, "totCost": 1.56, "ready": 13, "approved": 0, "vetted": 0, "adVidAll": 0.0, "adVidSales": 0.0, "adImgAll": 2295.32, "adImgSales": 6262.1, "adAll": 2295.32, "adSales": 6262.1, "adNewSpend": 0.0, "adNewSales": 0.0, "adRoi": 2.73, "vidRoi": 0.0, "imgRoi": 2.73, "aiEff": 4014.2, "allInRoi": 2.73}, {"dept": "短视频组", "users": 2, "activeUsers": 1, "vidCost": 357.04, "vidSucc": 124, "imgCnt": 258, "imgCost": 30.96, "totCost": 388.0, "ready": 427, "approved": 3, "vetted": 3, "adVidAll": 65.62, "adVidSales": 251.3, "adImgAll": 1054.49, "adImgSales": 3151.5, "adAll": 1120.11, "adSales": 3402.8, "adNewSpend": 202.49, "adNewSales": 683.4, "adRoi": 3.04, "vidRoi": 3.83, "imgRoi": 2.99, "aiEff": 8.8, "allInRoi": 2.26}, {"dept": "毛绒品类运营", "users": 1, "activeUsers": 1, "vidCost": 20.52, "vidSucc": 9, "imgCnt": 1, "imgCost": 0.12, "totCost": 20.64, "ready": 10, "approved": 0, "vetted": 0, "adVidAll": 85.2, "adVidSales": 540.6, "adImgAll": 0.0, "adImgSales": 0.0, "adAll": 85.2, "adSales": 540.6, "adNewSpend": 85.17, "adNewSales": 540.6, "adRoi": 6.35, "vidRoi": 6.35, "imgRoi": 0.0, "aiEff": 26.2, "allInRoi": 5.11}, {"dept": "跨境运营组", "users": 3, "activeUsers": 3, "vidCost": 222.16, "vidSucc": 44, "imgCnt": 526, "imgCost": 63.12, "totCost": 285.28, "ready": 786, "approved": 7, "vetted": 7, "adVidAll": 0.0, "adVidSales": 0.0, "adImgAll": 0.5, "adImgSales": 0.0, "adAll": 0.5, "adSales": 0.0, "adNewSpend": 0.0, "adNewSales": 0.0, "adRoi": 0.0, "vidRoi": 0.0, "imgRoi": 0.0, "aiEff": 0.0, "allInRoi": 0.0}, {"dept": "国内商务组", "users": 2, "activeUsers": 2, "vidCost": 238.78, "vidSucc": 44, "imgCnt": 7, "imgCost": 0.84, "totCost": 239.62, "ready": 67, "approved": 26, "vetted": 26, "adVidAll": 0.0, "adVidSales": 0.0, "adImgAll": 0.0, "adImgSales": 0.0, "adAll": 0.0, "adSales": 0.0, "adNewSpend": 0.0, "adNewSales": 0.0, "adRoi": 0.0, "vidRoi": 0.0, "imgRoi": 0.0, "aiEff": 0.0, "allInRoi": 0.0}, {"dept": "设计组", "users": 9, "activeUsers": 9, "vidCost": 0.0, "vidSucc": 0, "imgCnt": 466, "imgCost": 55.92, "totCost": 55.92, "ready": 465, "approved": 0, "vetted": 0, "adVidAll": 0.0, "adVidSales": 0.0, "adImgAll": 0.0, "adImgSales": 0.0, "adAll": 0.0, "adSales": 0.0, "adNewSpend": 0.0, "adNewSales": 0.0, "adRoi": 0.0, "vidRoi": 0.0, "imgRoi": 0.0, "aiEff": 0.0, "allInRoi": 0.0}, {"dept": "跨境运营中心", "users": 1, "activeUsers": 1, "vidCost": 55.06, "vidSucc": 16, "imgCnt": 0, "imgCost": 0.0, "totCost": 55.06, "ready": 22, "approved": 0, "vetted": 0, "adVidAll": 0.0, "adVidSales": 0.0, "adImgAll": 0.0, "adImgSales": 0.0, "adAll": 0.0, "adSales": 0.0, "adNewSpend": 0.0, "adNewSales": 0.0, "adRoi": 0.0, "vidRoi": 0.0, "imgRoi": 0.0, "aiEff": 0.0, "allInRoi": 0.0}, {"dept": "小羲传媒运营中心", "users": 1, "activeUsers": 1, "vidCost": 47.5, "vidSucc": 15, "imgCnt": 0, "imgCost": 0.0, "totCost": 47.5, "ready": 17, "approved": 0, "vetted": 0, "adVidAll": 0.0, "adVidSales": 0.0, "adImgAll": 0.0, "adImgSales": 0.0, "adAll": 0.0, "adSales": 0.0, "adNewSpend": 0.0, "adNewSales": 0.0, "adRoi": 0.0, "vidRoi": 0.0, "imgRoi": 0.0, "aiEff": 0.0, "allInRoi": 0.0}], "people": [{"name": "李淤晋", "alias": "LYJ", "dept": "小羲传媒运营中心 / MCN短视频运营部", "deptShort": "MCN短视频运营部", "pos": "AI编导", "isAi": false, "vidCost": 3828.43, "vidTasks": 766, "vidSucc": 751, "vidFail": 15, "imgCnt": 0, "ready": 1090, "approved": 0, "vetted": 0, "adVidAll": 57533.7, "adVidSales": 251901.4999999998, "adImgAll": 0.0, "adImgSales": 0.0, "adNewSpend": 42327.99, "adNewSales": 188850.6, "activeDayCnt": 21, "imgCost": 0.0, "totCost": 3828.43, "adAll": 57533.7, "adSales": 251901.5, "adRoi": 4.38, "vidRoi": 4.38, "imgRoi": 0.0, "aiEff": 65.8, "allInRoi": 4.11, "tag": "核心标杆", "tagCls": "gold"}, {"name": "陈静怡", "alias": "", "dept": "MINISO运营中心 / 商品卡运营组", "deptShort": "商品卡运营组", "pos": "运营助理", "isAi": false, "vidCost": 837.52, "vidTasks": 253, "vidSucc": 244, "vidFail": 9, "imgCnt": 197, "ready": 443, "approved": 137, "vetted": 137, "adVidAll": 41399.33, "adVidSales": 199748.12999999992, "adImgAll": 9887.35, "adImgSales": 46406.50000000004, "adNewSpend": 12318.52, "adNewSales": 55795.62, "activeDayCnt": 24, "imgCost": 23.64, "totCost": 861.16, "adAll": 51286.68, "adSales": 246154.63, "adRoi": 4.8, "vidRoi": 4.82, "imgRoi": 4.69, "aiEff": 285.8, "allInRoi": 4.72, "tag": "核心标杆", "tagCls": "gold"}, {"name": "谭静", "alias": "", "dept": "MINISO运营中心 / 短视频运营部 / MINISO短视频组", "deptShort": "MINISO短视频组", "pos": "拍剪助理", "isAi": false, "vidCost": 358.35, "vidTasks": 67, "vidSucc": 66, "vidFail": 1, "imgCnt": 0, "ready": 71, "approved": 30, "vetted": 30, "adVidAll": 36552.2, "adVidSales": 241412.1, "adImgAll": 434.51, "adImgSales": 597.0, "adNewSpend": 35317.36, "adNewSales": 237280.6, "activeDayCnt": 13, "imgCost": 0.0, "totCost": 358.35, "adAll": 36986.71, "adSales": 242009.1, "adRoi": 6.54, "vidRoi": 6.6, "imgRoi": 1.37, "aiEff": 675.3, "allInRoi": 6.48, "tag": "核心标杆", "tagCls": "gold"}, {"name": "刘美玲", "alias": "", "dept": "MINISO运营中心 / 商品卡运营组", "deptShort": "商品卡运营组", "pos": "运营助理", "isAi": false, "vidCost": 354.24, "vidTasks": 150, "vidSucc": 131, "vidFail": 19, "imgCnt": 189, "ready": 316, "approved": 118, "vetted": 118, "adVidAll": 8545.31, "adVidSales": 32552.920000000016, "adImgAll": 12372.97, "adImgSales": 49089.23, "adNewSpend": 8351.29, "adNewSales": 31519.43, "activeDayCnt": 23, "imgCost": 22.68, "totCost": 376.92, "adAll": 20918.28, "adSales": 81642.15, "adRoi": 3.9, "vidRoi": 3.81, "imgRoi": 3.97, "aiEff": 216.6, "allInRoi": 3.83, "tag": "核心标杆", "tagCls": "gold"}, {"name": "陈永霞", "alias": "", "dept": "MINISO运营中心 / 商品卡运营组", "deptShort": "商品卡运营组", "pos": "运营助理", "isAi": false, "vidCost": 608.11, "vidTasks": 86, "vidSucc": 86, "vidFail": 0, "imgCnt": 833, "ready": 922, "approved": 430, "vetted": 430, "adVidAll": 16761.03, "adVidSales": 46977.90000000001, "adImgAll": 6621.45, "adImgSales": 24327.61999999999, "adNewSpend": 2511.82, "adNewSales": 9930.32, "activeDayCnt": 25, "imgCost": 99.96, "totCost": 708.07, "adAll": 23382.48, "adSales": 71305.52, "adRoi": 3.05, "vidRoi": 2.8, "imgRoi": 3.67, "aiEff": 100.7, "allInRoi": 2.96, "tag": "高杠杆黑马", "tagCls": "green"}, {"name": "吴楠", "alias": "WN", "dept": "MINISO运营中心 / 商品卡运营组", "deptShort": "商品卡运营组", "pos": "运营助理", "isAi": false, "vidCost": 280.72, "vidTasks": 125, "vidSucc": 116, "vidFail": 9, "imgCnt": 549, "ready": 185, "approved": 140, "vetted": 140, "adVidAll": 1409.67, "adVidSales": 5983.400000000001, "adImgAll": 10980.59, "adImgSales": 48119.55000000003, "adNewSpend": 2974.15, "adNewSales": 12331.6, "activeDayCnt": 23, "imgCost": 65.88, "totCost": 346.6, "adAll": 12390.26, "adSales": 54102.95, "adRoi": 4.37, "vidRoi": 4.24, "imgRoi": 4.38, "aiEff": 156.1, "allInRoi": 4.25, "tag": "高杠杆黑马", "tagCls": "green"}, {"name": "王娅", "alias": "WYY", "dept": "MINISO运营中心 / 商品卡运营组", "deptShort": "商品卡运营组", "pos": "运营助理", "isAi": false, "vidCost": 947.86, "vidTasks": 122, "vidSucc": 121, "vidFail": 1, "imgCnt": 1187, "ready": 1318, "approved": 451, "vetted": 451, "adVidAll": 4279.27, "adVidSales": 10210.699999999997, "adImgAll": 10170.96, "adImgSales": 39498.070000000036, "adNewSpend": 4451.27, "adNewSales": 11841.8, "activeDayCnt": 27, "imgCost": 142.44, "totCost": 1090.3, "adAll": 14450.23, "adSales": 49708.77, "adRoi": 3.44, "vidRoi": 2.39, "imgRoi": 3.88, "aiEff": 45.6, "allInRoi": 3.2, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "梁青娜", "alias": "", "dept": "MINISO运营中心 / 短视频运营部 / MINISO短视频组", "deptShort": "MINISO短视频组", "pos": "拍剪助理", "isAi": false, "vidCost": 195.53, "vidTasks": 33, "vidSucc": 33, "vidFail": 0, "imgCnt": 0, "ready": 33, "approved": 17, "vetted": 17, "adVidAll": 6820.38, "adVidSales": 40939.600000000006, "adImgAll": 5.36, "adImgSales": 29.9, "adNewSpend": 6428.07, "adNewSales": 38530.7, "activeDayCnt": 8, "imgCost": 0.0, "totCost": 195.53, "adAll": 6825.74, "adSales": 40969.5, "adRoi": 6.0, "vidRoi": 6.0, "imgRoi": 5.58, "aiEff": 209.5, "allInRoi": 5.84, "tag": "高杠杆黑马", "tagCls": "green"}, {"name": "易英", "alias": "", "dept": "MINISO运营中心 / 数码香薰品类运营", "deptShort": "数码香薰品类运营", "pos": "运营专员", "isAi": false, "vidCost": 311.98, "vidTasks": 47, "vidSucc": 47, "vidFail": 0, "imgCnt": 184, "ready": 239, "approved": 140, "vetted": 140, "adVidAll": 6915.73, "adVidSales": 28258.500000000007, "adImgAll": 576.37, "adImgSales": 1743.0000000000005, "adNewSpend": 129.51, "adNewSales": 353.6, "activeDayCnt": 14, "imgCost": 22.08, "totCost": 334.06, "adAll": 7492.1, "adSales": 30001.5, "adRoi": 4.0, "vidRoi": 4.09, "imgRoi": 3.02, "aiEff": 89.8, "allInRoi": 3.83, "tag": "高杠杆黑马", "tagCls": "green"}, {"name": "杨用双", "alias": "", "dept": "MINISO运营中心 / 短视频运营部 / MINISO短视频组", "deptShort": "MINISO短视频组", "pos": "拍剪组长", "isAi": false, "vidCost": 233.18, "vidTasks": 40, "vidSucc": 39, "vidFail": 1, "imgCnt": 113, "ready": 152, "approved": 44, "vetted": 44, "adVidAll": 4552.82, "adVidSales": 18984.45, "adImgAll": 683.6, "adImgSales": 3323.6000000000004, "adNewSpend": 708.15, "adNewSales": 3474.7, "activeDayCnt": 16, "imgCost": 13.56, "totCost": 246.74, "adAll": 5236.42, "adSales": 22308.05, "adRoi": 4.26, "vidRoi": 4.17, "imgRoi": 4.86, "aiEff": 90.4, "allInRoi": 4.07, "tag": "高杠杆黑马", "tagCls": "green"}, {"name": "黄建波", "alias": "", "dept": "MINISO运营中心 / 商品卡运营组", "deptShort": "商品卡运营组", "pos": "运营专员", "isAi": false, "vidCost": 150.59, "vidTasks": 30, "vidSucc": 30, "vidFail": 0, "imgCnt": 1, "ready": 31, "approved": 21, "vetted": 21, "adVidAll": 4135.06, "adVidSales": 16941.399999999998, "adImgAll": 225.96, "adImgSales": 897.0, "adNewSpend": 3977.34, "adNewSales": 16628.4, "activeDayCnt": 13, "imgCost": 0.12, "totCost": 150.71, "adAll": 4361.02, "adSales": 17838.4, "adRoi": 4.09, "vidRoi": 4.1, "imgRoi": 3.97, "aiEff": 118.4, "allInRoi": 3.95, "tag": "高杠杆黑马", "tagCls": "green"}, {"name": "赖文静", "alias": "", "dept": "小羲传媒运营中心 / MCN短视频运营部", "deptShort": "MCN短视频运营部", "pos": "拍剪实习生", "isAi": false, "vidCost": 0.0, "vidTasks": 0, "vidSucc": 0, "vidFail": 0, "imgCnt": 0, "ready": 0, "approved": 0, "vetted": 0, "adVidAll": 2227.49, "adVidSales": 17457.0, "adImgAll": 0.0, "adImgSales": 0.0, "adNewSpend": 2227.49, "adNewSales": 17457.0, "activeDayCnt": 0, "imgCost": 0.0, "totCost": 0.0, "adAll": 2227.49, "adSales": 17457.0, "adRoi": 7.84, "vidRoi": 7.84, "imgRoi": 0.0, "aiEff": null, "allInRoi": 7.84, "tag": "历史爆款长尾", "tagCls": "slate"}, {"name": "杨啊丽", "alias": "", "dept": "MINISO运营中心 / 短视频运营部 / 孵化中心短视频组", "deptShort": "孵化中心短视频组", "pos": "短视频运营", "isAi": false, "vidCost": 124.71, "vidTasks": 61, "vidSucc": 56, "vidFail": 5, "imgCnt": 70, "ready": 128, "approved": 0, "vetted": 0, "adVidAll": 4224.08, "adVidSales": 15076.6, "adImgAll": 554.31, "adImgSales": 1425.1, "adNewSpend": 0.0, "adNewSales": 0.0, "activeDayCnt": 13, "imgCost": 8.4, "totCost": 133.11, "adAll": 4778.39, "adSales": 16501.7, "adRoi": 3.45, "vidRoi": 3.57, "imgRoi": 2.57, "aiEff": 124.0, "allInRoi": 3.36, "tag": "高杠杆黑马", "tagCls": "green"}, {"name": "陈恩娴", "alias": "", "dept": "MINISO运营中心 / 短视频运营部 / MINISO短视频组", "deptShort": "MINISO短视频组", "pos": "拍剪助理", "isAi": false, "vidCost": 104.96, "vidTasks": 32, "vidSucc": 31, "vidFail": 1, "imgCnt": 9, "ready": 40, "approved": 18, "vetted": 18, "adVidAll": 3582.12, "adVidSales": 14588.86, "adImgAll": 41.0, "adImgSales": 137.6, "adNewSpend": 114.02, "adNewSales": 569.5, "activeDayCnt": 10, "imgCost": 1.08, "totCost": 106.04, "adAll": 3623.12, "adSales": 14726.46, "adRoi": 4.06, "vidRoi": 4.07, "imgRoi": 3.36, "aiEff": 138.9, "allInRoi": 3.95, "tag": "高杠杆黑马", "tagCls": "green"}, {"name": "谢晶晶", "alias": "", "dept": "MINISO运营中心 / 商品卡运营组", "deptShort": "商品卡运营组", "pos": "运营助理", "isAi": false, "vidCost": 608.05, "vidTasks": 85, "vidSucc": 85, "vidFail": 0, "imgCnt": 719, "ready": 802, "approved": 44, "vetted": 44, "adVidAll": 1119.78, "adVidSales": 4572.7, "adImgAll": 1993.05, "adImgSales": 9275.389999999998, "adNewSpend": 2545.87, "adNewSales": 11291.09, "activeDayCnt": 19, "imgCost": 86.28, "totCost": 694.33, "adAll": 3112.83, "adSales": 13848.09, "adRoi": 4.45, "vidRoi": 4.08, "imgRoi": 4.65, "aiEff": 19.9, "allInRoi": 3.64, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "夏玲玲", "alias": "", "dept": "MINISO运营中心 / 短视频运营部 / MINISO短视频组", "deptShort": "MINISO短视频组", "pos": "拍剪助理", "isAi": false, "vidCost": 183.17, "vidTasks": 37, "vidSucc": 36, "vidFail": 1, "imgCnt": 207, "ready": 243, "approved": 80, "vetted": 80, "adVidAll": 256.87, "adVidSales": 686.6, "adImgAll": 2513.97, "adImgSales": 12376.48, "adNewSpend": 1378.75, "adNewSales": 6164.36, "activeDayCnt": 24, "imgCost": 24.84, "totCost": 208.01, "adAll": 2770.84, "adSales": 13063.08, "adRoi": 4.71, "vidRoi": 2.67, "imgRoi": 4.92, "aiEff": 62.8, "allInRoi": 4.39, "tag": "高杠杆黑马", "tagCls": "green"}, {"name": "李濮寒", "alias": "", "dept": "项目孵化中心 / 茶颜悦色项目组", "deptShort": "茶颜悦色项目组", "pos": "运营助理", "isAi": false, "vidCost": 492.47, "vidTasks": 65, "vidSucc": 65, "vidFail": 0, "imgCnt": 515, "ready": 579, "approved": 209, "vetted": 209, "adVidAll": 1552.55, "adVidSales": 5176.299999999999, "adImgAll": 1867.36, "adImgSales": 6895.0, "adNewSpend": 1192.45, "adNewSales": 4523.9, "activeDayCnt": 25, "imgCost": 61.8, "totCost": 554.27, "adAll": 3419.91, "adSales": 12071.3, "adRoi": 3.53, "vidRoi": 3.33, "imgRoi": 3.69, "aiEff": 21.8, "allInRoi": 3.04, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "宁欣悦", "alias": "", "dept": "MINISO运营中心 / 商品卡运营组", "deptShort": "商品卡运营组", "pos": "运营助理", "isAi": false, "vidCost": 0.0, "vidTasks": 0, "vidSucc": 0, "vidFail": 0, "imgCnt": 0, "ready": 0, "approved": 0, "vetted": 0, "adVidAll": 397.21, "adVidSales": 692.9, "adImgAll": 3076.84, "adImgSales": 9442.999999999995, "adNewSpend": 0.0, "adNewSales": 0.0, "activeDayCnt": 0, "imgCost": 0.0, "totCost": 0.0, "adAll": 3474.05, "adSales": 10135.9, "adRoi": 2.92, "vidRoi": 1.74, "imgRoi": 3.07, "aiEff": null, "allInRoi": 2.92, "tag": "历史爆款长尾", "tagCls": "slate"}, {"name": "周鑫", "alias": "ZX", "dept": "MINISO运营中心 / 商品卡运营组", "deptShort": "商品卡运营组", "pos": "运营助理", "isAi": false, "vidCost": 235.29, "vidTasks": 50, "vidSucc": 45, "vidFail": 5, "imgCnt": 35, "ready": 80, "approved": 62, "vetted": 62, "adVidAll": 4904.65, "adVidSales": 7855.7, "adImgAll": 409.93, "adImgSales": 1852.9, "adNewSpend": 3074.88, "adNewSales": 5225.4, "activeDayCnt": 14, "imgCost": 4.2, "totCost": 239.49, "adAll": 5314.58, "adSales": 9708.6, "adRoi": 1.83, "vidRoi": 1.6, "imgRoi": 4.52, "aiEff": 40.5, "allInRoi": 1.75, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "覃傲雪", "alias": "QAX", "dept": "MINISO运营中心 / 商品卡运营组", "deptShort": "商品卡运营组", "pos": "运营助理", "isAi": false, "vidCost": 304.76, "vidTasks": 88, "vidSucc": 85, "vidFail": 3, "imgCnt": 33, "ready": 118, "approved": 53, "vetted": 53, "adVidAll": 4239.3, "adVidSales": 9111.0, "adImgAll": 54.22, "adImgSales": 78.9, "adNewSpend": 3636.44, "adNewSales": 5726.0, "activeDayCnt": 20, "imgCost": 3.96, "totCost": 308.72, "adAll": 4293.52, "adSales": 9189.9, "adRoi": 2.14, "vidRoi": 2.15, "imgRoi": 1.46, "aiEff": 29.8, "allInRoi": 2.0, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "黄佳凤", "alias": "", "dept": "MINISO运营中心 / 商品卡运营组", "deptShort": "商品卡运营组", "pos": "运营助理", "isAi": false, "vidCost": 655.52, "vidTasks": 145, "vidSucc": 144, "vidFail": 1, "imgCnt": 664, "ready": 816, "approved": 389, "vetted": 389, "adVidAll": 1445.42, "adVidSales": 3404.4000000000005, "adImgAll": 1449.28, "adImgSales": 5285.999999999998, "adNewSpend": 1877.19, "adNewSales": 5094.04, "activeDayCnt": 25, "imgCost": 79.68, "totCost": 735.2, "adAll": 2894.7, "adSales": 8690.4, "adRoi": 3.0, "vidRoi": 2.36, "imgRoi": 3.65, "aiEff": 11.8, "allInRoi": 2.39, "tag": "高耗低产排查", "tagCls": "red"}, {"name": "陈应芳", "alias": "", "dept": "项目孵化中心 / 茶颜悦色项目组", "deptShort": "茶颜悦色项目组", "pos": "运营专员", "isAi": false, "vidCost": 16.48, "vidTasks": 5, "vidSucc": 4, "vidFail": 1, "imgCnt": 266, "ready": 312, "approved": 104, "vetted": 104, "adVidAll": 7.31, "adVidSales": 0.0, "adImgAll": 2023.98, "adImgSales": 8525.24, "adNewSpend": 1114.06, "adNewSales": 3889.1, "activeDayCnt": 11, "imgCost": 31.92, "totCost": 48.4, "adAll": 2031.29, "adSales": 8525.24, "adRoi": 4.2, "vidRoi": 0.0, "imgRoi": 4.21, "aiEff": 176.1, "allInRoi": 4.1, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "易晓蒙", "alias": "", "dept": "MINISO运营中心 / 短视频运营部 / MINISO短视频组", "deptShort": "MINISO短视频组", "pos": "拍剪助理", "isAi": false, "vidCost": 255.57, "vidTasks": 66, "vidSucc": 59, "vidFail": 7, "imgCnt": 46, "ready": 110, "approved": 48, "vetted": 48, "adVidAll": 1273.4, "adVidSales": 5542.699999999999, "adImgAll": 603.81, "adImgSales": 2718.960000000001, "adNewSpend": 294.3, "adNewSales": 1297.2, "activeDayCnt": 17, "imgCost": 5.52, "totCost": 261.09, "adAll": 1877.21, "adSales": 8261.66, "adRoi": 4.4, "vidRoi": 4.35, "imgRoi": 4.5, "aiEff": 31.6, "allInRoi": 3.86, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "谭邱月", "alias": "", "dept": "项目孵化中心 / 茶颜悦色项目组", "deptShort": "茶颜悦色项目组", "pos": "运营助理", "isAi": false, "vidCost": 1060.49, "vidTasks": 177, "vidSucc": 176, "vidFail": 1, "imgCnt": 1321, "ready": 1508, "approved": 326, "vetted": 326, "adVidAll": 786.77, "adVidSales": 3302.6000000000004, "adImgAll": 945.82, "adImgSales": 4764.100000000002, "adNewSpend": 1710.4, "adNewSales": 8007.7, "activeDayCnt": 25, "imgCost": 158.52, "totCost": 1219.01, "adAll": 1732.59, "adSales": 8066.7, "adRoi": 4.66, "vidRoi": 4.2, "imgRoi": 5.04, "aiEff": 6.6, "allInRoi": 2.73, "tag": "高耗低产排查", "tagCls": "red"}, {"name": "郭璐娜", "alias": "", "dept": "MINISO运营中心 / 短视频运营部 / MINISO短视频组", "deptShort": "MINISO短视频组", "pos": "短视频运营", "isAi": false, "vidCost": 19.01, "vidTasks": 3, "vidSucc": 3, "vidFail": 0, "imgCnt": 0, "ready": 4, "approved": 0, "vetted": 0, "adVidAll": 2155.14, "adVidSales": 7248.7, "adImgAll": 0.29, "adImgSales": 0.0, "adNewSpend": 94.21, "adNewSales": 343.0, "activeDayCnt": 2, "imgCost": 0.0, "totCost": 19.01, "adAll": 2155.43, "adSales": 7248.7, "adRoi": 3.36, "vidRoi": 3.36, "imgRoi": 0.0, "aiEff": 381.3, "allInRoi": 3.33, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "洪欢", "alias": "", "dept": "MINISO运营中心 / 短视频运营部 / MINISO短视频组", "deptShort": "MINISO短视频组", "pos": "拍剪专员", "isAi": false, "vidCost": 110.24, "vidTasks": 20, "vidSucc": 20, "vidFail": 0, "imgCnt": 0, "ready": 20, "approved": 10, "vetted": 10, "adVidAll": 2230.04, "adVidSales": 7041.7, "adImgAll": 0.0, "adImgSales": 0.0, "adNewSpend": 351.23, "adNewSales": 1139.0, "activeDayCnt": 3, "imgCost": 0.0, "totCost": 110.24, "adAll": 2230.04, "adSales": 7041.7, "adRoi": 3.16, "vidRoi": 3.16, "imgRoi": 0.0, "aiEff": 63.9, "allInRoi": 3.01, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "雷森", "alias": "", "dept": "MINISO运营中心 / 短视频运营部 / MINISO短视频组", "deptShort": "MINISO短视频组", "pos": "拍剪组长", "isAi": false, "vidCost": 610.99, "vidTasks": 138, "vidSucc": 137, "vidFail": 1, "imgCnt": 412, "ready": 555, "approved": 192, "vetted": 192, "adVidAll": 1502.27, "adVidSales": 4078.2000000000003, "adImgAll": 1000.84, "adImgSales": 2733.480000000001, "adNewSpend": 979.1, "adNewSales": 2525.38, "activeDayCnt": 23, "imgCost": 49.44, "totCost": 660.43, "adAll": 2503.11, "adSales": 6811.68, "adRoi": 2.72, "vidRoi": 2.71, "imgRoi": 2.73, "aiEff": 10.3, "allInRoi": 2.15, "tag": "高耗低产排查", "tagCls": "red"}, {"name": "杜艾佳", "alias": "", "dept": "项目孵化中心 / TME项目组", "deptShort": "TME项目组", "pos": "运营助理", "isAi": false, "vidCost": 0.0, "vidTasks": 0, "vidSucc": 0, "vidFail": 0, "imgCnt": 0, "ready": 0, "approved": 0, "vetted": 0, "adVidAll": 0.0, "adVidSales": 0.0, "adImgAll": 2295.32, "adImgSales": 6262.1, "adNewSpend": 0.0, "adNewSales": 0.0, "activeDayCnt": 0, "imgCost": 0.0, "totCost": 0.0, "adAll": 2295.32, "adSales": 6262.1, "adRoi": 2.73, "vidRoi": 0.0, "imgRoi": 2.73, "aiEff": null, "allInRoi": 2.73, "tag": "历史爆款长尾", "tagCls": "slate"}, {"name": "余海婷", "alias": "", "dept": "MINISO运营中心 / 商品卡运营组", "deptShort": "商品卡运营组", "pos": "运营助理", "isAi": false, "vidCost": 567.96, "vidTasks": 105, "vidSucc": 102, "vidFail": 3, "imgCnt": 1031, "ready": 1137, "approved": 72, "vetted": 72, "adVidAll": 435.71, "adVidSales": 1943.0, "adImgAll": 1036.01, "adImgSales": 3940.860000000001, "adNewSpend": 530.41, "adNewSales": 2517.4, "activeDayCnt": 19, "imgCost": 123.72, "totCost": 691.68, "adAll": 1471.72, "adSales": 5883.86, "adRoi": 4.0, "vidRoi": 4.46, "imgRoi": 3.8, "aiEff": 8.5, "allInRoi": 2.72, "tag": "高耗低产排查", "tagCls": "red"}, {"name": "吴雨洁", "alias": "", "dept": "MINISO运营中心 / 商品卡运营组", "deptShort": "商品卡运营组", "pos": "运营助理", "isAi": false, "vidCost": 304.35, "vidTasks": 55, "vidSucc": 54, "vidFail": 1, "imgCnt": 26, "ready": 79, "approved": 35, "vetted": 35, "adVidAll": 1746.26, "adVidSales": 3384.0, "adImgAll": 395.27, "adImgSales": 1446.0, "adNewSpend": 1655.75, "adNewSales": 3050.0, "activeDayCnt": 13, "imgCost": 3.12, "totCost": 307.47, "adAll": 2141.53, "adSales": 4830.0, "adRoi": 2.26, "vidRoi": 1.94, "imgRoi": 3.66, "aiEff": 15.7, "allInRoi": 1.97, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "冯仁娇", "alias": "", "dept": "MINISO运营中心 / 短视频运营部 / MINISO短视频组", "deptShort": "MINISO短视频组", "pos": "拍剪专员", "isAi": false, "vidCost": 755.01, "vidTasks": 250, "vidSucc": 245, "vidFail": 5, "imgCnt": 71, "ready": 392, "approved": 31, "vetted": 31, "adVidAll": 1766.87, "adVidSales": 4727.5, "adImgAll": 18.16, "adImgSales": 52.2, "adNewSpend": 203.19, "adNewSales": 402.3, "activeDayCnt": 24, "imgCost": 8.52, "totCost": 763.53, "adAll": 1785.03, "adSales": 4779.7, "adRoi": 2.68, "vidRoi": 2.68, "imgRoi": 2.87, "aiEff": 6.3, "allInRoi": 1.88, "tag": "高耗低产排查", "tagCls": "red"}, {"name": "陈枫", "alias": "", "dept": "MINISO运营中心 / 商品卡运营组", "deptShort": "商品卡运营组", "pos": "运营助理", "isAi": false, "vidCost": 213.73, "vidTasks": 91, "vidSucc": 78, "vidFail": 13, "imgCnt": 964, "ready": 1044, "approved": 283, "vetted": 283, "adVidAll": 161.09, "adVidSales": 699.3, "adImgAll": 975.14, "adImgSales": 3906.300000000001, "adNewSpend": 1136.23, "adNewSales": 4605.6, "activeDayCnt": 23, "imgCost": 115.68, "totCost": 329.41, "adAll": 1136.23, "adSales": 4605.6, "adRoi": 4.05, "vidRoi": 4.34, "imgRoi": 4.01, "aiEff": 14.0, "allInRoi": 3.14, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "郑典", "alias": "", "dept": "MINISO运营中心 / 短视频运营部 / MINISO短视频组", "deptShort": "MINISO短视频组", "pos": "拍剪助理", "isAi": false, "vidCost": 666.1, "vidTasks": 102, "vidSucc": 102, "vidFail": 0, "imgCnt": 4, "ready": 106, "approved": 12, "vetted": 12, "adVidAll": 1146.9, "adVidSales": 3903.5, "adImgAll": 0.0, "adImgSales": 0.0, "adNewSpend": 716.73, "adNewSales": 2062.0, "activeDayCnt": 12, "imgCost": 0.48, "totCost": 666.58, "adAll": 1146.9, "adSales": 3903.5, "adRoi": 3.4, "vidRoi": 3.4, "imgRoi": 0.0, "aiEff": 5.9, "allInRoi": 2.15, "tag": "高耗低产排查", "tagCls": "red"}, {"name": "刘枫", "alias": "", "dept": "MINISO运营中心 / 短视频运营部 / MINISO短视频组", "deptShort": "MINISO短视频组", "pos": "拍剪助理", "isAi": false, "vidCost": 730.9, "vidTasks": 175, "vidSucc": 167, "vidFail": 8, "imgCnt": 352, "ready": 574, "approved": 134, "vetted": 134, "adVidAll": 242.82, "adVidSales": 819.5, "adImgAll": 987.33, "adImgSales": 2786.900000000001, "adNewSpend": 156.56, "adNewSales": 647.1, "activeDayCnt": 25, "imgCost": 42.24, "totCost": 773.14, "adAll": 1230.15, "adSales": 3606.4, "adRoi": 2.93, "vidRoi": 3.37, "imgRoi": 2.82, "aiEff": 4.7, "allInRoi": 1.8, "tag": "高耗低产排查", "tagCls": "red"}, {"name": "何梦娇", "alias": "", "dept": "MINISO运营中心 / 短视频组", "deptShort": "短视频组", "pos": "拍剪助理", "isAi": false, "vidCost": 357.04, "vidTasks": 130, "vidSucc": 124, "vidFail": 6, "imgCnt": 258, "ready": 427, "approved": 3, "vetted": 3, "adVidAll": 65.62, "adVidSales": 251.3, "adImgAll": 985.35, "adImgSales": 2928.7999999999997, "adNewSpend": 202.49, "adNewSales": 683.4, "activeDayCnt": 11, "imgCost": 30.96, "totCost": 388.0, "adAll": 1050.97, "adSales": 3180.1, "adRoi": 3.03, "vidRoi": 3.83, "imgRoi": 2.97, "aiEff": 8.2, "allInRoi": 2.21, "tag": "高耗低产排查", "tagCls": "red"}, {"name": "丁冬艳", "alias": "", "dept": "MINISO运营中心 / 短视频运营部 / MINISO短视频组", "deptShort": "MINISO短视频组", "pos": "拍剪助理", "isAi": false, "vidCost": 485.97, "vidTasks": 129, "vidSucc": 129, "vidFail": 0, "imgCnt": 319, "ready": 487, "approved": 0, "vetted": 0, "adVidAll": 46.41, "adVidSales": 323.6, "adImgAll": 837.17, "adImgSales": 2431.7000000000007, "adNewSpend": 333.15, "adNewSales": 1034.8, "activeDayCnt": 14, "imgCost": 38.28, "totCost": 524.25, "adAll": 883.58, "adSales": 2755.3, "adRoi": 3.12, "vidRoi": 6.97, "imgRoi": 2.9, "aiEff": 5.3, "allInRoi": 1.96, "tag": "高耗低产排查", "tagCls": "red"}, {"name": "史言梦麟", "alias": "", "dept": "MINISO运营中心 / 商品卡运营组", "deptShort": "商品卡运营组", "pos": "运营助理", "isAi": false, "vidCost": 771.57, "vidTasks": 129, "vidSucc": 128, "vidFail": 1, "imgCnt": 1204, "ready": 1331, "approved": 267, "vetted": 267, "adVidAll": 406.9, "adVidSales": 247.5, "adImgAll": 526.55, "adImgSales": 2211.5000000000005, "adNewSpend": 898.5, "adNewSales": 2459.0, "activeDayCnt": 20, "imgCost": 144.48, "totCost": 916.05, "adAll": 933.45, "adSales": 2459.0, "adRoi": 2.63, "vidRoi": 0.61, "imgRoi": 4.2, "aiEff": 2.7, "allInRoi": 1.33, "tag": "高耗低产排查", "tagCls": "red"}, {"name": "张议心", "alias": "ZYX", "dept": "MINISO运营中心 / 商品卡运营组", "deptShort": "商品卡运营组", "pos": "运营实习生", "isAi": false, "vidCost": 0.0, "vidTasks": 0, "vidSucc": 0, "vidFail": 0, "imgCnt": 0, "ready": 0, "approved": 0, "vetted": 0, "adVidAll": 0.0, "adVidSales": 0.0, "adImgAll": 736.24, "adImgSales": 2364.64, "adNewSpend": 0.0, "adNewSales": 0.0, "activeDayCnt": 0, "imgCost": 0.0, "totCost": 0.0, "adAll": 736.24, "adSales": 2364.64, "adRoi": 3.21, "vidRoi": 0.0, "imgRoi": 3.21, "aiEff": null, "allInRoi": 3.21, "tag": "历史爆款长尾", "tagCls": "slate"}, {"name": "陈晓霞", "alias": "", "dept": "MINISO运营中心 / 商品卡运营组", "deptShort": "商品卡运营组", "pos": "运营助理", "isAi": false, "vidCost": 240.81, "vidTasks": 125, "vidSucc": 123, "vidFail": 2, "imgCnt": 110, "ready": 237, "approved": 110, "vetted": 110, "adVidAll": 549.09, "adVidSales": 1470.3999999999999, "adImgAll": 231.43, "adImgSales": 810.2, "adNewSpend": 460.99, "adNewSales": 1379.6, "activeDayCnt": 20, "imgCost": 13.2, "totCost": 254.01, "adAll": 780.52, "adSales": 2280.6, "adRoi": 2.92, "vidRoi": 2.68, "imgRoi": 3.5, "aiEff": 9.0, "allInRoi": 2.2, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "申雪莲", "alias": "", "dept": "MINISO运营中心 / 商品卡运营组", "deptShort": "商品卡运营组", "pos": "运营实习生", "isAi": false, "vidCost": 271.57, "vidTasks": 49, "vidSucc": 49, "vidFail": 0, "imgCnt": 633, "ready": 684, "approved": 155, "vetted": 155, "adVidAll": 83.07, "adVidSales": 197.6, "adImgAll": 498.28, "adImgSales": 1594.5, "adNewSpend": 581.35, "adNewSales": 1792.1, "activeDayCnt": 14, "imgCost": 75.96, "totCost": 347.53, "adAll": 581.35, "adSales": 1792.1, "adRoi": 3.08, "vidRoi": 2.38, "imgRoi": 3.2, "aiEff": 5.2, "allInRoi": 1.93, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "易江", "alias": "", "dept": "MINISO运营中心 / 短视频运营部 / MINISO短视频组", "deptShort": "MINISO短视频组", "pos": "短视频运营", "isAi": false, "vidCost": 115.69, "vidTasks": 19, "vidSucc": 19, "vidFail": 0, "imgCnt": 221, "ready": 238, "approved": 0, "vetted": 0, "adVidAll": 250.06, "adVidSales": 762.5, "adImgAll": 172.22, "adImgSales": 435.2, "adNewSpend": 230.65, "adNewSales": 661.3, "activeDayCnt": 19, "imgCost": 26.52, "totCost": 142.21, "adAll": 422.28, "adSales": 1197.7, "adRoi": 2.84, "vidRoi": 3.05, "imgRoi": 2.53, "aiEff": 8.4, "allInRoi": 2.12, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "易芯羽", "alias": "YXY", "dept": "MINISO运营中心 / 商品卡运营组", "deptShort": "商品卡运营组", "pos": "运营专员", "isAi": false, "vidCost": 443.54, "vidTasks": 103, "vidSucc": 99, "vidFail": 4, "imgCnt": 19, "ready": 125, "approved": 57, "vetted": 57, "adVidAll": 364.65, "adVidSales": 1073.4999999999998, "adImgAll": 10.75, "adImgSales": 42.9, "adNewSpend": 367.65, "adNewSales": 1012.7, "activeDayCnt": 18, "imgCost": 2.28, "totCost": 445.82, "adAll": 375.4, "adSales": 1116.4, "adRoi": 2.97, "vidRoi": 2.94, "imgRoi": 3.99, "aiEff": 2.5, "allInRoi": 1.36, "tag": "高耗低产排查", "tagCls": "red"}, {"name": "谢江文", "alias": "", "dept": "MINISO运营中心 / 短视频运营部 / MINISO短视频组", "deptShort": "MINISO短视频组", "pos": "拍剪助理", "isAi": false, "vidCost": 0.0, "vidTasks": 0, "vidSucc": 0, "vidFail": 0, "imgCnt": 0, "ready": 0, "approved": 0, "vetted": 0, "adVidAll": 21.84, "adVidSales": 59.0, "adImgAll": 164.07, "adImgSales": 1053.33, "adNewSpend": 64.51, "adNewSales": 139.8, "activeDayCnt": 0, "imgCost": 0.0, "totCost": 0.0, "adAll": 185.91, "adSales": 1112.33, "adRoi": 5.98, "vidRoi": 2.7, "imgRoi": 6.42, "aiEff": null, "allInRoi": 5.98, "tag": "历史爆款长尾", "tagCls": "slate"}, {"name": "李婷婷", "alias": "", "dept": "MINISO运营中心 / 商品卡运营组", "deptShort": "商品卡运营组", "pos": "运营专员", "isAi": false, "vidCost": 0.0, "vidTasks": 0, "vidSucc": 0, "vidFail": 0, "imgCnt": 0, "ready": 0, "approved": 0, "vetted": 0, "adVidAll": 0.0, "adVidSales": 0.0, "adImgAll": 405.73, "adImgSales": 1105.1, "adNewSpend": 0.0, "adNewSales": 0.0, "activeDayCnt": 0, "imgCost": 0.0, "totCost": 0.0, "adAll": 405.73, "adSales": 1105.1, "adRoi": 2.72, "vidRoi": 0.0, "imgRoi": 2.72, "aiEff": null, "allInRoi": 2.72, "tag": "历史爆款长尾", "tagCls": "slate"}, {"name": "傅依婷", "alias": "", "dept": "MINISO运营中心 / 商品卡运营组", "deptShort": "商品卡运营组", "pos": "运营助理", "isAi": false, "vidCost": 0.0, "vidTasks": 0, "vidSucc": 0, "vidFail": 0, "imgCnt": 0, "ready": 0, "approved": 0, "vetted": 0, "adVidAll": 0.0, "adVidSales": 0.0, "adImgAll": 263.02, "adImgSales": 1001.2999999999998, "adNewSpend": 0.0, "adNewSales": 0.0, "activeDayCnt": 0, "imgCost": 0.0, "totCost": 0.0, "adAll": 263.02, "adSales": 1001.3, "adRoi": 3.81, "vidRoi": 0.0, "imgRoi": 3.81, "aiEff": null, "allInRoi": 3.81, "tag": "历史爆款长尾", "tagCls": "slate"}, {"name": "耿娅", "alias": "", "dept": "MINISO运营中心 / 短视频运营部 / 孵化中心短视频组", "deptShort": "孵化中心短视频组", "pos": "拍剪助理", "isAi": false, "vidCost": 7.18, "vidTasks": 17, "vidSucc": 17, "vidFail": 0, "imgCnt": 308, "ready": 325, "approved": 0, "vetted": 0, "adVidAll": 0.0, "adVidSales": 0.0, "adImgAll": 149.0, "adImgSales": 771.2, "adNewSpend": 0.0, "adNewSales": 0.0, "activeDayCnt": 13, "imgCost": 36.96, "totCost": 44.14, "adAll": 149.0, "adSales": 771.2, "adRoi": 5.18, "vidRoi": 0.0, "imgRoi": 5.18, "aiEff": 17.5, "allInRoi": 3.99, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "杨旸", "alias": "", "dept": "MINISO运营中心 / 短视频运营部 / 孵化中心短视频组", "deptShort": "孵化中心短视频组", "pos": "短视频运营", "isAi": false, "vidCost": 36.7, "vidTasks": 12, "vidSucc": 12, "vidFail": 0, "imgCnt": 2, "ready": 18, "approved": 0, "vetted": 0, "adVidAll": 0.04, "adVidSales": 0.0, "adImgAll": 247.8, "adImgSales": 606.4999999999999, "adNewSpend": 8.45, "adNewSales": 19.9, "activeDayCnt": 5, "imgCost": 0.24, "totCost": 36.94, "adAll": 247.84, "adSales": 606.5, "adRoi": 2.45, "vidRoi": 0.0, "imgRoi": 2.45, "aiEff": 16.4, "allInRoi": 2.13, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "李凤仪", "alias": "", "dept": "MINISO运营中心 / 商品卡运营组", "deptShort": "商品卡运营组", "pos": "运营实习生", "isAi": false, "vidCost": 371.15, "vidTasks": 135, "vidSucc": 113, "vidFail": 22, "imgCnt": 15, "ready": 128, "approved": 36, "vetted": 36, "adVidAll": 655.59, "adVidSales": 595.5, "adImgAll": 0.0, "adImgSales": 0.0, "adNewSpend": 655.59, "adNewSales": 595.5, "activeDayCnt": 16, "imgCost": 1.8, "totCost": 372.95, "adAll": 655.59, "adSales": 595.5, "adRoi": 0.91, "vidRoi": 0.91, "imgRoi": 0.0, "aiEff": 1.6, "allInRoi": 0.58, "tag": "高耗低产排查", "tagCls": "red"}, {"name": "周劲", "alias": "", "dept": "MINISO运营中心 / 毛绒品类运营", "deptShort": "毛绒品类运营", "pos": "品类运营经理", "isAi": false, "vidCost": 20.52, "vidTasks": 9, "vidSucc": 9, "vidFail": 0, "imgCnt": 1, "ready": 10, "approved": 0, "vetted": 0, "adVidAll": 85.2, "adVidSales": 540.6, "adImgAll": 0.0, "adImgSales": 0.0, "adNewSpend": 85.17, "adNewSales": 540.6, "activeDayCnt": 3, "imgCost": 0.12, "totCost": 20.64, "adAll": 85.2, "adSales": 540.6, "adRoi": 6.35, "vidRoi": 6.35, "imgRoi": 0.0, "aiEff": 26.2, "allInRoi": 5.11, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "熊小青", "alias": "", "dept": "MINISO运营中心 / 短视频运营部 / MINISO短视频组", "deptShort": "MINISO短视频组", "pos": "短视频运营", "isAi": false, "vidCost": 54.3, "vidTasks": 14, "vidSucc": 14, "vidFail": 0, "imgCnt": 33, "ready": 49, "approved": 0, "vetted": 0, "adVidAll": 80.02, "adVidSales": 358.3, "adImgAll": 0.12, "adImgSales": 0.0, "adNewSpend": 0.0, "adNewSales": 0.0, "activeDayCnt": 10, "imgCost": 3.96, "totCost": 58.26, "adAll": 80.14, "adSales": 358.3, "adRoi": 4.47, "vidRoi": 4.48, "imgRoi": 0.0, "aiEff": 6.2, "allInRoi": 2.59, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "李恩雨", "alias": "", "dept": "MINISO运营中心 / 短视频运营部 / MINISO短视频组", "deptShort": "MINISO短视频组", "pos": "拍剪助理", "isAi": false, "vidCost": 167.48, "vidTasks": 40, "vidSucc": 39, "vidFail": 1, "imgCnt": 5, "ready": 50, "approved": 11, "vetted": 11, "adVidAll": 70.38, "adVidSales": 299.2, "adImgAll": 5.78, "adImgSales": 45.9, "adNewSpend": 52.89, "adNewSales": 259.3, "activeDayCnt": 9, "imgCost": 0.6, "totCost": 168.08, "adAll": 76.16, "adSales": 345.1, "adRoi": 4.53, "vidRoi": 4.25, "imgRoi": 7.94, "aiEff": 2.1, "allInRoi": 1.41, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "段心园", "alias": "", "dept": "MINISO运营中心 / 短视频运营部 / MINISO短视频组", "deptShort": "MINISO短视频组", "pos": "拍剪实习生", "isAi": false, "vidCost": 72.75, "vidTasks": 12, "vidSucc": 12, "vidFail": 0, "imgCnt": 38, "ready": 50, "approved": 24, "vetted": 24, "adVidAll": 13.38, "adVidSales": 33.9, "adImgAll": 22.62, "adImgSales": 239.7, "adNewSpend": 36.0, "adNewSales": 273.6, "activeDayCnt": 6, "imgCost": 4.56, "totCost": 77.31, "adAll": 36.0, "adSales": 273.6, "adRoi": 7.6, "vidRoi": 2.53, "imgRoi": 10.6, "aiEff": 3.5, "allInRoi": 2.41, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "杨涵", "alias": "", "dept": "MINISO运营中心 / 短视频组", "deptShort": "短视频组", "pos": "拍剪专员", "isAi": false, "vidCost": 0.0, "vidTasks": 0, "vidSucc": 0, "vidFail": 0, "imgCnt": 0, "ready": 0, "approved": 0, "vetted": 0, "adVidAll": 0.0, "adVidSales": 0.0, "adImgAll": 69.14, "adImgSales": 222.7, "adNewSpend": 0.0, "adNewSales": 0.0, "activeDayCnt": 0, "imgCost": 0.0, "totCost": 0.0, "adAll": 69.14, "adSales": 222.7, "adRoi": 3.22, "vidRoi": 0.0, "imgRoi": 3.22, "aiEff": null, "allInRoi": 3.22, "tag": "历史爆款长尾", "tagCls": "slate"}, {"name": "鲜汶烨", "alias": "", "dept": "MINISO运营中心 / 短视频运营部 / 孵化中心短视频组", "deptShort": "孵化中心短视频组", "pos": "拍剪助理", "isAi": false, "vidCost": 289.13, "vidTasks": 62, "vidSucc": 62, "vidFail": 0, "imgCnt": 133, "ready": 214, "approved": 44, "vetted": 44, "adVidAll": 41.77, "adVidSales": 64.7, "adImgAll": 21.52, "adImgSales": 73.1, "adNewSpend": 58.36, "adNewSales": 137.8, "activeDayCnt": 14, "imgCost": 15.96, "totCost": 305.09, "adAll": 63.29, "adSales": 137.8, "adRoi": 2.18, "vidRoi": 1.55, "imgRoi": 3.4, "aiEff": 0.5, "allInRoi": 0.37, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "墩墩鸡(11)2", "alias": "", "dept": "", "deptShort": "未分配", "pos": "", "isAi": false, "vidCost": 0.0, "vidTasks": 0, "vidSucc": 0, "vidFail": 0, "imgCnt": 0, "ready": 0, "approved": 0, "vetted": 0, "adVidAll": 0.0, "adVidSales": 0.0, "adImgAll": 1.62, "adImgSales": 55.2, "adNewSpend": 0.0, "adNewSales": 0.0, "activeDayCnt": 0, "imgCost": 0.0, "totCost": 0.0, "adAll": 1.62, "adSales": 55.2, "adRoi": 34.07, "vidRoi": 0.0, "imgRoi": 34.07, "aiEff": null, "allInRoi": 34.07, "tag": "历史爆款长尾", "tagCls": "slate"}, {"name": "邓梦雅", "alias": "", "dept": "MINISO运营中心 / 短视频运营部 / MINISO短视频组", "deptShort": "MINISO短视频组", "pos": "拍剪助理", "isAi": false, "vidCost": 83.38, "vidTasks": 19, "vidSucc": 19, "vidFail": 0, "imgCnt": 9, "ready": 28, "approved": 9, "vetted": 9, "adVidAll": 22.87, "adVidSales": 35.9, "adImgAll": 0.0, "adImgSales": 0.0, "adNewSpend": 22.87, "adNewSales": 35.9, "activeDayCnt": 5, "imgCost": 1.08, "totCost": 84.46, "adAll": 22.87, "adSales": 35.9, "adRoi": 1.57, "vidRoi": 1.57, "imgRoi": 0.0, "aiEff": 0.4, "allInRoi": 0.33, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "邵艳", "alias": "", "dept": "MINISO运营中心 / 短视频运营部 / MINISO短视频组", "deptShort": "MINISO短视频组", "pos": "运营助理", "isAi": false, "vidCost": 14.03, "vidTasks": 5, "vidSucc": 5, "vidFail": 0, "imgCnt": 176, "ready": 183, "approved": 32, "vetted": 32, "adVidAll": 0.0, "adVidSales": 0.0, "adImgAll": 3.06, "adImgSales": 16.9, "adNewSpend": 3.06, "adNewSales": 16.9, "activeDayCnt": 11, "imgCost": 21.12, "totCost": 35.15, "adAll": 3.06, "adSales": 16.9, "adRoi": 5.52, "vidRoi": 0.0, "imgRoi": 5.52, "aiEff": 0.5, "allInRoi": 0.44, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "吴学林", "alias": "", "dept": "小羲传媒运营中心 / MCN短视频运营部", "deptShort": "MCN短视频运营部", "pos": "AI编导", "isAi": false, "vidCost": 1130.17, "vidTasks": 261, "vidSucc": 253, "vidFail": 8, "imgCnt": 16, "ready": 283, "approved": 0, "vetted": 0, "adVidAll": 0.0, "adVidSales": 0.0, "adImgAll": 0.0, "adImgSales": 0.0, "adNewSpend": 0.0, "adNewSales": 0.0, "activeDayCnt": 13, "imgCost": 1.92, "totCost": 1132.09, "adAll": 0.0, "adSales": 0.0, "adRoi": 0.0, "vidRoi": 0.0, "imgRoi": 0.0, "aiEff": 0.0, "allInRoi": 0.0, "tag": "疑似归因漏标", "tagCls": "purple"}, {"name": "冉雨婷", "alias": "", "dept": "MINISO运营中心 / 短视频运营部 / 孵化中心短视频组", "deptShort": "孵化中心短视频组", "pos": "拍剪助理", "isAi": false, "vidCost": 441.33, "vidTasks": 188, "vidSucc": 179, "vidFail": 9, "imgCnt": 675, "ready": 901, "approved": 116, "vetted": 116, "adVidAll": 0.0, "adVidSales": 0.0, "adImgAll": 0.0, "adImgSales": 0.0, "adNewSpend": 0.0, "adNewSales": 0.0, "activeDayCnt": 22, "imgCost": 81.0, "totCost": 522.33, "adAll": 0.0, "adSales": 0.0, "adRoi": 0.0, "vidRoi": 0.0, "imgRoi": 0.0, "aiEff": 0.0, "allInRoi": 0.0, "tag": "疑似归因漏标", "tagCls": "purple"}, {"name": "王晓清", "alias": "", "dept": "MINISO运营中心 / 短视频运营部 / 孵化中心短视频组", "deptShort": "孵化中心短视频组", "pos": "拍剪组长", "isAi": false, "vidCost": 400.31, "vidTasks": 148, "vidSucc": 136, "vidFail": 12, "imgCnt": 361, "ready": 521, "approved": 0, "vetted": 0, "adVidAll": 0.0, "adVidSales": 0.0, "adImgAll": 0.0, "adImgSales": 0.0, "adNewSpend": 0.0, "adNewSales": 0.0, "activeDayCnt": 22, "imgCost": 43.32, "totCost": 443.63, "adAll": 0.0, "adSales": 0.0, "adRoi": 0.0, "vidRoi": 0.0, "imgRoi": 0.0, "aiEff": 0.0, "allInRoi": 0.0, "tag": "疑似归因漏标", "tagCls": "purple"}, {"name": "向梅", "alias": "", "dept": "项目孵化中心 / 茶颜悦色项目组", "deptShort": "茶颜悦色项目组", "pos": "运营助理", "isAi": false, "vidCost": 253.1, "vidTasks": 88, "vidSucc": 88, "vidFail": 0, "imgCnt": 164, "ready": 255, "approved": 42, "vetted": 42, "adVidAll": 0.0, "adVidSales": 0.0, "adImgAll": 0.0, "adImgSales": 0.0, "adNewSpend": 0.0, "adNewSales": 0.0, "activeDayCnt": 15, "imgCost": 19.68, "totCost": 272.78, "adAll": 0.0, "adSales": 0.0, "adRoi": 0.0, "vidRoi": 0.0, "imgRoi": 0.0, "aiEff": 0.0, "allInRoi": 0.0, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "王梦琪", "alias": "", "dept": "小羲传媒运营中心 / 国内商务组", "deptShort": "国内商务组", "pos": "商务组长", "isAi": false, "vidCost": 238.78, "vidTasks": 46, "vidSucc": 44, "vidFail": 2, "imgCnt": 6, "ready": 66, "approved": 26, "vetted": 26, "adVidAll": 0.0, "adVidSales": 0.0, "adImgAll": 0.0, "adImgSales": 0.0, "adNewSpend": 0.0, "adNewSales": 0.0, "activeDayCnt": 6, "imgCost": 0.72, "totCost": 239.5, "adAll": 0.0, "adSales": 0.0, "adRoi": 0.0, "vidRoi": 0.0, "imgRoi": 0.0, "aiEff": 0.0, "allInRoi": 0.0, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "熊安娜", "alias": "", "dept": "MINISO运营中心 / 跨境运营组", "deptShort": "跨境运营组", "pos": "运营助理", "isAi": false, "vidCost": 161.12, "vidTasks": 33, "vidSucc": 30, "vidFail": 3, "imgCnt": 231, "ready": 366, "approved": 7, "vetted": 7, "adVidAll": 0.0, "adVidSales": 0.0, "adImgAll": 0.0, "adImgSales": 0.0, "adNewSpend": 0.0, "adNewSales": 0.0, "activeDayCnt": 17, "imgCost": 27.72, "totCost": 188.84, "adAll": 0.0, "adSales": 0.0, "adRoi": 0.0, "vidRoi": 0.0, "imgRoi": 0.0, "aiEff": 0.0, "allInRoi": 0.0, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "李思晨", "alias": "", "dept": "MINISO运营中心 / 短视频运营部 / 孵化中心短视频组", "deptShort": "孵化中心短视频组", "pos": "拍剪助理", "isAi": false, "vidCost": 158.79, "vidTasks": 72, "vidSucc": 64, "vidFail": 8, "imgCnt": 149, "ready": 220, "approved": 112, "vetted": 112, "adVidAll": 0.0, "adVidSales": 0.0, "adImgAll": 0.0, "adImgSales": 0.0, "adNewSpend": 0.0, "adNewSales": 0.0, "activeDayCnt": 13, "imgCost": 17.88, "totCost": 176.67, "adAll": 0.0, "adSales": 0.0, "adRoi": 0.0, "vidRoi": 0.0, "imgRoi": 0.0, "aiEff": 0.0, "allInRoi": 0.0, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "曾文红", "alias": "", "dept": "MINISO运营中心 / 短视频运营部 / 孵化中心短视频组", "deptShort": "孵化中心短视频组", "pos": "拍剪助理", "isAi": false, "vidCost": 43.69, "vidTasks": 13, "vidSucc": 13, "vidFail": 0, "imgCnt": 148, "ready": 161, "approved": 89, "vetted": 89, "adVidAll": 0.0, "adVidSales": 0.0, "adImgAll": 0.76, "adImgSales": 0.0, "adNewSpend": 0.0, "adNewSales": 0.0, "activeDayCnt": 10, "imgCost": 17.76, "totCost": 61.45, "adAll": 0.76, "adSales": 0.0, "adRoi": 0.0, "vidRoi": 0.0, "imgRoi": 0.0, "aiEff": 0.0, "allInRoi": 0.0, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "李嘉亮", "alias": "", "dept": "MINISO运营中心 / 跨境运营组", "deptShort": "跨境运营组", "pos": "品类运营经理", "isAi": false, "vidCost": 61.04, "vidTasks": 14, "vidSucc": 14, "vidFail": 0, "imgCnt": 3, "ready": 18, "approved": 0, "vetted": 0, "adVidAll": 0.0, "adVidSales": 0.0, "adImgAll": 0.0, "adImgSales": 0.0, "adNewSpend": 0.0, "adNewSales": 0.0, "activeDayCnt": 4, "imgCost": 0.36, "totCost": 61.4, "adAll": 0.0, "adSales": 0.0, "adRoi": 0.0, "vidRoi": 0.0, "imgRoi": 0.0, "aiEff": 0.0, "allInRoi": 0.0, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "吴濛濛", "alias": "", "dept": "跨境运营中心", "deptShort": "跨境运营中心", "pos": "部门经理", "isAi": false, "vidCost": 55.06, "vidTasks": 17, "vidSucc": 16, "vidFail": 1, "imgCnt": 0, "ready": 22, "approved": 0, "vetted": 0, "adVidAll": 0.0, "adVidSales": 0.0, "adImgAll": 0.0, "adImgSales": 0.0, "adNewSpend": 0.0, "adNewSales": 0.0, "activeDayCnt": 5, "imgCost": 0.0, "totCost": 55.06, "adAll": 0.0, "adSales": 0.0, "adRoi": 0.0, "vidRoi": 0.0, "imgRoi": 0.0, "aiEff": 0.0, "allInRoi": 0.0, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "高海迪", "alias": "", "dept": "小羲传媒运营中心", "deptShort": "小羲传媒运营中心", "pos": "部门高级经理", "isAi": false, "vidCost": 47.5, "vidTasks": 15, "vidSucc": 15, "vidFail": 0, "imgCnt": 0, "ready": 17, "approved": 0, "vetted": 0, "adVidAll": 0.0, "adVidSales": 0.0, "adImgAll": 0.0, "adImgSales": 0.0, "adNewSpend": 0.0, "adNewSales": 0.0, "activeDayCnt": 1, "imgCost": 0.0, "totCost": 47.5, "adAll": 0.0, "adSales": 0.0, "adRoi": 0.0, "vidRoi": 0.0, "imgRoi": 0.0, "aiEff": 0.0, "allInRoi": 0.0, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "雷裕婷", "alias": "", "dept": "MINISO运营中心 / 短视频运营部 / 孵化中心短视频组", "deptShort": "孵化中心短视频组", "pos": "拍剪助理", "isAi": false, "vidCost": 45.58, "vidTasks": 22, "vidSucc": 22, "vidFail": 0, "imgCnt": 5, "ready": 27, "approved": 5, "vetted": 5, "adVidAll": 1.85, "adVidSales": 0.0, "adImgAll": 0.01, "adImgSales": 0.0, "adNewSpend": 0.0, "adNewSales": 0.0, "activeDayCnt": 4, "imgCost": 0.6, "totCost": 46.18, "adAll": 1.86, "adSales": 0.0, "adRoi": 0.0, "vidRoi": 0.0, "imgRoi": 0.0, "aiEff": 0.0, "allInRoi": 0.0, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "孙秀萱", "alias": "", "dept": "MINISO运营中心 / 跨境运营组", "deptShort": "跨境运营组", "pos": "运营专员", "isAi": false, "vidCost": 0.0, "vidTasks": 0, "vidSucc": 0, "vidFail": 0, "imgCnt": 292, "ready": 402, "approved": 0, "vetted": 0, "adVidAll": 0.0, "adVidSales": 0.0, "adImgAll": 0.5, "adImgSales": 0.0, "adNewSpend": 0.0, "adNewSales": 0.0, "activeDayCnt": 16, "imgCost": 35.04, "totCost": 35.04, "adAll": 0.5, "adSales": 0.0, "adRoi": 0.0, "vidRoi": 0.0, "imgRoi": 0.0, "aiEff": 0.0, "allInRoi": 0.0, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "李琴", "alias": "", "dept": "MINISO运营中心 / 短视频运营部 / 孵化中心短视频组", "deptShort": "孵化中心短视频组", "pos": "拍剪助理", "isAi": false, "vidCost": 34.9, "vidTasks": 9, "vidSucc": 9, "vidFail": 0, "imgCnt": 0, "ready": 10, "approved": 0, "vetted": 0, "adVidAll": 0.0, "adVidSales": 0.0, "adImgAll": 2.39, "adImgSales": 0.0, "adNewSpend": 0.0, "adNewSales": 0.0, "activeDayCnt": 4, "imgCost": 0.0, "totCost": 34.9, "adAll": 2.39, "adSales": 0.0, "adRoi": 0.0, "vidRoi": 0.0, "imgRoi": 0.0, "aiEff": 0.0, "allInRoi": 0.0, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "杨欣意", "alias": "", "dept": "MINISO运营中心 / 短视频运营部 / MINISO短视频组", "deptShort": "MINISO短视频组", "pos": "拍剪实习生", "isAi": false, "vidCost": 0.0, "vidTasks": 0, "vidSucc": 0, "vidFail": 0, "imgCnt": 263, "ready": 254, "approved": 29, "vetted": 29, "adVidAll": 0.0, "adVidSales": 0.0, "adImgAll": 0.0, "adImgSales": 0.0, "adNewSpend": 0.0, "adNewSales": 0.0, "activeDayCnt": 7, "imgCost": 31.56, "totCost": 31.56, "adAll": 0.0, "adSales": 0.0, "adRoi": 0.0, "vidRoi": 0.0, "imgRoi": 0.0, "aiEff": 0.0, "allInRoi": 0.0, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "马利洋", "alias": "", "dept": "设计公司 / 设计组", "deptShort": "设计组", "pos": "初级设计师", "isAi": false, "vidCost": 0.0, "vidTasks": 0, "vidSucc": 0, "vidFail": 0, "imgCnt": 153, "ready": 153, "approved": 0, "vetted": 0, "adVidAll": 0.0, "adVidSales": 0.0, "adImgAll": 0.0, "adImgSales": 0.0, "adNewSpend": 0.0, "adNewSales": 0.0, "activeDayCnt": 10, "imgCost": 18.36, "totCost": 18.36, "adAll": 0.0, "adSales": 0.0, "adRoi": 0.0, "vidRoi": 0.0, "imgRoi": 0.0, "aiEff": 0.0, "allInRoi": 0.0, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "牛颖涵", "alias": "", "dept": "设计公司 / 设计组", "deptShort": "设计组", "pos": "初级设计师", "isAi": false, "vidCost": 0.0, "vidTasks": 0, "vidSucc": 0, "vidFail": 0, "imgCnt": 150, "ready": 150, "approved": 0, "vetted": 0, "adVidAll": 0.0, "adVidSales": 0.0, "adImgAll": 0.0, "adImgSales": 0.0, "adNewSpend": 0.0, "adNewSales": 0.0, "activeDayCnt": 15, "imgCost": 18.0, "totCost": 18.0, "adAll": 0.0, "adSales": 0.0, "adRoi": 0.0, "vidRoi": 0.0, "imgRoi": 0.0, "aiEff": 0.0, "allInRoi": 0.0, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "宁新新", "alias": "", "dept": "设计公司 / 设计组", "deptShort": "设计组", "pos": "初级设计师", "isAi": false, "vidCost": 0.0, "vidTasks": 0, "vidSucc": 0, "vidFail": 0, "imgCnt": 68, "ready": 68, "approved": 0, "vetted": 0, "adVidAll": 0.0, "adVidSales": 0.0, "adImgAll": 0.0, "adImgSales": 0.0, "adNewSpend": 0.0, "adNewSales": 0.0, "activeDayCnt": 9, "imgCost": 8.16, "totCost": 8.16, "adAll": 0.0, "adSales": 0.0, "adRoi": 0.0, "vidRoi": 0.0, "imgRoi": 0.0, "aiEff": 0.0, "allInRoi": 0.0, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "粽子", "alias": "", "dept": "", "deptShort": "未分配", "pos": "部门高级经理", "isAi": false, "vidCost": 0.0, "vidTasks": 0, "vidSucc": 0, "vidFail": 0, "imgCnt": 43, "ready": 43, "approved": 0, "vetted": 0, "adVidAll": 0.0, "adVidSales": 0.0, "adImgAll": 0.0, "adImgSales": 0.0, "adNewSpend": 0.0, "adNewSales": 0.0, "activeDayCnt": 2, "imgCost": 5.16, "totCost": 5.16, "adAll": 0.0, "adSales": 0.0, "adRoi": 0.0, "vidRoi": 0.0, "imgRoi": 0.0, "aiEff": 0.0, "allInRoi": 0.0, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "张苏萍", "alias": "", "dept": "设计公司 / 设计组", "deptShort": "设计组", "pos": "设计组长", "isAi": false, "vidCost": 0.0, "vidTasks": 0, "vidSucc": 0, "vidFail": 0, "imgCnt": 40, "ready": 40, "approved": 0, "vetted": 0, "adVidAll": 0.0, "adVidSales": 0.0, "adImgAll": 0.0, "adImgSales": 0.0, "adNewSpend": 0.0, "adNewSales": 0.0, "activeDayCnt": 4, "imgCost": 4.8, "totCost": 4.8, "adAll": 0.0, "adSales": 0.0, "adRoi": 0.0, "vidRoi": 0.0, "imgRoi": 0.0, "aiEff": 0.0, "allInRoi": 0.0, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "赵山琴", "alias": "", "dept": "设计公司 / 设计组", "deptShort": "设计组", "pos": "初级设计师", "isAi": false, "vidCost": 0.0, "vidTasks": 0, "vidSucc": 0, "vidFail": 0, "imgCnt": 39, "ready": 39, "approved": 0, "vetted": 0, "adVidAll": 0.0, "adVidSales": 0.0, "adImgAll": 0.0, "adImgSales": 0.0, "adNewSpend": 0.0, "adNewSales": 0.0, "activeDayCnt": 2, "imgCost": 4.68, "totCost": 4.68, "adAll": 0.0, "adSales": 0.0, "adRoi": 0.0, "vidRoi": 0.0, "imgRoi": 0.0, "aiEff": 0.0, "allInRoi": 0.0, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "张欢欢", "alias": "", "dept": "MINISO运营中心 / 短视频运营部 / MINISO短视频组", "deptShort": "MINISO短视频组", "pos": "拍剪助理", "isAi": false, "vidCost": 2.8, "vidTasks": 3, "vidSucc": 1, "vidFail": 2, "imgCnt": 0, "ready": 1, "approved": 0, "vetted": 0, "adVidAll": 0.0, "adVidSales": 0.0, "adImgAll": 0.0, "adImgSales": 0.0, "adNewSpend": 0.0, "adNewSales": 0.0, "activeDayCnt": 2, "imgCost": 0.0, "totCost": 2.8, "adAll": 0.0, "adSales": 0.0, "adRoi": 0.0, "vidRoi": 0.0, "imgRoi": 0.0, "aiEff": 0.0, "allInRoi": 0.0, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "梁芯艺", "alias": "", "dept": "项目孵化中心 / TME项目组", "deptShort": "TME项目组", "pos": "运营专员", "isAi": false, "vidCost": 0.0, "vidTasks": 0, "vidSucc": 0, "vidFail": 0, "imgCnt": 13, "ready": 13, "approved": 0, "vetted": 0, "adVidAll": 0.0, "adVidSales": 0.0, "adImgAll": 0.0, "adImgSales": 0.0, "adNewSpend": 0.0, "adNewSales": 0.0, "activeDayCnt": 4, "imgCost": 1.56, "totCost": 1.56, "adAll": 0.0, "adSales": 0.0, "adRoi": 0.0, "vidRoi": 0.0, "imgRoi": 0.0, "aiEff": 0.0, "allInRoi": 0.0, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "张学伟", "alias": "", "dept": "设计公司 / 设计组", "deptShort": "设计组", "pos": "初级设计师", "isAi": false, "vidCost": 0.0, "vidTasks": 0, "vidSucc": 0, "vidFail": 0, "imgCnt": 5, "ready": 4, "approved": 0, "vetted": 0, "adVidAll": 0.0, "adVidSales": 0.0, "adImgAll": 0.0, "adImgSales": 0.0, "adNewSpend": 0.0, "adNewSales": 0.0, "activeDayCnt": 3, "imgCost": 0.6, "totCost": 0.6, "adAll": 0.0, "adSales": 0.0, "adRoi": 0.0, "vidRoi": 0.0, "imgRoi": 0.0, "aiEff": 0.0, "allInRoi": 0.0, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "粽子1", "alias": "", "dept": "", "deptShort": "未分配", "pos": "", "isAi": false, "vidCost": 0.0, "vidTasks": 0, "vidSucc": 0, "vidFail": 0, "imgCnt": 5, "ready": 5, "approved": 0, "vetted": 0, "adVidAll": 0.0, "adVidSales": 0.0, "adImgAll": 0.0, "adImgSales": 0.0, "adNewSpend": 0.0, "adNewSales": 0.0, "activeDayCnt": 3, "imgCost": 0.6, "totCost": 0.6, "adAll": 0.0, "adSales": 0.0, "adRoi": 0.0, "vidRoi": 0.0, "imgRoi": 0.0, "aiEff": 0.0, "allInRoi": 0.0, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "邓翼", "alias": "", "dept": "设计公司 / 设计组", "deptShort": "设计组", "pos": "设计组长", "isAi": false, "vidCost": 0.0, "vidTasks": 0, "vidSucc": 0, "vidFail": 0, "imgCnt": 4, "ready": 4, "approved": 0, "vetted": 0, "adVidAll": 0.0, "adVidSales": 0.0, "adImgAll": 0.0, "adImgSales": 0.0, "adNewSpend": 0.0, "adNewSales": 0.0, "activeDayCnt": 1, "imgCost": 0.48, "totCost": 0.48, "adAll": 0.0, "adSales": 0.0, "adRoi": 0.0, "vidRoi": 0.0, "imgRoi": 0.0, "aiEff": 0.0, "allInRoi": 0.0, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "覃志美", "alias": "", "dept": "MINISO运营中心 / 盲盒品类运营", "deptShort": "盲盒品类运营", "pos": "品类运营经理", "isAi": false, "vidCost": 0.0, "vidTasks": 0, "vidSucc": 0, "vidFail": 0, "imgCnt": 4, "ready": 4, "approved": 0, "vetted": 0, "adVidAll": 0.0, "adVidSales": 0.0, "adImgAll": 0.0, "adImgSales": 0.0, "adNewSpend": 0.0, "adNewSales": 0.0, "activeDayCnt": 1, "imgCost": 0.48, "totCost": 0.48, "adAll": 0.0, "adSales": 0.0, "adRoi": 0.0, "vidRoi": 0.0, "imgRoi": 0.0, "aiEff": 0.0, "allInRoi": 0.0, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "刘莉", "alias": "", "dept": "设计公司 / 设计组", "deptShort": "设计组", "pos": "初级设计师", "isAi": false, "vidCost": 0.0, "vidTasks": 0, "vidSucc": 0, "vidFail": 0, "imgCnt": 4, "ready": 4, "approved": 0, "vetted": 0, "adVidAll": 0.0, "adVidSales": 0.0, "adImgAll": 0.0, "adImgSales": 0.0, "adNewSpend": 0.0, "adNewSales": 0.0, "activeDayCnt": 2, "imgCost": 0.48, "totCost": 0.48, "adAll": 0.0, "adSales": 0.0, "adRoi": 0.0, "vidRoi": 0.0, "imgRoi": 0.0, "aiEff": 0.0, "allInRoi": 0.0, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "马明月", "alias": "", "dept": "设计公司 / 设计组", "deptShort": "设计组", "pos": "设计组长", "isAi": false, "vidCost": 0.0, "vidTasks": 0, "vidSucc": 0, "vidFail": 0, "imgCnt": 3, "ready": 3, "approved": 0, "vetted": 0, "adVidAll": 0.0, "adVidSales": 0.0, "adImgAll": 0.0, "adImgSales": 0.0, "adNewSpend": 0.0, "adNewSales": 0.0, "activeDayCnt": 1, "imgCost": 0.36, "totCost": 0.36, "adAll": 0.0, "adSales": 0.0, "adRoi": 0.0, "vidRoi": 0.0, "imgRoi": 0.0, "aiEff": 0.0, "allInRoi": 0.0, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "谭柳", "alias": "", "dept": "经销运营中心 / 国内经销运营组", "deptShort": "国内经销运营组", "pos": "运营助理", "isAi": false, "vidCost": 0.0, "vidTasks": 0, "vidSucc": 0, "vidFail": 0, "imgCnt": 1, "ready": 0, "approved": 0, "vetted": 0, "adVidAll": 0.0, "adVidSales": 0.0, "adImgAll": 0.0, "adImgSales": 0.0, "adNewSpend": 0.0, "adNewSales": 0.0, "activeDayCnt": 1, "imgCost": 0.12, "totCost": 0.12, "adAll": 0.0, "adSales": 0.0, "adRoi": 0.0, "vidRoi": 0.0, "imgRoi": 0.0, "aiEff": 0.0, "allInRoi": 0.0, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "赵锦添", "alias": "", "dept": "小羲传媒运营中心 / 国内商务组", "deptShort": "国内商务组", "pos": "商务组长", "isAi": false, "vidCost": 0.0, "vidTasks": 0, "vidSucc": 0, "vidFail": 0, "imgCnt": 1, "ready": 1, "approved": 0, "vetted": 0, "adVidAll": 0.0, "adVidSales": 0.0, "adImgAll": 0.0, "adImgSales": 0.0, "adNewSpend": 0.0, "adNewSales": 0.0, "activeDayCnt": 1, "imgCost": 0.12, "totCost": 0.12, "adAll": 0.0, "adSales": 0.0, "adRoi": 0.0, "vidRoi": 0.0, "imgRoi": 0.0, "aiEff": 0.0, "allInRoi": 0.0, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "邹辉", "alias": "", "dept": "MINISO运营中心 / 直播运营组", "deptShort": "直播运营组", "pos": "直播运营专家", "isAi": false, "vidCost": 0.0, "vidTasks": 0, "vidSucc": 0, "vidFail": 0, "imgCnt": 1, "ready": 1, "approved": 0, "vetted": 0, "adVidAll": 0.0, "adVidSales": 0.0, "adImgAll": 0.0, "adImgSales": 0.0, "adNewSpend": 0.0, "adNewSales": 0.0, "activeDayCnt": 1, "imgCost": 0.12, "totCost": 0.12, "adAll": 0.0, "adSales": 0.0, "adRoi": 0.0, "vidRoi": 0.0, "imgRoi": 0.0, "aiEff": 0.0, "allInRoi": 0.0, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "黄宇兰", "alias": "", "dept": "经销运营中心 / 跨境经销运营组", "deptShort": "跨境经销运营组", "pos": "运营专员", "isAi": false, "vidCost": 0.0, "vidTasks": 0, "vidSucc": 0, "vidFail": 0, "imgCnt": 1, "ready": 1, "approved": 0, "vetted": 0, "adVidAll": 0.0, "adVidSales": 0.0, "adImgAll": 0.0, "adImgSales": 0.0, "adNewSpend": 0.0, "adNewSales": 0.0, "activeDayCnt": 1, "imgCost": 0.12, "totCost": 0.12, "adAll": 0.0, "adSales": 0.0, "adRoi": 0.0, "vidRoi": 0.0, "imgRoi": 0.0, "aiEff": 0.0, "allInRoi": 0.0, "tag": "常规活跃", "tagCls": "neutral"}, {"name": "CJY鸡肚猪(AI复刻)", "alias": "", "dept": "", "deptShort": "未分配", "pos": "", "isAi": false, "vidCost": 0.0, "vidTasks": 0, "vidSucc": 0, "vidFail": 0, "imgCnt": 0, "ready": 0, "approved": 0, "vetted": 0, "adVidAll": 0.81, "adVidSales": 0.0, "adImgAll": 0.0, "adImgSales": 0.0, "adNewSpend": 0.0, "adNewSales": 0.0, "activeDayCnt": 0, "imgCost": 0.0, "totCost": 0.0, "adAll": 0.81, "adSales": 0.0, "adRoi": 0.0, "vidRoi": 0.0, "imgRoi": 0.0, "aiEff": null, "allInRoi": 0.0, "tag": "历史爆款长尾", "tagCls": "slate"}, {"name": "CJY啵啵猪阿柴1", "alias": "", "dept": "", "deptShort": "未分配", "pos": "", "isAi": false, "vidCost": 0.0, "vidTasks": 0, "vidSucc": 0, "vidFail": 0, "imgCnt": 0, "ready": 0, "approved": 0, "vetted": 0, "adVidAll": 0.0, "adVidSales": 0.0, "adImgAll": 0.05, "adImgSales": 0.0, "adNewSpend": 0.0, "adNewSales": 0.0, "activeDayCnt": 0, "imgCost": 0.0, "totCost": 0.0, "adAll": 0.05, "adSales": 0.0, "adRoi": 0.0, "vidRoi": 0.0, "imgRoi": 0.0, "aiEff": null, "allInRoi": 0.0, "tag": "历史爆款长尾", "tagCls": "slate"}, {"name": "墩墩鸡(11)1", "alias": "", "dept": "", "deptShort": "未分配", "pos": "", "isAi": false, "vidCost": 0.0, "vidTasks": 0, "vidSucc": 0, "vidFail": 0, "imgCnt": 0, "ready": 0, "approved": 0, "vetted": 0, "adVidAll": 0.0, "adVidSales": 0.0, "adImgAll": 0.06, "adImgSales": 0.0, "adNewSpend": 0.0, "adNewSales": 0.0, "activeDayCnt": 0, "imgCost": 0.0, "totCost": 0.0, "adAll": 0.06, "adSales": 0.0, "adRoi": 0.0, "vidRoi": 0.0, "imgRoi": 0.0, "aiEff": null, "allInRoi": 0.0, "tag": "历史爆款长尾", "tagCls": "slate"}, {"name": "WN猪肚鸡5", "alias": "", "dept": "", "deptShort": "未分配", "pos": "", "isAi": false, "vidCost": 0.0, "vidTasks": 0, "vidSucc": 0, "vidFail": 0, "imgCnt": 0, "ready": 0, "approved": 0, "vetted": 0, "adVidAll": 0.0, "adVidSales": 0.0, "adImgAll": 0.44, "adImgSales": 0.0, "adNewSpend": 0.0, "adNewSales": 0.0, "activeDayCnt": 0, "imgCost": 0.0, "totCost": 0.0, "adAll": 0.44, "adSales": 0.0, "adRoi": 0.0, "vidRoi": 0.0, "imgRoi": 0.0, "aiEff": null, "allInRoi": 0.0, "tag": "历史爆款长尾", "tagCls": "slate"}, {"name": "WN墩墩鸡1", "alias": "", "dept": "", "deptShort": "未分配", "pos": "", "isAi": false, "vidCost": 0.0, "vidTasks": 0, "vidSucc": 0, "vidFail": 0, "imgCnt": 0, "ready": 0, "approved": 0, "vetted": 0, "adVidAll": 0.0, "adVidSales": 0.0, "adImgAll": 1.75, "adImgSales": 0.0, "adNewSpend": 1.75, "adNewSales": 0.0, "activeDayCnt": 0, "imgCost": 0.0, "totCost": 0.0, "adAll": 1.75, "adSales": 0.0, "adRoi": 0.0, "vidRoi": 0.0, "imgRoi": 0.0, "aiEff": null, "allInRoi": 0.0, "tag": "历史爆款长尾", "tagCls": "slate"}], "topAll": [{"type": "视频", "title": "1127-谭静-YOYO点亮圣诞系列2(AI复刻)-超韧AI-盲盒.mp4", "author": "谭静", "dept": "MINISO短视频组", "category": "盲盒", "spend": 31010.4, "sales": 219806.6, "roi": 7.09, "impressions": 1472117}, {"type": "视频", "title": "1112-LYJ-YOYO花野蓬蓬1(AI复刻)-超韧AI-盲盒.mp4", "author": "李淤晋", "dept": "MCN短视频运营部", "category": "盲盒", "spend": 22945.56, "sales": 110142.5, "roi": 4.8, "impressions": 1301362}, {"type": "视频", "title": "1028-陈静怡-翅膀猪和鸡肚猪（AI复刻）-超韧AI-其他毛绒.mp4", "author": "陈静怡", "dept": "商品卡运营组", "category": "毛绒", "spend": 20101.11, "sales": 107374.48, "roi": 5.34, "impressions": 2612673}, {"type": "视频", "title": "1029-陈永霞-商品10（AI复刻）-超韧AI-家居日用 (1).mp4", "author": "陈永霞", "dept": "商品卡运营组", "category": "家居日用", "spend": 15756.86, "sales": 44739.3, "roi": 2.84, "impressions": 2349667}, {"type": "视频", "title": "1022-LYJ-YOYO萌动心愿（AI复刻）-超韧AI-盲盒.mp4", "author": "李淤晋", "dept": "MCN短视频运营部", "category": "盲盒", "spend": 13114.59, "sales": 56268, "roi": 4.29, "impressions": 500987}, {"type": "视频", "title": "1110-LYJ-YOYO花野蓬蓬(AI复刻)-超韧AI-盲盒.mp4", "author": "李淤晋", "dept": "MCN短视频运营部", "category": "盲盒", "spend": 8607.6, "sales": 35401.7, "roi": 4.11, "impressions": 287655}, {"type": "视频", "title": "1106-陈静怡-啵啵猪系列1（AI复刻）-超韧AI-其他毛绒.mp4", "author": "陈静怡", "dept": "商品卡运营组", "category": "毛绒", "spend": 6930.44, "sales": 24118.51, "roi": 3.48, "impressions": 327696}, {"type": "视频", "title": "1029-易英-月芽美乐蒂夜灯2（ai复刻）-超韧ai-数码服饰.mp4", "author": "易英", "dept": "数码香薰品类运营", "category": "数码服饰", "spend": 6694.81, "sales": 27471, "roi": 4.1, "impressions": 674899}, {"type": "视频", "title": "1126-梁青娜-YOYO点亮圣诞(AI复刻)-超韧AI-盲盒.mp4", "author": "梁青娜", "dept": "MINISO短视频组", "category": "盲盒", "spend": 6208.82, "sales": 38145.9, "roi": 6.14, "impressions": 151757}, {"type": "视频", "title": "1114-陈静怡-鸡肚猪和猪肚鸡2（AI复刻）-超韧AI-其他毛绒.mp4", "author": "陈静怡", "dept": "商品卡运营组", "category": "毛绒", "spend": 5598.49, "sales": 24953.3, "roi": 4.46, "impressions": 1212495}, {"type": "视频", "title": "1013-杨用双-鸡肚猪公仔（AI复刻）-超韧AI-其他毛绒.mp4", "author": "杨用双", "dept": "MINISO短视频组", "category": "毛绒", "spend": 4213.27, "sales": 17495.75, "roi": 4.15, "impressions": 939595}, {"type": "视频", "title": "1030-杨啊丽-啵啵猪眼罩-超韧AI-家居日用.mp4", "author": "杨啊丽", "dept": "孵化中心短视频组", "category": "家居日用", "spend": 4184.41, "sales": 14995.5, "roi": 3.58, "impressions": 1274785}], "topNew": [{"type": "视频", "title": "1127-谭静-YOYO点亮圣诞系列2(AI复刻)-超韧AI-盲盒.mp4", "author": "谭静", "dept": "MINISO短视频组", "category": "盲盒", "spend": 31010.4, "sales": 219806.6, "roi": 7.09, "impressions": 1472117}, {"type": "视频", "title": "1112-LYJ-YOYO花野蓬蓬1(AI复刻)-超韧AI-盲盒.mp4", "author": "李淤晋", "dept": "MCN短视频运营部", "category": "盲盒", "spend": 22945.56, "sales": 110142.5, "roi": 4.8, "impressions": 1301362}, {"type": "视频", "title": "1110-LYJ-YOYO花野蓬蓬(AI复刻)-超韧AI-盲盒.mp4", "author": "李淤晋", "dept": "MCN短视频运营部", "category": "盲盒", "spend": 8607.6, "sales": 35401.7, "roi": 4.11, "impressions": 287655}, {"type": "视频", "title": "1126-梁青娜-YOYO点亮圣诞(AI复刻)-超韧AI-盲盒.mp4", "author": "梁青娜", "dept": "MINISO短视频组", "category": "盲盒", "spend": 6208.82, "sales": 38145.9, "roi": 6.14, "impressions": 151757}, {"type": "视频", "title": "1114-陈静怡-鸡肚猪和猪肚鸡2（AI复刻）-超韧AI-其他毛绒.mp4", "author": "陈静怡", "dept": "商品卡运营组", "category": "毛绒", "spend": 5598.49, "sales": 24953.3, "roi": 4.46, "impressions": 1212495}, {"type": "视频", "title": "1127-黄建波-kt冰箱贴1（AI复刻）-超韧AI-盲盒.mp4", "author": "黄建波", "dept": "商品卡运营组", "category": "盲盒", "spend": 3202.54, "sales": 15159.3, "roi": 4.73, "impressions": 65357}, {"type": "视频", "title": "1113-LYJ-YOYO花野蓬蓬（AI复刻）-超韧AI-盲盒.mp4", "author": "李淤晋", "dept": "MCN短视频运营部", "category": "盲盒", "spend": 2236.18, "sales": 10061, "roi": 4.5, "impressions": 36902}, {"type": "图片", "title": "1110-刘美玲-猪系列2-超韧AI-其他毛绒.png", "author": "刘美玲", "dept": "商品卡运营组", "category": "毛绒", "spend": 1886.41, "sales": 7156.03, "roi": 3.79, "impressions": 66784}, {"type": "视频", "title": "1126-WYY-骨梳5（AI复刻）-超韧AI-家居日用.mp4", "author": "王娅", "dept": "商品卡运营组", "category": "家居日用", "spend": 1673.59, "sales": 4153.3, "roi": 2.48, "impressions": 122670}, {"type": "视频", "title": "1113-陈静怡-猪肚鸡1（AI复刻）-超韧AI-其他毛绒.mp4", "author": "陈静怡", "dept": "商品卡运营组", "category": "毛绒", "spend": 1598.67, "sales": 9689.2, "roi": 6.06, "impressions": 209813}]}, "models7d": [{"name": "Wan 3.0 Video", "tasks": 969, "succ": 950, "cost": 4692.88}, {"name": "Wan 3.0 Super", "tasks": 184, "succ": 175, "cost": 614.86}, {"name": "可灵 / 第三方视频通道", "tasks": 50, "succ": 44, "cost": 123.2}, {"name": "豆包 Seedance 2.0 Mini", "tasks": 3, "succ": 3, "cost": 7.38}, {"name": "豆包 Seedance 2.0 Fast", "tasks": 2, "succ": 2, "cost": 7.35}, {"name": "RunningHub MiniMax H3", "tasks": 21, "succ": 21, "cost": 0.0}, {"name": "MiniMax H3", "tasks": 3, "succ": 3, "cost": 0.0}], "governance": {"unattrCost7d": 1112.87, "unattrShare7d": 18.7, "unattrUsers7d": [{"name": "吴学林", "dept": "MCN短视频运营部", "totCost": 610.91, "vidCost": 610.91, "imgCnt": 0, "ready": 118}, {"name": "冉雨婷", "dept": "孵化中心短视频组", "totCost": 257.33, "vidCost": 230.69, "imgCnt": 222, "ready": 339}, {"name": "王晓清", "dept": "孵化中心短视频组", "totCost": 244.63, "vidCost": 235.63, "imgCnt": 75, "ready": 161}]}, "liveRollout": {"batchBatches": 44, "batchDay1": 31, "batchDay1Users": 12, "batchWorksSucc": 667, "batchWorksFail": 1, "lineageLinks": 1936, "lineageTemplates": 135, "lineageDerived": 1097, "mixSucc": 7, "mixFail": 5, "mixUsers": 4, "douyinParsed": 1029}};
+
+let currentWindow = "w7";
+let deptSort = { key: "adSales", dir: -1 };
+let peopleSort = { key: "adSales", dir: -1 };
+let tagFilter = "all";
+let topTab = "all";
+
+const fmtMoney = (v) => "¥" + Number(v || 0).toLocaleString("zh-CN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmtMoney0 = (v) => "¥" + Math.round(Number(v || 0)).toLocaleString("zh-CN");
+const fmtInt = (v) => Number(v || 0).toLocaleString("zh-CN");
+const fmtWan = (v) => {
+  const n = Number(v || 0);
+  if (n >= 10000) return "¥" + (n / 10000).toFixed(2) + "万";
+  return fmtMoney(n);
+};
+
+function roiBadge(roi) {
+  const n = Number(roi || 0);
+  if (n <= 0) return '<span class="roi-pill roi-zero">-</span>';
+  const cls = n >= 5 ? "roi-hi" : (n >= 3 ? "roi-mid" : "roi-lo");
+  return `<span class="roi-pill ${cls}">${n.toFixed(2)}</span>`;
+}
+
+function effText(v) {
+  if (v === null || v === undefined) return '<span class="muted">-</span>';
+  const cls = v >= 60 ? "color:#047857;font-weight:700" : (v >= 20 ? "color:#1D4ED8;font-weight:700" : (v < 10 ? "color:#E11D48;font-weight:700" : "color:#334155;font-weight:600"));
+  return `<span style="${cls}">${v.toFixed(1)}x</span>`;
+}
+
+function switchWindow(w) {
+  currentWindow = w;
+  document.querySelectorAll(".seg-btn").forEach(b => b.classList.toggle("active", b.dataset.window === w));
+  populateDeptSelect();
+  renderAll();
+}
+
+function renderHero() {
+  const ds = DATA[currentWindow];
+  const s = ds.summary;
+  const w7 = DATA.w7.summary;
+  const d30 = DATA.d30.summary;
+  document.getElementById("hero-window-pill").textContent =
+    currentWindow === "w7" ? "当前视角：本周 7天 (2026.11.30 — 12.06)" : "当前视角：近30天大盘 (2026.11.07 — 12.06)";
+
+  if (currentWindow === "w7") {
+    document.getElementById("exec-takeaway").innerHTML = `
+      <strong>管理层核心结论：</strong>本周（11/30–12/06）超韧 AI 业务侧总花费
+      <span class="hl-num">${fmtMoney(w7.totCost)}</span>（环比上周 ${DATA.wow.totCostPct >= 0 ? "+" : ""}${DATA.wow.totCostPct}%，成本高度可控），
+      在千川大盘撬动纯 AI 消耗 <span class="hl-num">${fmtWan(w7.adAll)}</span>（占全公司总消耗 <strong>${w7.aiSharePct}%</strong>）、
+      带动成交 <span class="hl-num">${fmtWan(w7.adSales)}</span>（投放 ROI <strong>${w7.adRoi}</strong>，每花 ¥1 AI 成本撬动 <strong>¥${w7.aiEff}</strong> 成交）；
+      拉长至近 30 天大盘，¥2.50 万 AI 成本累计撬动 <strong>¥133.75 万</strong> 纯 AI 成交（53.6x 杠杆）。
+      研发侧 <strong>12 月 5 日三大重磅能力同步上线生产</strong>，首个工作日（12/07）「批量视频复刻」即爆发
+      <strong>31 批 / 12 人使用</strong>（累计 667 条成片），下周重点推进 <strong>混剪 V3 稳定性修复</strong>、<strong>漏标治理</strong> 及 <strong>千川自动投放立项</strong>。
+    `;
+  } else {
+    document.getElementById("exec-takeaway").innerHTML = `
+      <strong>近 30 天大盘结论（11/07–12/06）：</strong>业务侧累计投入 AI 总成本
+      <span class="hl-num">${fmtMoney(d30.totCost)}</span>（视频 ¥23,003 + 16,330 张生图 ¥1,960），
+      在千川累计跑出纯 AI 消耗 <span class="hl-num">${fmtWan(d30.adAll)}</span>（占全公司千川消耗 <strong>${d30.aiSharePct}%</strong>），
+      带动纯 AI 成交 <span class="hl-num">${fmtWan(d30.adSales)}</span>，<strong>AI 成本 ROI 达 ${d30.aiEff}x</strong>、
+      全链路综合 ROI <strong>${d30.allInRoi}</strong>。商品卡运营组（¥60.04 万成交）、MINISO 短视频组（¥38.08 万）与
+      MCN 短视频运营部（¥26.94 万）稳居三大主力印钞机，验证 AI 复刻已进入规模化商业变现阶段。
+    `;
+  }
+}
+
+function renderKPIs() {
+  const s = DATA[currentWindow].summary;
+  const isW7 = currentWindow === "w7";
+  const wow = DATA.wow;
+  const cards = [
+    {
+      cls: "accent-blue",
+      label: isW7 ? "AI 业务总花费" : "30天 AI 总花费",
+      delta: isW7 ? `环比 ${wow.totCostPct >= 0 ? "+" : ""}${wow.totCostPct}%` : "含图¥0.12/张",
+      deltaCls: "delta-flat",
+      val: fmtMoney(s.totCost),
+      sub: `视频 ${fmtMoney(s.vidCost)} + 生图 ${fmtInt(s.imgCnt)}张(${fmtMoney(s.imgCost)})<br/>AI中心自测另计 ${fmtMoney(s.aiCenterCost)}`
+    },
+    {
+      cls: "accent-green",
+      label: isW7 ? "纯 AI 带动成交" : "30天纯 AI 成交",
+      delta: `成本ROI ${s.aiEff}x`,
+      deltaCls: "delta-up",
+      val: fmtWan(s.adSales),
+      sub: `全链路综合 ROI <strong>${s.allInRoi}</strong><br/>每花 ¥1 AI 成本撬动 ¥${s.aiEff} 成交`
+    },
+    {
+      cls: "",
+      label: isW7 ? "纯 AI 千川消耗" : "30天千川消耗",
+      delta: `占比 ${s.aiSharePct}%`,
+      deltaCls: "delta-up",
+      val: fmtWan(s.adAll),
+      sub: `投放 ROI <strong>${s.adRoi}</strong>（视频效率 <strong>${s.vidRoi}</strong> · 图片效率 <strong>${s.imgRoi}</strong>）<br/>全公司非AI消耗 ${fmtWan(s.nonAiSpend)}`
+    },
+    {
+      cls: "",
+      label: "就绪与过审产出",
+      delta: isW7 ? `产出 ${wow.readyPct >= 0 ? "+" : ""}${wow.readyPct}%` : `成功率 ${s.vidSuccRate}%`,
+      deltaCls: isW7 && wow.readyPct >= 0 ? "delta-up" : "delta-flat",
+      val: `${fmtInt(s.ready)} 件`,
+      sub: isW7
+        ? `过审且下载 <strong>${fmtInt(s.vetted)}</strong> 件（上周 ${wow.prevVetted}）<br/>视频任务成功率 <strong>${s.vidSuccRate}%</strong>（${s.vidSucc}/${s.vidTasks}）`
+        : `过审可用 <strong>${fmtInt(s.approved)}</strong> 件 · 视频成功 ${fmtInt(s.vidSucc)} 条<br/>失败 ${s.vidFail} 条（成功率 ${s.vidSuccRate}%）`
+    },
+    {
+      cls: "",
+      label: "活跃业务覆盖",
+      delta: isW7 ? `较上周 ${wow.activeDiff >= 0 ? "+" : ""}${wow.activeDiff}人` : `${s.activeDepts} 部门`,
+      deltaCls: "delta-flat",
+      val: `${s.activeBizUsers} 人`,
+      sub: `占启用账号 ${s.activeTotalAccounts} 人的 <strong>${(s.activeBizUsers*100/s.activeTotalAccounts).toFixed(1)}%</strong><br/>覆盖 <strong>${s.activeDepts}</strong> 个活跃业务部门`
+    },
+    {
+      cls: "",
+      label: isW7 ? "新建起量素材" : "30天新建起量",
+      delta: `ROI ${s.adNewRoi}`,
+      deltaCls: s.adNewRoi >= 3 ? "delta-up" : "delta-warn",
+      val: `${fmtInt(s.adNewCnt)} 条`,
+      sub: `消耗 ${fmtWan(s.adNewSpend)} · 成交 ${fmtWan(s.adNewSales)}<br/>视频 ${s.adNewV} 条 / 图片 ${s.adNewI} 条（起量滞后3–7天）`
+    }
+  ];
+
+  document.getElementById("kpi-grid").innerHTML = cards.map(c => `
+    <div class="kpi-card ${c.cls}">
+      <div class="kpi-top">
+        <span class="kpi-label">${c.label}</span>
+        <span class="delta-pill ${c.deltaCls}">${c.delta}</span>
+      </div>
+      <div class="kpi-val">${c.val}</div>
+      <div class="kpi-sub">${c.sub}</div>
+    </div>
+  `).join("");
+}
+
+function renderDailyChart() {
+  const days = DATA.daily;
+  const W = 720, H = 248, padL = 48, padR = 46, padT = 30, padB = 42;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const maxCost = Math.max(...days.map(d => d.totCost), 1400);
+  const maxVet = Math.max(...days.map(d => d.vetted), 180);
+  const stepX = plotW / days.length;
+  const barW = Math.min(36, stepX * 0.46);
+
+  let gridLines = "";
+  for (let i = 0; i <= 4; i++) {
+    const y = padT + plotH * (1 - i / 4);
+    const val = Math.round(maxCost * i / 4);
+    gridLines += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#E2E8F0" stroke-dasharray="${i===0?'':'3,3'}" />`;
+    gridLines += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="10.5" fill="#64748B">¥${val}</text>`;
+  }
+
+  let bars = "";
+  let pts = [];
+  let dots = "";
+  days.forEach((d, idx) => {
+    const cx = padL + stepX * idx + stepX / 2;
+    const x = cx - barW / 2;
+    const vH = (d.vidCost / maxCost) * plotH;
+    const iH = (d.imgCost / maxCost) * plotH;
+    const yVid = padT + plotH - vH;
+    const yImg = yVid - iH;
+    const fillV = d.isNextWeek ? "#60A5FA" : "#2563EB";
+    const fillI = d.isNextWeek ? "#C4B5FD" : "#8B5CF6";
+    bars += `
+      <rect x="${x}" y="${yVid}" width="${barW}" height="${Math.max(1, vH)}" rx="3" fill="${fillV}" opacity="0.92">
+        <title>${d.date} 视频花费 ¥${d.vidCost} (${d.vidSucc}条)</title>
+      </rect>
+      <rect x="${x}" y="${yImg}" width="${barW}" height="${Math.max(0, iH)}" rx="3" fill="${fillI}" opacity="0.92">
+        <title>${d.date} 生图估算 ¥${d.imgCost} (${d.imgCnt}张)</title>
+      </rect>
+      <text x="${cx}" y="${Math.max(14, yImg - 6)}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1E293B">¥${Math.round(d.totCost)}</text>
+      <text x="${cx}" y="${H - 22}" text-anchor="middle" font-size="11" font-weight="${d.isNextWeek ? 700 : 600}" fill="${d.isNextWeek ? '#2563EB' : '#334155'}">${d.label}</text>
+      ${d.note ? `<text x="${cx}" y="${H - 7}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${d.date==='2026-12-05'?'#059669':(d.date==='2026-12-07'?'#2563EB':'#D97706')}">${d.note}</text>` : ""}
+    `;
+    const py = padT + plotH - (d.vetted / maxVet) * plotH;
+    pts.push(`${cx},${py}`);
+    dots += `
+      <circle cx="${cx}" cy="${py}" r="4" fill="#FFFFFF" stroke="#10B981" stroke-width="2.5">
+        <title>${d.date} 过审下载 ${d.vetted} 件 / 就绪 ${d.ready} 件</title>
+      </circle>
+    `;
+  });
+
+  const dividerX = padL + stepX * 7;
+  const svg = `
+    <svg viewBox="0 0 ${W} ${H}" width="100%" style="min-width:560px; display:block;">
+      ${gridLines}
+      <line x1="${dividerX}" y1="${padT - 8}" x2="${dividerX}" y2="${padT + plotH}" stroke="#94A3B8" stroke-dasharray="4,4" />
+      <text x="${dividerX + 6}" y="${padT + 4}" font-size="9.5" fill="#2563EB" font-weight="700">下周首日</text>
+      ${bars}
+      <polyline fill="none" stroke="#10B981" stroke-width="2.2" points="${pts.join(" ")}" />
+      ${dots}
+    </svg>
+  `;
+  document.getElementById("daily-chart").innerHTML = svg;
+}
+
+function renderCostAndFunnel() {
+  const s = DATA[currentWindow].summary;
+  const vidPct = s.totCost ? (s.vidCost * 100 / s.totCost).toFixed(1) : "0.0";
+  const imgPct = s.totCost ? (s.imgCost * 100 / s.totCost).toFixed(1) : "0.0";
+  document.getElementById("cost-card-hint").textContent = `视频占 ${vidPct}% · 生图估算占 ${imgPct}%（¥0.12/张）`;
+
+  const models = DATA.models7d.filter(m => m.cost > 0);
+  const w7Vid = DATA.w7.summary.vidCost || 1;
+  const rows = [
+    ...models.slice(0, 4).map((m, idx) => ({
+      name: m.name,
+      sub: `${fmtInt(m.tasks)}次 · 成功${fmtInt(m.succ)}`,
+      cost: m.cost,
+      pct: (m.cost * 100 / DATA.w7.summary.totCost).toFixed(1),
+      color: ["#2563EB", "#0EA5E9", "#6366F1", "#14B8A6"][idx % 4]
+    })),
+    {
+      name: "AI 生图（智能创作 + 工作台）",
+      sub: `${fmtInt(DATA.w7.summary.imgCnt)}张 × ¥0.12`,
+      cost: DATA.w7.summary.imgCost,
+      pct: (DATA.w7.summary.imgCost * 100 / DATA.w7.summary.totCost).toFixed(1),
+      color: "#8B5CF6"
+    }
+  ];
+
+  document.getElementById("cost-breakdown").innerHTML = rows.map(r => `
+    <div class="bar-item">
+      <div class="bar-meta">
+        <span><strong>${r.name}</strong> <span class="muted">(${r.sub})</span></span>
+        <span><strong>${fmtMoney(r.cost)}</strong> <span class="muted">(${r.pct}%)</span></span>
+      </div>
+      <div class="bar-track"><div class="bar-fill" style="width:${Math.max(2, Number(r.pct))}%; background:${r.color};"></div></div>
+    </div>
+  `).join("");
+
+  const approveRate = s.ready ? (s.approved * 100 / s.ready).toFixed(1) : "0";
+  const vetRate = s.ready ? (s.vetted * 100 / s.ready).toFixed(1) : "0";
+  document.getElementById("funnel-grid").innerHTML = `
+    <div class="funnel-step">
+      <div class="f-num">${fmtInt(s.ready)}</div>
+      <div class="f-lbl">平台就绪资产</div>
+      <div class="f-rate">100% 生产池</div>
+    </div>
+    <div class="funnel-step">
+      <div class="f-num">${fmtInt(s.approved)}</div>
+      <div class="f-lbl">审核通过可用</div>
+      <div class="f-rate">过审率 ${approveRate}%</div>
+    </div>
+    <div class="funnel-step">
+      <div class="f-num">${fmtInt(s.vetted)}</div>
+      <div class="f-lbl">过审且已下载</div>
+      <div class="f-rate">采纳率 ${vetRate}%</div>
+    </div>
+    <div class="funnel-step">
+      <div class="f-num">${fmtInt(s.adNewCnt)}</div>
+      <div class="f-lbl">周期新建起量</div>
+      <div class="f-rate">ROI ${s.adNewRoi}</div>
+    </div>
+  `;
+}
+
+function renderDepts() {
+  const list = [...DATA[currentWindow].depts];
+  const top6 = [...list].sort((a, b) => b.adSales - a.adSales).slice(0, 6);
+  const maxSales = Math.max(...top6.map(d => d.adSales), 1);
+  const colors = ["#2563EB", "#059669", "#7C3AED", "#D97706", "#0EA5E9", "#64748B"];
+
+  document.getElementById("dept-bars").innerHTML = top6.map((d, i) => {
+    const w = Math.max(3, (d.adSales / maxSales) * 100);
+    return `
+      <div class="bar-item">
+        <div class="bar-meta">
+          <span><strong>${d.dept}</strong> <span class="muted">(${d.activeUsers}人活跃 · AI费 ${fmtMoney0(d.totCost)})</span></span>
+          <span>成交 <strong>${fmtWan(d.adSales)}</strong> · 投放ROI <strong>${d.adRoi.toFixed(2)}</strong> · 成本ROI ${effText(d.aiEff)}</span>
+        </div>
+        <div class="bar-track" style="height:10px;">
+          <div class="bar-fill" style="width:${w.toFixed(1)}%; background:${colors[i % colors.length]};"></div>
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  const d0 = top6[0], d1 = top6[1], d2 = top6[2];
+  const isW7 = currentWindow === "w7";
+  document.getElementById("dept-insights").innerHTML = `
+    <div class="plan-item">
+      <span class="plan-idx" style="background:#ECFDF5;color:#059669;">T1</span>
+      <div class="plan-body">
+        <h4>核心创收梯队：${d0.dept} & ${d1.dept}（合占 80%+ 纯 AI 成交）</h4>
+        <p>${d0.dept} 投入 ${fmtMoney0(d0.totCost)} 带动 <strong>${fmtWan(d0.adSales)}</strong> 成交（成本 ROI ${d0.aiEff}x）；${d1.dept} 投入仅 ${fmtMoney0(d1.totCost)} 撬动 <strong>${fmtWan(d1.adSales)}</strong>（投放 ROI 高达 <strong>${d1.adRoi}</strong>，成本 ROI <strong>${d1.aiEff}x</strong>），堪称全公司最高效标杆。</p>
+      </div>
+    </div>
+    <div class="plan-item">
+      <span class="plan-idx" style="background:#EFF6FF;color:#2563EB;">T2</span>
+      <div class="plan-body">
+        <h4>高爆发垂直梯队：${d2.dept}、茶颜悦色 & 数码香薰</h4>
+        <p>${d2.dept} 仅 2 人活跃即产出 <strong>${fmtWan(d2.adSales)}</strong>（但内部存在吴学林归因漏标，真实产出更高）；数码香薰 1 人活跃实现 <strong>${isW7 ? "66.4x" : "89.8x"}</strong> 成本 ROI；茶颜悦色本周新建毛绒视频跑出单条 ROI 6.70 黑马。</p>
+      </div>
+    </div>
+    <div class="plan-item">
+      <span class="plan-idx risk">T3</span>
+      <div class="plan-body">
+        <h4>重点治理与培育梯队：孵化中心、跨境 & 设计组</h4>
+        <p>孵化中心短视频组活跃人数高但 AI 成本 ROI 偏低（${isW7 ? "2.4x" : "10.0x"}），主因 2 名高消费成员疑似归因漏标 + 爆款转化率待提升；跨境与设计组尚处轻度生图阶段，下周借「混剪 V3 + 批量复刻」重点导入。</p>
+      </div>
+    </div>
+  `;
+
+  list.sort((a, b) => {
+    const va = a[deptSort.key] ?? -1;
+    const vb = b[deptSort.key] ?? -1;
+    return (va - vb) * deptSort.dir;
+  });
+
+  document.getElementById("dept-table-hint").textContent = `共展示 ${list.length} 个业务部门（已剔除 AI 应用中心内部测试）`;
+  document.getElementById("dept-tbody").innerHTML = list.map(d => `
+    <tr>
+      <td class="bold nowrap">${d.dept}</td>
+      <td class="num">${d.activeUsers} 人</td>
+      <td class="num">${fmtMoney(d.vidCost)}</td>
+      <td class="num">${fmtInt(d.imgCnt)}张 <span class="muted">(${fmtMoney0(d.imgCost)})</span></td>
+      <td class="num bold">${fmtMoney(d.totCost)}</td>
+      <td class="num">${fmtInt(d.ready)} / <span class="bold">${fmtInt(d.vetted)}</span></td>
+      <td class="num">${fmtMoney(d.adAll)}</td>
+      <td class="num bold" style="color:#0F172A;">${fmtMoney(d.adSales)}</td>
+      <td class="num">${roiBadge(d.vidRoi)}</td>
+      <td class="num">${roiBadge(d.imgRoi)}</td>
+      <td class="num">${roiBadge(d.adRoi)}</td>
+      <td class="num">${roiBadge(d.allInRoi)}</td>
+      <td class="num">${effText(d.aiEff)}</td>
+    </tr>
+  `).join("");
+}
+
+function sortDepts(key) {
+  if (deptSort.key === key) deptSort.dir *= -1;
+  else { deptSort.key = key; deptSort.dir = -1; }
+  renderDepts();
+}
+
+function populateDeptSelect() {
+  const sel = document.getElementById("dept-select");
+  const prev = sel.value;
+  const depts = [...new Set(DATA[currentWindow].people.map(p => p.deptShort))].sort();
+  sel.innerHTML = '<option value="">全部部门</option>' + depts.map(d => `<option value="${d}">${d}</option>`).join("");
+  if (depts.includes(prev)) sel.value = prev;
+}
+
+function setTagFilter(t) {
+  tagFilter = t;
+  document.querySelectorAll("#tag-pills .filter-pill").forEach(b => b.classList.toggle("active", b.dataset.tag === t));
+  renderPeople();
+}
+
+function sortPeople(key) {
+  if (peopleSort.key === key) peopleSort.dir *= -1;
+  else { peopleSort.key = key; peopleSort.dir = -1; }
+  renderPeople();
+}
+
+function renderPeople() {
+  const deptVal = document.getElementById("dept-select").value;
+  const q = (document.getElementById("name-search").value || "").trim().toLowerCase();
+  let list = [...DATA[currentWindow].people];
+
+  if (deptVal) list = list.filter(p => p.deptShort === deptVal);
+  if (q) list = list.filter(p => p.name.toLowerCase().includes(q) || (p.alias || "").toLowerCase().includes(q) || p.deptShort.toLowerCase().includes(q));
+  if (tagFilter === "star") list = list.filter(p => p.tagCls === "gold" || p.tagCls === "green");
+  else if (tagFilter === "purple") list = list.filter(p => p.tagCls === "purple");
+  else if (tagFilter === "red") list = list.filter(p => p.tagCls === "red");
+
+  list.sort((a, b) => {
+    const va = a[peopleSort.key] ?? -1;
+    const vb = b[peopleSort.key] ?? -1;
+    return (va - vb) * peopleSort.dir;
+  });
+
+  document.getElementById("people-count-hint").textContent = `当前筛选显示 ${list.length} / ${DATA[currentWindow].people.length} 位业务成员`;
+  document.getElementById("people-tbody").innerHTML = list.map((p, idx) => `
+    <tr class="${idx < 3 && tagFilter === 'all' && !deptVal && !q ? 'row-highlight' : ''}">
+      <td class="center muted">${idx + 1}</td>
+      <td class="nowrap"><span class="bold">${p.name}</span>${p.alias ? ` <span class="muted" style="font-size:11px;">(${p.alias})</span>` : ""}</td>
+      <td class="nowrap">${p.deptShort}</td>
+      <td class="num">${p.activeDayCnt}天</td>
+      <td class="num nowrap">${fmtInt(p.vidSucc)}条 · ${fmtMoney(p.vidCost)}</td>
+      <td class="num nowrap">${fmtInt(p.imgCnt)}张 · ${fmtMoney0(p.imgCost)}</td>
+      <td class="num bold">${fmtMoney(p.totCost)}</td>
+      <td class="num">${fmtInt(p.ready)} / ${fmtInt(p.vetted)}</td>
+      <td class="num">${fmtMoney(p.adAll)}</td>
+      <td class="num bold">${fmtMoney(p.adSales)}</td>
+      <td class="num">${roiBadge(p.vidRoi)}</td>
+      <td class="num">${roiBadge(p.imgRoi)}</td>
+      <td class="num">${roiBadge(p.adRoi)}</td>
+      <td class="num">${roiBadge(p.allInRoi)}</td>
+      <td class="num">${effText(p.aiEff)}</td>
+      <td class="center"><span class="badge b-${p.tagCls}">${p.tag}</span></td>
+    </tr>
+  `).join("");
+}
+
+function renderGovCards() {
+  const list = DATA.governance.unattrUsers7d;
+  document.getElementById("gov-cards").innerHTML = list.map(u => `
+    <div class="gov-mini">
+      <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+        <strong>${u.name}</strong>
+        <span class="muted">${u.dept}</span>
+      </div>
+      <div>本周 AI 花费 <strong style="color:#7C3AED;">${fmtMoney(u.totCost)}</strong>（视频 ¥${u.vidCost.toFixed(1)} + 图 ${u.imgCnt}张）</div>
+      <div class="muted">就绪资产 ${u.ready} 件 · BI 纯 AI 消耗 ¥0.00</div>
+    </div>
+  `).join("");
+}
+
+function switchTopTab(tab) {
+  topTab = tab;
+  document.getElementById("tab-all").classList.toggle("active", tab === "all");
+  document.getElementById("tab-new").classList.toggle("active", tab === "new");
+  renderTopMaterials();
+}
+
+function renderTopMaterials() {
+  const ds = DATA[currentWindow];
+  const items = topTab === "all" ? ds.topAll : ds.topNew;
+  document.getElementById("top-tbody").innerHTML = items.map((m, i) => `
+    <tr class="${i < 2 ? 'row-highlight' : ''}">
+      <td class="center bold">${i + 1}</td>
+      <td class="center"><span class="badge ${m.type==='视频'?'b-blue':'b-purple'}">${m.type}</span></td>
+      <td class="nowrap bold">${m.author}</td>
+      <td class="nowrap muted">${m.dept}</td>
+      <td class="nowrap"><span class="badge b-slate">${m.category}</span></td>
+      <td class="title-cell" title="${m.title.replace(/"/g, '&quot;')}">${m.title}</td>
+      <td class="num muted">${fmtInt(m.impressions)}</td>
+      <td class="num bold">${fmtMoney(m.spend)}</td>
+      <td class="num bold" style="color:#047857;">${fmtMoney(m.sales)}</td>
+      <td class="num">${roiBadge(m.roi)}</td>
+    </tr>
+  `).join("");
+}
+
+function renderAll() {
+  renderHero();
+  renderKPIs();
+  renderDailyChart();
+  renderCostAndFunnel();
+  renderDepts();
+  renderPeople();
+}
+
+populateDeptSelect();
+renderAll();
+</script>
+</body>
+</html>
