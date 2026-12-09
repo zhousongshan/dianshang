@@ -12,16 +12,27 @@
   // CRM 仅保留达人管理与标签管理。
   const views={customers:'达人管理',tags:'标签管理'};
   const creatorFields=[
-    {key:'date',label:'邮寄信息登记日期',type:'date',width:180,required:true},
-    {key:'name',label:'达人名称',type:'text',width:160,max:100,required:true},
-    {key:'mark',label:'达人标记',type:'mark',width:390},
-    {key:'profileUrl',label:'主页链接',type:'url',width:200,max:2000},
-    {key:'publishedAt',label:'发布时间',type:'date',width:132},
-    {key:'workUrl',label:'作品链接',type:'text',width:200,max:2000},
-    {key:'sender',label:'寄样人',type:'text',width:112,max:100},
-    {key:'contentType',label:'内容形式',type:'select',width:144,options:['种草-图文','种草-视频','带货-直播','带货-视频','带货-图文','带货-无需寄样']},
-    {key:'category',label:'品类',type:'text',width:112,max:100},
-    {key:'productName',label:'寄样产品名称',type:'textarea',width:240,max:500,required:true}
+    {key:'date',label:'邮寄信息登记日期',type:'date',width:168,required:true},
+    {key:'name',label:'达人名称',type:'text',width:150,max:100,required:true},
+    {key:'mark',label:'达人标记',type:'mark',width:340},
+    {key:'aiAnalysis',label:'AI 分析',type:'analysis',width:320},
+    {key:'totalInteractions',label:'总互动(赞/评/转/藏)',type:'number',width:168,max:20},
+    {key:'track',label:'达人赛道',type:'select',width:116,options:['泛好物分享','宠物赛道','场景美学','手工创作','剧情情感','颜值赛道','娃圈/谷圈','跳舞博主','时尚生活','IP垂类']},
+    {key:'authorized',label:'是否授权',type:'select',width:84,options:['是','否']},
+    {key:'scraped',label:'是否扒用',type:'select',width:84,options:['是','否']},
+    {key:'profileUrl',label:'主页链接',type:'url',width:190,max:2000},
+    {key:'publishedAt',label:'发布时间',type:'date',width:128},
+    {key:'workUrl',label:'作品链接',type:'text',width:190,max:2000},
+    {key:'sender',label:'寄样人',type:'text',width:110,max:100},
+    {key:'contentType',label:'内容形式',type:'select',width:138,options:['种草-图文','种草-视频','带货-直播','带货-视频','带货-图文','带货-无需寄样']},
+    {key:'category',label:'品类',type:'text',width:110,max:100},
+    {key:'productName',label:'寄样产品名称',type:'textarea',width:210,max:500,required:true}
+  ];
+  const metricFields = [
+    {key:'likes',label:'点赞',type:'number',max:20},
+    {key:'comments',label:'评论',type:'number',max:20},
+    {key:'shares',label:'转发',type:'number',max:20},
+    {key:'collects',label:'收藏',type:'number',max:20}
   ];
   const evidenceFields = [
     {key:'stage',label:'合作状态',type:'select',options:['仅建联','待寄样','已寄样','无需寄样合作']},
@@ -78,7 +89,7 @@
   const note=document.createElement('div');note.className='crm-sidebar-note';note.innerHTML='<strong>达人合作管理</strong>达人资料 · 寄样信息';q('.sidebar').append(note);
   const page=document.createElement('section');page.id='crm-preview';page.className='crm-preview';page.setAttribute('aria-label','CRM平台');page.setAttribute('aria-live','polite');notice.after(page);
   const aiLauncher=document.createElement('button');aiLauncher.type='button';aiLauncher.id='crmAiLauncher';aiLauncher.className='crm-ai-fab';aiLauncher.dataset.crmAiOpen='';aiLauncher.setAttribute('aria-label','打开AI合作助手对话，可拖动移动');aiLauncher.title='点击打开对话，拖动移动位置';aiLauncher.setAttribute('aria-expanded','false');aiLauncher.setAttribute('aria-controls','crmCreatorAnalysis');
-  aiLauncher.innerHTML='<span class="crm-ai-fab-tip">点击对话 · 拖动移动</span><img src="./creator-assistant.svg" alt="" width="88" height="99" draggable="false" /><span class="crm-ai-fab-label">AI 助手</span>';document.body.append(aiLauncher);
+  aiLauncher.innerHTML='<span class="crm-ai-fab-tip">点击对话 · 拖动移动</span><span class="crmi-bear-hi">Hi~</span><img src="./chaoren-ai-mascot.png?v=20261209o" alt="小熊助手" width="96" draggable="false" />';document.body.append(aiLauncher);
   const fitCreatorAiLauncher=enableCreatorAiDrag(aiLauncher);
   function persist(){try{localStorage.setItem('chaoren-platform-preview-v1',JSON.stringify({platform:state.platform,view:state.view}));}catch{}}
   function loadCreators(){
@@ -91,7 +102,7 @@
         if(!record||typeof record.id!=='string'||!record.id||ids.has(record.id))throw new Error('Invalid creator record');
         ids.add(record.id);
         const next={...record};
-        creatorFields.forEach(field=>{
+        [...creatorFields,...metricFields].forEach(field=>{
           if(field.type==='analysis'){
             if(record.aiAnalysis!==undefined&&typeof record.aiAnalysis!=='string')throw new Error('Invalid creator analysis');
             next.aiAnalysis=record.aiAnalysis||'';return;
@@ -101,8 +112,8 @@
             if(!mark||!Array.isArray(mark.tags)||!mark.tags.every(tag=>typeof tag==='string')||typeof mark.note!=='string'||typeof mark.group!=='string')throw new Error('Invalid creator mark');
             next.mark={tags:[...mark.tags],note:mark.note,group:mark.group};return;
           }
-          if(record[field.key]!==undefined&&typeof record[field.key]!=='string')throw new Error('Invalid creator field');
-          next[field.key]=record[field.key]||'';
+          if(record[field.key]!==undefined&&record[field.key]!==null&&typeof record[field.key]!=='string'&&typeof record[field.key]!=='number')throw new Error('Invalid creator field');
+          next[field.key]=record[field.key]!=null?String(record[field.key]):'';
         });
         if(record.addressParts&&typeof record.addressParts==='object'&&!Array.isArray(record.addressParts)){
           const keys=['provinceCode','provinceName','cityCode','cityName','districtCode','districtName','townCode','townName','detail'];
@@ -233,13 +244,64 @@
     filter.innerHTML=creatorTagFilterMarkup();q('#crmCreatorTagDropdown').open=open;q('.crm-creator-tag-filter-options').scrollTop=scrollTop;
   }
   function creatorCell(record,field){
-    if(field.type==='analysis')return `<div class="crm-ai-cell">${record.aiAnalysis?`<span class="crm-ai-cell-source">演示分析</span><span class="crm-ai-cell-summary" title="${esc(record.aiAnalysis)}">${esc(record.aiAnalysis)}</span>`:'<span class="crm-creator-missing">暂无分析结果</span>'}<button type="button" data-crm-ai-open="${esc(record.id)}">${record.aiAnalysis?'查看分析':'开始分析'} ↗</button></div>`;
+    if(field.type==='analysis'){
+      const same=state.creators.filter(r=>management.key(r.name)===management.key(record.name));
+      const vals=same.map(r=>Number(r.totalInteractions||0)||(Number(r.likes||0)+Number(r.comments||0)+Number(r.shares||0)+Number(r.collects||0))).filter(v=>v>0);
+      const avg=vals.length?Math.round(vals.reduce((a,b)=>a+b,0)/vals.length):0;
+      const mx=vals.length?Math.max(...vals):0;
+      const f=n=>n>=10000?(n/10000).toFixed(1)+'万':n.toLocaleString('zh-CN');
+      const statsHtml=`<div class="crmi-ai-stats"><span>篇均互动 <b>${vals.length?f(avg):'暂无'}</b></span><span>最高单篇 <b>${vals.length?f(mx):'暂无'}</b></span></div>`;
+      const saved=(record.aiAnalysis||'').trim();
+      const updated=record.aiAnalysisUpdatedAt||'';
+      if(!saved){
+        return `<div class="crmi-ai-cell">${statsHtml}<div class="crmi-ai-empty-row"><span class="crmi-ai-empty">尚未生成 AI 达人画像与跟进建议</span><button type="button" class="crmi-ai-gen-btn" data-crmi-ai="${esc(record.id)}">生成 AI 分析</button></div></div>`;
+      }
+      const lines=saved.split(/\n+/).map(s=>s.trim()).filter(Boolean);
+      const structuredHtml=lines.map(line=>{
+        const m=line.match(/^(适合产品|适合|跟进建议|建议)[：:]\s*(.+)$/);
+        if(m){
+          const isFit=m[1].startsWith('适合');
+          return `<div class="crmi-ai-line"><span class="crmi-ai-k ${isFit?'is-fit':'is-sug'}">${isFit?'适合产品':'跟进建议'}</span><span class="crmi-ai-v">${esc(m[2])}</span></div>`;
+        }
+        return `<div class="crmi-ai-line"><span class="crmi-ai-v">${esc(line)}</span></div>`;
+      }).join('');
+      return `<div class="crmi-ai-cell">${statsHtml}<div class="crmi-ai-lines">${structuredHtml}</div><div class="crmi-ai-foot-row"><span class="crmi-ai-time">${updated?'更新于 '+esc(updated):'已存档'}</span><button type="button" class="crmi-ai-more-btn" data-crmi-ai="${esc(record.id)}">问小熊详情 ↗</button></div></div>`;
+    }
     if(field.type==='mark')return creatorMarkCell(record);
     const value=record[field.key];
     if(!value)return '<span class="crm-creator-missing">—</span>';
     if(['profileUrl','workUrl'].includes(field.key)){
       const url=profileUrl(value);
-      if(url)return `<a class="crm-creator-profile" href="${esc(url)}" target="_blank" rel="noopener noreferrer" title="${esc(value)}">${esc(value)}</a>`;
+      if(url){
+        const linkHtml=`<a class="crm-creator-profile" href="${esc(url)}" target="_blank" rel="noopener noreferrer" title="${esc(value)}">${esc(value)}</a>`;
+        if(field.key==='workUrl'&&record.linkStatus==='invalid'){
+          return `<div class="crmi-link-wrap">${linkHtml}<span class="crmi-link-badge is-invalid" title="${esc(record.linkStatusNote||'接口检测返回 404，视频已删除或隐藏')}">⚠ 链接失效（已删/404）</span></div>`;
+        }
+        if(field.key==='workUrl'&&record.linkStatus==='zero'){
+          return `<div class="crmi-link-wrap">${linkHtml}<span class="crmi-link-badge is-zero" title="${esc(record.linkStatusNote||'视频发布后 0 互动，疑似限流或私密')}">0 互动待核查</span></div>`;
+        }
+        return linkHtml;
+      }
+    }
+    if(field.key==='totalInteractions'){
+      if(record.linkStatus==='invalid'){
+        return `<div class="crmi-inter-cell is-anomaly" title="${esc(record.linkStatusNote||'OKData 检测返回 404')}"><strong>同步异常</strong><small>视频已删 / 404</small></div>`;
+      }
+      const hasVal=record.totalInteractions!==undefined&&record.totalInteractions!==null&&String(record.totalInteractions).trim()!=='';
+      const tot=Number(record.totalInteractions||0);
+      const lk=Number(record.likes||0),cm=Number(record.comments||0),sh=Number(record.shares||0),cl=Number(record.collects||0);
+      const sum=tot||(lk+cm+sh+cl);
+      if(!hasVal&&!sum)return '<span class="crm-creator-missing">—</span>';
+      const f=n=>n>=10000?(n/10000).toFixed(1)+'万':n.toLocaleString('zh-CN');
+      return `<div class="crmi-inter-cell ${sum===0?'is-zero':''}"><strong>${sum.toLocaleString('zh-CN')}</strong><small>赞${f(lk)} 评${f(cm)} 转${f(sh)} 藏${f(cl)}</small></div>`;
+    }
+    if(field.key==='authorized'||field.key==='scraped'){
+      if(!value)return '<span class="crm-creator-missing">—</span>';
+      return `<span class="crmi-yn-pill ${value==='是'?'is-yes':'is-no'}">${esc(value)}</span>`;
+    }
+    if(field.key==='track'){
+      const tone=/宠物/.test(value)?'t-pet':(/场景|美学/.test(value)?'t-scene':(/娃|IP|盲盒/.test(value)?'t-ip':(/校园|学生|时尚/.test(value)?'t-life':'t-good')));
+      return `<span class="crmi-track-pill ${tone}">${esc(value)}</span>`;
     }
     if(field.key==='contentType')return `<span class="crm-creator-tag">${esc(value)}</span>`;
     return `<span class="crm-creator-cell ${field.key==='name'?'is-name':''}" title="${esc(value)}">${esc(value)}</span>`;
@@ -275,13 +337,16 @@
     });
     const exportButton=q('[data-crm-creator-export]');
     if(exportButton){exportButton.disabled=!count||Boolean(state.creatorLoadError);exportButton.textContent=count?`导出达人（${count}）`:'导出达人';exportButton.title=count?`导出勾选的 ${count} 条记录，包含其他分页`:'请先勾选达人，或全选当前筛选结果';}
+    const syncButton=q('[data-crmi-sync]');
+    if(syncButton){syncButton.disabled=!count||Boolean(state.creatorLoadError);syncButton.textContent=count?`同步作品数据（${count}）`:'同步作品数据';syncButton.title=count?`同步勾选的 ${count} 条达人作品互动数据`:'请先勾选需要同步作品数据的达人';}
   }
   function selectAllCreators(checked){
     const records=filteredCreators();state.creatorSelection=checked?new Set(records.map(record=>record.id)):new Set();updateCreatorSelection(records);
   }
   const groupFields={name:'达人名称',productName:'寄样产品名称',sender:'寄样人'};
   function creatorRecordRow(record,index) {
-    return `<tr class="crm-record-row"><td class="crm-creator-select-cell"><div class="crm-record-check"><input type="checkbox" data-crm-creator-select="${esc(record.id)}" aria-label="选择${esc(record.name)}" />${index?`<small>${index}</small>`:''}</div></td>${creatorFields.map(field=>`<td>${creatorCell(record,field)}</td>`).join('')}<td class="crm-creator-actions"><button type="button" data-crm-creator-view="${esc(record.id)}">查看</button><button type="button" data-crm-creator-edit="${esc(record.id)}">编辑</button><button type="button" class="is-danger" data-crm-creator-delete="${esc(record.id)}">删除</button></td></tr>`;
+    const rowCls=`crm-record-row${record.linkStatus==='invalid'?' is-anomaly':(record.linkStatus==='zero'?' is-warn':'')}`;
+    return `<tr class="${rowCls}"><td class="crm-creator-select-cell"><div class="crm-record-check"><input type="checkbox" data-crm-creator-select="${esc(record.id)}" aria-label="选择${esc(record.name)}" />${index?`<small>${index}</small>`:''}</div></td>${creatorFields.map(field=>`<td data-col="${esc(field.key)}">${creatorCell(record,field)}</td>`).join('')}<td class="crm-creator-actions"><div class="crmi-actions-grid"><button type="button" class="crmi-action-btn" data-crmi-ai="${esc(record.id)}">AI 分析</button><button type="button" data-crm-creator-view="${esc(record.id)}">查看</button><button type="button" data-crm-creator-edit="${esc(record.id)}">编辑</button><button type="button" class="is-danger" data-crm-creator-delete="${esc(record.id)}">删除</button></div></td></tr>`;
   }
   function groupedPage(records,start,size) {
     const groups=new Map();
@@ -411,7 +476,7 @@
     return `<div class="crm-creator-date-range" role="group" aria-labelledby="crmCreatorDateLabel"><span id="crmCreatorDateLabel" class="crm-creator-date-label">邮寄信息登记日期</span><input id="crmCreatorDateStart" type="date" value="${esc(state.creatorDateStart)}" aria-label="开始日期" /><span class="crm-creator-date-separator">至</span><input id="crmCreatorDateEnd" type="date" value="${esc(state.creatorDateEnd)}" aria-label="结束日期" /></div>`;
   }
   function creatorPageMarkup(){
-    return `<div class="crm-container crm-creators"><header class="crm-creators-heading"><div><h1>达人管理</h1><p>按达人查看合作记录、反链率和跟进建议。</p></div><div class="crm-creator-heading-actions"><button class="crm-creator-primary" type="button" data-crm-creator-add ${state.creatorLoadError?'disabled':''}>${icon('plus')}新增达人</button><button class="crm-creator-secondary" type="button" data-crm-creator-import ${state.creatorLoadError||creatorImportBusy?'disabled':''}>${creatorImportBusy?'正在导入…':'导入达人'}</button><button class="crm-creator-secondary" type="button" data-crm-creator-export title="请先勾选达人，或全选当前筛选结果" ${state.creatorLoadError?'disabled':''}>导出达人</button>${creatorImportResultMarkup()}</div></header>${state.creatorLoadError?`<p class="crm-creator-alert" role="alert">${esc(state.creatorLoadError)}</p>`:''}<section class="crm-creator-panel" aria-label="达人列表"><form id="crmCreatorFilters" class="crm-creator-toolbar" role="search" aria-label="达人搜索与日期筛选"><button type="button" class="crm-creator-secondary" data-crm-rules>条件筛选${rules.length?'（'+rules.length+'）':''}</button><label class="crm-creator-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input id="crmCreatorSearch" type="search" value="${esc(state.creatorQuery)}" placeholder="搜索达人名称、产品、寄样人、品类" aria-label="搜索达人名称、产品、寄样人或品类" /></label><div class="crm-creator-tag-filter" id="crmCreatorTagFilter">${creatorTagFilterMarkup()}</div>${creatorDateFiltersMarkup()}<div class="crm-creator-filter-actions"><button type="submit" class="crm-creator-primary">搜索</button><button type="button" class="crm-creator-secondary" data-crm-creator-reset>重置</button></div><p class="crm-creator-filter-error" id="crmCreatorDateError" role="alert" hidden>开始日期不能晚于结束日期。</p></form><div class="crm-merge-bar"><label>分组<select id="crmGroupField" aria-label="分组字段"><option value="">不分组</option>${Object.entries(groupFields).map(([key,label])=>`<option value="${key}" ${state.groupField===key?'selected':''}>${label}</option>`).join('')}</select></label><small id="crmCreatorModeCount" aria-live="polite"></small></div><div class="crm-creator-table-scroll" tabindex="0" role="region" aria-label="达人资料表，可横向滚动"><table class="crm-creator-table" aria-label="达人寄样信息列表"><colgroup><col style="width:48px" />${creatorFields.map(field=>`<col style="width:${field.width}px" />`).join('')}<col style="width:166px" /></colgroup><thead><tr><th scope="col" class="crm-creator-select-cell"><input id="crmCreatorSelectAll" type="checkbox" aria-label="全选当前筛选下的全部达人" title="全选当前筛选结果，包含其他分页" /></th>${creatorFields.map(field=>field.key==='date'?`<th scope="col" id="crmCreatorDateHeading" aria-sort="${state.creatorSort==='asc'?'ascending':'descending'}"><button type="button" class="crm-date-sort" data-crm-date-sort aria-label="邮寄信息登记日期${state.creatorSort==='asc'?'升序':'降序'}，点击切换排序">邮寄信息登记日期 <span aria-hidden="true">${state.creatorSort==='asc'?'↑':'↓'}</span></button></th>`:`<th scope="col">${field.label}</th>`).join('')}<th scope="col" class="crm-creator-actions">操作</th></tr></thead><tbody id="crmCreatorRows"></tbody></table></div><div class="crm-creator-empty" id="crmCreatorEmpty"><span aria-hidden="true">${icon('customers')}</span><h2 id="crmCreatorEmptyTitle">暂无达人记录</h2><p id="crmCreatorEmptyHint"></p></div><footer class="crm-creator-footer"><div id="crmCreatorPagination" class="crm-creator-pagination"></div></footer></section></div>`;
+    return `<div class="crm-container crm-creators"><header class="crm-creators-heading"><div><h1>达人管理</h1><p>按达人查看合作记录、反链率、互动效果与 AI 分析存档。</p></div><div class="crm-creator-heading-actions"><button class="crm-creator-primary" type="button" data-crm-creator-add ${state.creatorLoadError?'disabled':''}>${icon('plus')}新增达人</button><button class="crm-creator-secondary" type="button" data-crmi-sync title="请先勾选需要同步作品数据的达人" disabled>同步作品数据</button><button class="crm-creator-secondary" type="button" data-crm-creator-import ${state.creatorLoadError||creatorImportBusy?'disabled':''}>${creatorImportBusy?'正在导入…':'导入达人'}</button><button class="crm-creator-secondary" type="button" data-crm-creator-export title="请先勾选达人，或全选当前筛选结果" ${state.creatorLoadError?'disabled':''}>导出达人</button>${creatorImportResultMarkup()}</div></header>${state.creatorLoadError?`<p class="crm-creator-alert" role="alert">${esc(state.creatorLoadError)}</p>`:''}<section class="crm-creator-panel" aria-label="达人列表"><form id="crmCreatorFilters" class="crm-creator-toolbar" role="search" aria-label="达人搜索与日期筛选"><button type="button" class="crm-creator-secondary" data-crm-rules>条件筛选${rules.length?'（'+rules.length+'）':''}</button><label class="crm-creator-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input id="crmCreatorSearch" type="search" value="${esc(state.creatorQuery)}" placeholder="搜索达人名称、产品、寄样人、品类" aria-label="搜索达人名称、产品、寄样人或品类" /></label><div class="crm-creator-tag-filter" id="crmCreatorTagFilter">${creatorTagFilterMarkup()}</div>${creatorDateFiltersMarkup()}<div class="crm-creator-filter-actions"><button type="submit" class="crm-creator-primary">搜索</button><button type="button" class="crm-creator-secondary" data-crm-creator-reset>重置</button></div><p class="crm-creator-filter-error" id="crmCreatorDateError" role="alert" hidden>开始日期不能晚于结束日期。</p></form><div class="crm-merge-bar"><label>分组<select id="crmGroupField" aria-label="分组字段"><option value="">不分组</option>${Object.entries(groupFields).map(([key,label])=>`<option value="${key}" ${state.groupField===key?'selected':''}>${label}</option>`).join('')}</select></label><small id="crmCreatorModeCount" aria-live="polite"></small></div><div class="crm-creator-table-scroll" tabindex="0" role="region" aria-label="达人资料表，可横向滚动"><table class="crm-creator-table" aria-label="达人寄样信息列表"><colgroup><col style="width:52px" />${creatorFields.map(field=>`<col style="width:${field.width}px" />`).join('')}<col style="width:152px" /></colgroup><thead><tr><th scope="col" class="crm-creator-select-cell"><input id="crmCreatorSelectAll" type="checkbox" aria-label="全选当前筛选下的全部达人" title="全选当前筛选结果，包含其他分页" /></th>${creatorFields.map(field=>field.key==='date'?`<th scope="col" data-col="date" id="crmCreatorDateHeading" aria-sort="${state.creatorSort==='asc'?'ascending':'descending'}"><button type="button" class="crm-date-sort" data-crm-date-sort aria-label="邮寄信息登记日期${state.creatorSort==='asc'?'升序':'降序'}，点击切换排序">邮寄信息登记日期 <span aria-hidden="true">${state.creatorSort==='asc'?'↑':'↓'}</span></button></th>`:`<th scope="col" data-col="${esc(field.key)}">${field.label}</th>`).join('')}<th scope="col" class="crm-creator-actions">操作</th></tr></thead><tbody id="crmCreatorRows"></tbody></table></div><div class="crm-creator-empty" id="crmCreatorEmpty"><span aria-hidden="true">${icon('customers')}</span><h2 id="crmCreatorEmptyTitle">暂无达人记录</h2><p id="crmCreatorEmptyHint"></p></div><footer class="crm-creator-footer"><div id="crmCreatorPagination" class="crm-creator-pagination"></div></footer></section></div>`;
   }
   function localDate(){
     const date=new Date(),pad=value=>String(value).padStart(2,'0');
@@ -423,7 +488,7 @@
     if(id&&!record)return;
     let dialog=q('#crmCreatorEditor');
     if(!dialog){dialog=document.createElement('dialog');dialog.id='crmCreatorEditor';dialog.className='crm-creator-dialog';dialog.setAttribute('aria-labelledby','crmCreatorEditorTitle');document.body.append(dialog);}
-    const fields=[...creatorFields,...evidenceFields].filter(field=>field.type!=='analysis').map(field=>{
+    const fields=[...creatorFields,...metricFields,...evidenceFields].filter(field=>field.type!=='analysis').map(field=>{
       if(field.type==='mark')return creatorMarkEditor(record?.mark||{tags:[],note:'',group:''});
       const value=record?.[field.key]??(field.key==='date'?localDate():''),fieldId=`crmCreatorField-${field.key}`;
       const attrs=`id="${fieldId}" name="${field.key}" ${field.required && !(field.key==='productName' && record?.stage==='仅建联')?'required':''} ${field.max?`maxlength="${field.max}"`:''}`;
@@ -442,7 +507,9 @@
   function submitCreator(form){
     if(!form.reportValidity())return;
     const values=new FormData(form),record={...state.creators.find(item=>item.id===form.dataset.creatorId),id:form.dataset.creatorId||(crypto.randomUUID?.()||`creator-${Date.now()}-${Math.random().toString(16).slice(2)}`)};
-    [...creatorFields,...evidenceFields].filter(field=>!['mark','analysis'].includes(field.type)).forEach(field=>{record[field.key]=String(values.get(field.key)||'').trim();});
+    [...creatorFields,...metricFields,...evidenceFields].filter(field=>!['mark','analysis'].includes(field.type)).forEach(field=>{record[field.key]=String(values.get(field.key)||'').trim();});
+    const autoSum=(Number(record.likes||0)+Number(record.comments||0)+Number(record.shares||0)+Number(record.collects||0));
+    if(!record.totalInteractions && autoSum>0) record.totalInteractions=String(autoSum);
     record.aiAnalysis=state.creators.find(item=>item.id===record.id)?.aiAnalysis||'';
     record.mark={tags:record.mark?.tags||[],note:String(values.get('markNote')||'').trim(),group:String(values.get('markGroup')||'').trim()};
     const error=q('#crmCreatorFormError');
@@ -465,6 +532,22 @@
     if(state.view==='customers'){page.innerHTML=creatorPageMarkup();renderCreatorRecords();return;}
     if(state.view==='tags'){page.innerHTML=creatorTagsPageMarkup();renderCreatorTagRows();}
   }
+  window.__crmBridge = {
+    getCreators: () => state.creators,
+    getFiltered: () => filteredCreators(),
+    getSelectedIds: () => [...state.creatorSelection],
+    updateCreators: (next) => { if (saveCreators(next)) { renderCreatorRecords(); return true; } return false; },
+    saveAiAnalysis: (recordId, text, updatedAt) => {
+      const target = state.creators.find(r => r.id === recordId);
+      if (!target) return false;
+      const key = management.key(target.name);
+      const next = state.creators.map(r => management.key(r.name) === key ? { ...r, aiAnalysis: text, aiAnalysisUpdatedAt: updatedAt } : r);
+      if (saveCreators(next)) { renderCreatorRecords(); return true; }
+      return false;
+    },
+    showToast: (msg) => showToast(msg),
+    getProfiles: () => management.group(state.creators, localDate())
+  };
   document.addEventListener('click',e=>{
     const aiOpen=e.target.closest('[data-crm-ai-open]');if(aiOpen){q('#crmCreatorDetails')?.close();openCreatorAnalysis(aiOpen.dataset.crmAiOpen);return;}
     if(e.target.closest('[data-crm-ai-close]')){closeCreatorAnalysis();return;}
