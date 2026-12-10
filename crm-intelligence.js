@@ -18,7 +18,22 @@
     return `${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
   };
 
-  let activeExtView = null; // null(原达人库/标签管理) | 'datacenter' | 'backlinks' | 'rules'
+  const EXT_VIEW_STORAGE_KEY = 'chaoren-crm-ext-view-v1';
+  const VALID_EXT_VIEWS = new Set(['datacenter', 'campaigns', 'creators', 'samples', 'sample-approve', 'sample-refund', 'backlinks']);
+  const SAMPLE_SUB_VIEWS = new Set(['samples', 'sample-approve', 'sample-refund']);
+  let sampleMenuOpen = true;
+  let activeExtView = (() => {
+    try {
+      const saved = localStorage.getItem(EXT_VIEW_STORAGE_KEY);
+      return saved && VALID_EXT_VIEWS.has(saved) ? saved : null;
+    } catch { return null; }
+  })();
+  function persistExtView(view) {
+    try {
+      if (view && VALID_EXT_VIEWS.has(view)) localStorage.setItem(EXT_VIEW_STORAGE_KEY, view);
+      else localStorage.removeItem(EXT_VIEW_STORAGE_KEY);
+    } catch {}
+  }
   let dcStart = '';
   let dcEnd = '';
   let dcDateInited = false;
@@ -28,7 +43,6 @@
   let dcRankTab = 'project'; // project | sender | track | sku
   let dcSkuQuery = '';
   let dcWorkTab = 'top';     // top | anomaly
-  let blFilter = 'all';
   let aiTargetRecordId = null; // 当前 AI 聚焦的达人记录 ID（null 表示全库）
 
   function bridge() { return window.__crmBridge; }
@@ -55,6 +69,9 @@
     if (oldCustomers) {
       const sp = oldCustomers.querySelector('span');
       if (sp) sp.textContent = '达人库';
+      oldCustomers.removeAttribute('data-crm-view');
+      oldCustomers.classList.remove('active');
+      oldCustomers.dataset.crmiExt = 'creators';
     }
 
     const mkNav = (key, svg, text) => {
@@ -64,16 +81,82 @@
       return b;
     };
     const svgChart = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 3 5-6"/></svg>';
+    const svgCamp = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h6M7 13h10M7 17h4"/></svg>';
+    const svgBox = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.3 7 12 12l8.7-5M12 22V12"/></svg>';
+    const svgLink = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
     const svgVideo = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="14" height="14" rx="2"/><path d="m17 10 4-2v8l-4-2"/></svg>';
-    const svgRule = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>';
 
     const btnDc = mkNav('datacenter', svgChart, '数据中心');
+    const btnCamp = mkNav('campaigns', svgCamp, '项目管理');
+
+    // 样品管理折叠菜单组（样品管理 / 样品审批 / 退样管理）
+    const sampleGroup = document.createElement('div');
+    sampleGroup.className = 'crmi-nav-group is-open';
+    sampleGroup.id = 'crmiSampleNavGroup';
+    sampleGroup.innerHTML = `
+      <button type="button" class="crm-nav-button crmi-nav-parent" id="crmiSampleNavToggle" aria-expanded="true">
+        ${svgBox}
+        <span style="flex:1;text-align:left">样品管理</span>
+        <svg class="crmi-nav-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <div class="crmi-subnav" id="crmiSampleSubnav">
+        <button type="button" class="crmi-subnav-btn" data-crmi-ext="samples"><span>样品管理</span></button>
+        <button type="button" class="crmi-subnav-btn" data-crmi-ext="sample-approve">
+          <span>样品审批</span>
+          <span class="crmv6-badge-dot" id="crmiNavApproveBadge" style="display:none">0</span>
+        </button>
+        <button type="button" class="crmi-subnav-btn" data-crmi-ext="sample-refund"><span>退样管理</span></button>
+      </div>
+    `;
+
+    const btnBacklinks = mkNav('backlinks', svgLink, '返链管理');
 
     if (oldCustomers) {
-      oldCustomers.before(btnDc);
+      oldCustomers.before(btnDc, btnCamp);
+      oldCustomers.after(sampleGroup, btnBacklinks);
     } else {
-      crmNav.prepend(btnDc);
+      crmNav.prepend(btnDc, btnCamp, sampleGroup, btnBacklinks);
     }
+
+    const syncSampleBadge = () => {
+      const badge = document.getElementById('crmiNavApproveBadge');
+      if (!badge || !window.CRMStore?.getSampleOrders) return;
+      const cnt = window.CRMStore.getSampleOrders().filter(o => o.status === '待审核').length;
+      badge.textContent = String(cnt);
+      badge.style.display = cnt > 0 ? 'inline-flex' : 'none';
+    };
+    syncSampleBadge();
+
+    sampleGroup.querySelector('#crmiSampleNavToggle')?.addEventListener('click', () => {
+      sampleMenuOpen = !sampleMenuOpen;
+      sampleGroup.classList.toggle('is-open', sampleMenuOpen);
+      sampleGroup.querySelector('#crmiSampleNavToggle')?.setAttribute('aria-expanded', String(sampleMenuOpen));
+    });
+
+    window.__crmOpenAi = (id, prompt) => {
+      openAiAssistant(id || null);
+      if (prompt) runAiQuery(prompt);
+    };
+    window.__crmSwitchExtView = (viewKey) => {
+      activeExtView = VALID_EXT_VIEWS.has(viewKey) ? viewKey : null;
+      if (SAMPLE_SUB_VIEWS.has(activeExtView)) {
+        sampleMenuOpen = true;
+        sampleGroup.classList.add('is-open');
+      }
+      persistExtView(activeExtView);
+      syncNav();
+      syncSampleBadge();
+      renderExt();
+    };
+    window.CRMStore?.subscribe(reason => {
+      syncSampleBadge();
+      if (reason === 'submitPublishedWork') {
+        const d = new Date(), p = n => String(n).padStart(2, '0');
+        const today = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+        if (dcEnd && dcEnd < today) dcEnd = today;
+      }
+      if (activeExtView === 'datacenter') renderExt();
+    });
 
     const ext = document.createElement('section');
     ext.id = 'crmi-ext-page';
@@ -90,18 +173,6 @@
           <div style="display:flex;justify-content:flex-end;gap:8px">
             <button type="button" class="crmi-btn" id="crmiSyncCancel">取消</button>
             <button type="button" class="crmi-btn crmi-btn-primary" id="crmiSyncRun">立即同步</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- 无水印扒取弹窗 -->
-      <div class="crmi-modal-mask" id="crmiScrapeModal">
-        <div class="crmi-modal">
-          <h3>已授权视频无水印扒取</h3>
-          <div id="crmiScrapeBody" style="font-size:12.5px;color:#4B5563;line-height:1.75;margin-bottom:16px"></div>
-          <div style="display:flex;justify-content:flex-end;gap:8px">
-            <button type="button" class="crmi-btn" id="crmiScrapeClose">关闭</button>
-            <button type="button" class="crmi-btn crmi-btn-primary" id="crmiScrapeGo">下载无水印原片 & 推送素材库</button>
           </div>
         </div>
       </div>
@@ -162,12 +233,14 @@
       const extBtn = e.target.closest('[data-crmi-ext]');
       if (extBtn) {
         activeExtView = extBtn.dataset.crmiExt;
+        persistExtView(activeExtView);
         syncNav();
         renderExt();
         return;
       }
       if (e.target.closest('[data-crm-view]')) {
         activeExtView = null;
+        persistExtView(null);
         syncNav();
       }
     });
@@ -186,6 +259,7 @@
       if (fab && document.body.classList.contains('platform-crm')) {
         e.preventDefault();
         e.stopImmediatePropagation();
+        if (e.detail !== 0 && performance.now() < Number(fab.dataset.suppressClickUntil || 0)) return;
         openAiAssistant(null);
       }
     }, true);
@@ -193,8 +267,6 @@
     document.getElementById('crmiSyncModal').addEventListener('click', e => { if (e.target.id === 'crmiSyncModal') closeSync(); });
     document.getElementById('crmiSyncCancel').addEventListener('click', closeSync);
     document.getElementById('crmiSyncRun').addEventListener('click', runSync);
-    document.getElementById('crmiScrapeModal').addEventListener('click', e => { if (e.target.id === 'crmiScrapeModal') closeScrape(); });
-    document.getElementById('crmiScrapeClose').addEventListener('click', closeScrape);
 
     document.getElementById('crmiAiMask').addEventListener('click', e => { if (e.target.id === 'crmiAiMask') closeAi(); });
     document.getElementById('crmiAiClose').addEventListener('click', closeAi);
@@ -208,6 +280,9 @@
     document.getElementById('crmiAiFileInput').addEventListener('change', handleAiFiles);
 
     syncNav();
+    if (activeExtView && document.body.classList.contains('platform-crm')) {
+      renderExt();
+    }
   }
 
   function syncNav() {
@@ -217,7 +292,13 @@
     document.querySelectorAll('[data-crmi-ext]').forEach(b => {
       b.classList.toggle('crmi-ext-on', showExt && b.dataset.crmiExt === activeExtView);
     });
-    if (showExt) document.querySelectorAll('[data-crm-view]').forEach(b => b.classList.remove('active'));
+    const sampleParent = document.getElementById('crmiSampleNavToggle');
+    if (sampleParent) {
+      sampleParent.classList.toggle('is-parent-active', showExt && SAMPLE_SUB_VIEWS.has(activeExtView));
+    }
+    if (showExt) {
+      document.querySelectorAll('.crm-nav .crm-nav-button, [data-crm-view]').forEach(b => b.classList.remove('active'));
+    }
     if (!isCrm) closeAi();
   }
 
@@ -225,21 +306,51 @@
     const el = document.getElementById('crmi-ext-page');
     if (!el || !activeExtView) return;
     if (activeExtView === 'datacenter') renderDataCenter(el);
-    else if (activeExtView === 'rules') renderRules(el);
+    else if (activeExtView === 'campaigns') window.__crmV3?.renderCampaigns(el);
+    else if (activeExtView === 'creators') window.__crmOps?.renderCreatorPool(el);
+    else if (activeExtView === 'samples') window.__crmOps?.renderSamples(el, 'orders');
+    else if (activeExtView === 'sample-approve') window.__crmOps?.renderSamples(el, 'approve');
+    else if (activeExtView === 'sample-refund') window.__crmOps?.renderSamples(el, 'refund');
+    else if (activeExtView === 'backlinks') window.__crmOps?.renderBacklinks(el);
+    else if (activeExtView === 'assets') window.__crmV3?.renderAssets(el);
   }
 
-  // ==================== 模块 1：行业标杆级数据中心（异常预警 + 履约漏斗 + 多维归因 + 红黑榜 + 行动策略） ====================
+  // ==================== 模块 1：行业标杆级数据中心（100% 聚合单一事实源：达人库作品 + 在途项目寄样单） ====================
   function renderDataCenter(el) {
-    const all = bridge()?.getCreators() || [];
+    const baseCreators = bridge()?.getCreators() || [];
+    const inFlightCollabs = (window.CRMStore?.getAllCollabs() || [])
+      .filter(c => !c.isSeedBacked && !c.creatorRecordId && (c.trackingNo || c.workUrl))
+      .map(c => ({
+        id: c.id,
+        name: c.creatorName,
+        sender: c.sender,
+        category: c.category || `${c.brand}-项目`,
+        contentType: c.contentType || (c.bizMode === '带货' ? '带货-视频' : '种草-视频'),
+        productName: c.sku,
+        track: c.track || '泛好物分享',
+        date: c.shippedAt || (dcEnd || '2026-10-23'),
+        publishedAt: c.publishedAt || '',
+        workUrl: c.workUrl || '',
+        totalInteractions: c.totalInteractions || '0',
+        likes: c.likes || '0',
+        comments: c.comments || '0',
+        shares: c.shares || '0',
+        collects: c.collects || '0',
+        authorized: c.authorized || '否',
+        scraped: c.scraped || '否',
+        linkStatus: c.linkStatus || 'pending',
+        linkStatusNote: c.linkStatusNote || ''
+      }));
+    const all = [...baseCreators, ...inFlightCollabs];
     const projects = [...new Set(all.map(r => (r.category || '').trim()).filter(Boolean))];
     const senders = [...new Set(all.map(r => (r.sender || '').trim()).filter(Boolean))];
     const forms = [...new Set(all.map(r => (r.contentType || '').trim()).filter(Boolean))];
 
-    // 默认自定义日期区间：近 7 天（以库内最新记录日期为终点向前推 6 天，真实生产中即今天往前 7 天）
+    // 默认自定义日期区间：近 7 天（以已发布作品最新日期为基准向前推 6 天）
     const pad2 = n => String(n).padStart(2, '0');
     const fmtIso = dt => `${dt.getFullYear()}-${pad2(dt.getMonth() + 1)}-${pad2(dt.getDate())}`;
     const getDefault7dRange = () => {
-      const dates = all.map(r => (r.publishedAt || r.date || '').trim()).filter(Boolean).sort();
+      const dates = baseCreators.map(r => (r.publishedAt || r.date || '').trim()).filter(Boolean).sort();
       const endDt = dates.length ? new Date(dates[dates.length - 1] + 'T00:00:00') : new Date();
       const startDt = new Date(endDt.getFullYear(), endDt.getMonth(), endDt.getDate() - 6);
       return [fmtIso(startDt), fmtIso(endDt)];
@@ -289,14 +400,79 @@
     const cpe = totInter ? (estCost / totInter).toFixed(2) : '—';
     const authRate = validRows.length ? Math.round(authRows.length / validRows.length * 100) : 0;
 
-    // 履约转化漏斗（5 步）
+    // 同步统计选人池中尚未填单寄出的前置建联/申样记录，构成完整 6 阶达人履约漏斗
+    const todayStr = window.CRMStore?.todayIso ? window.CRMStore.todayIso() : fmtIso(new Date());
+    const preShipRows = (window.CRMStore?.getAllCollabs() || [])
+      .filter(c => !c.isSeedBacked && !c.creatorRecordId && !c.trackingNo && !c.workUrl)
+      .filter(c => {
+        const cat = (c.category || `${c.brand}-项目`).trim();
+        const form = (c.contentType || (c.bizMode === '带货' ? '带货-视频' : '种草-视频')).trim();
+        if (dcProject && cat !== dcProject) return false;
+        if (dcSender && (c.sender || '').trim() !== dcSender) return false;
+        if (dcForm && form !== dcForm) return false;
+        if (dcStart && todayStr < dcStart) return false;
+        if (dcEnd && todayStr > dcEnd) return false;
+        return true;
+      });
+    const readyShipPreCount = preShipRows.filter(c => Boolean((c.recipientAddress && c.recipientAddress.trim()) || (c.recipientInfo && c.recipientInfo.trim()))).length;
+    const shippedTotal = rows.length;
+    const appliedTotal = shippedTotal + readyShipPreCount;
+    const contactedTotal = shippedTotal + preShipRows.length;
+
+    const fmtFunnelPct = (n, d) => (!d ? '0%' : `${Number(((n / d) * 100).toFixed(2))}%`);
     const funnelSteps = [
-      { label: '寄样总单量', val: rows.length, tone: 'f1', sub: `覆盖 ${uniqueCreators} 位达人` },
-      { label: '有效反链（剔除失效）', val: validRows.length, tone: 'f2', sub: invalidRows.length ? `已剔除 ${invalidRows.length} 条失效/404` : '全部有效' },
-      { label: '产生真实互动（>0）', val: activeRows.length, tone: 'f3', sub: zeroRows.length ? `${zeroRows.length} 条 0 互动待查` : '无 0 互动' },
-      { label: '高潜/爆文（≥100互动）', val: highPotRows.length, tone: 'f4', sub: `其中爆文(≥1k) ${bw1k} 篇` },
-      { label: '已授权可二创投流', val: authRows.length, tone: 'f5', sub: unauthHighPot.length ? `${unauthHighPot.length} 篇高潜待补授权` : '高潜均已授权' }
+      { label: '建联达人', val: contactedTotal, color: '#8F9CFB', rateLabel: '申样率', sub: `覆盖选人建联总池` },
+      { label: '申样达人', val: appliedTotal, color: '#7D8AF9', rateLabel: '寄样率', sub: readyShipPreCount ? `含 ${readyShipPreCount} 单待打单寄出` : '收件地址均已确认' },
+      { label: '寄样达人', val: shippedTotal, color: '#6C78F5', rateLabel: '返链率', sub: `覆盖 ${uniqueCreators} 位去重寄样达人` },
+      { label: '返链达人', val: validRows.length, color: '#5D66F0', rateLabel: '互动率', sub: invalidRows.length ? `已剔除 ${invalidRows.length} 条 404 失效链` : '返链作品全部有效' },
+      { label: '互动达人', val: activeRows.length, color: '#4F55EA', rateLabel: '高潜率', sub: zeroRows.length ? `${zeroRows.length} 条 0 互动待核查` : '全部产生真实自然互动' },
+      { label: '高潜爆文', val: highPotRows.length, color: '#4245E0', rateLabel: '', sub: `单篇互动 ≥100（其中千赞爆文 ${bw1k} 篇）` }
     ];
+
+    // 自适应全宽 HTML+CSS 阶梯斜切漏斗（在 1440px / 2560px 超宽屏下均 100% 铺满且字号恒定清晰）
+    const buildFunnelSvgHtml = steps => {
+      const barWidths = [78, 70, 62, 54, 46, 38];
+      const rowsHtml = steps.map((st, i) => {
+        const prevVal = i > 0 ? steps[i - 1].val : st.val;
+        const stepPct = i === 0 ? '100%' : fmtFunnelPct(st.val, prevVal);
+        const totalPct = fmtFunnelPct(st.val, steps[0].val);
+        const wPct = barWidths[i] || 38;
+        const hasNext = i < steps.length - 1;
+        const nextRate = hasNext ? fmtFunnelPct(steps[i + 1].val, st.val) : '';
+        return `
+          <div class="crmi-fstep-row">
+            <div class="crmi-fstep-g crmi-fstep-track" data-flabel="${esc(st.label)}" data-fval="${st.val}" data-fstep="${stepPct}" data-ftot="${totalPct}" data-fsub="${esc(st.sub)}">
+              <span class="crmi-fstep-lbl">${esc(st.label)}</span>
+              <div class="crmi-fstep-bar-wrap" style="width:${wPct}%">
+                <div class="crmi-fstep-bar-shape" style="background:${st.color}">
+                  <span class="crmi-fstep-num">${fmt(st.val)}</span>
+                </div>
+              </div>
+            </div>
+            <div class="crmi-fstep-rate-col">
+              ${hasNext ? `
+                <div class="crmi-fstep-conn">
+                  <span class="crmi-fstep-bracket" aria-hidden="true"></span>
+                  <div class="crmi-fstep-rtxt">
+                    <span>${esc(st.rateLabel)}</span>
+                    <strong>${nextRate}</strong>
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="crmi-funnel-stage crmi-funnel-html">
+          <div class="crmi-funnel-list" role="img" aria-label="寄样履约全链路漏斗">
+            ${rowsHtml}
+          </div>
+          <div class="crmi-trend-tip" id="crmiFunnelTip" hidden></div>
+        </div>
+      `;
+    };
 
     // 聚合工具：按项目 / 按寄样人 / 按赛道
     const groupBy = (keyFn, fallback) => {
@@ -394,7 +570,7 @@
     };
     const trendList = buildTrendBuckets();
     const buildTrendChartHtml = list => {
-      const W = 540, H = 224, padL = 42, padR = 36, padT = 22, padB = 34;
+      const W = 760, H = 250, padL = 44, padR = 36, padT = 18, padB = 30;
       const plotW = W - padL - padR, plotH = H - padT - padB;
       const maxInter = niceMax(Math.max(40, ...list.map(x => x.inter)), 4);
       const maxValid = niceMax(Math.max(4, ...list.map(x => x.valid)), 4);
@@ -502,42 +678,50 @@
         </div>
       </div>
 
-      <!-- 统一筛选栏：仅提供自定义日期范围（默认近 7 天）+ 多维筛选 -->
-      <div class="crmi-filter-bar">
-        <div class="crmi-filter-group">
-          <div class="crmi-dp-wrap" id="crmiDpWrap">
-            <button type="button" class="crmi-dp-trigger ${isCustomChanged?'is-active':''}" id="crmiDpBtn" aria-expanded="false">
-              ${icCal}
-              <span>${esc(dateLabel)}</span>
-              ${icChev}
-            </button>
-            <div class="crmi-dp-pop is-single" id="crmiDpPop">
-              <div class="crmi-dp-custom">
-                <div class="crmi-dp-title">自定义日期范围（默认近 7 天）</div>
-                <label class="crmi-dp-field"><span>开始日期</span><input type="date" id="crmiDcStart" value="${esc(dcStart)}" /></label>
-                <label class="crmi-dp-field"><span>结束日期</span><input type="date" id="crmiDcEnd" value="${esc(dcEnd)}" /></label>
-                <div class="crmi-dp-foot">
-                  <button type="button" class="crmi-btn crmi-btn-sm" id="crmiDpReset7">恢复近 7 天</button>
-                  <button type="button" class="crmi-btn crmi-btn-sm crmi-btn-primary" id="crmiDpApply">确定</button>
+      <!-- 统一筛选卡片：左侧紧凑聚合全部筛选器，右侧展示实时汇总口径，超宽屏无断裂 -->
+      <div class="crmi-card crmv6-filter-card crmi-dc-filter-card">
+        <div class="crmi-dc-filter-row">
+          <div class="crmi-dc-filter-left">
+            <div class="crmi-filter-group">
+              <span class="crmi-dc-flabel">统计周期</span>
+              <div class="crmi-dp-wrap" id="crmiDpWrap">
+                <button type="button" class="crmi-dp-trigger ${isCustomChanged?'is-active':''}" id="crmiDpBtn" aria-expanded="false">
+                  ${icCal}
+                  <span>${esc(dateLabel)}</span>
+                  ${icChev}
+                </button>
+                <div class="crmi-dp-pop is-single" id="crmiDpPop">
+                  <div class="crmi-dp-custom">
+                    <div class="crmi-dp-title">自定义日期范围（默认近 7 天）</div>
+                    <label class="crmi-dp-field"><span>开始日期</span><input type="date" id="crmiDcStart" value="${esc(dcStart)}" /></label>
+                    <label class="crmi-dp-field"><span>结束日期</span><input type="date" id="crmiDcEnd" value="${esc(dcEnd)}" /></label>
+                    <div class="crmi-dp-foot">
+                      <button type="button" class="crmi-btn crmi-btn-sm" id="crmiDpReset7">恢复近 7 天</button>
+                      <button type="button" class="crmi-btn crmi-btn-sm crmi-btn-primary" id="crmiDpApply">确定</button>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
+            <div class="crmi-filter-group">
+              <select class="crmi-select" id="crmiDcProj">
+                <option value="">全部项目 / 品类</option>
+                ${projects.map(p => `<option value="${esc(p)}" ${dcProject===p?'selected':''}>${esc(p)}</option>`).join('')}
+              </select>
+              <select class="crmi-select" id="crmiDcSender">
+                <option value="">全部寄样人</option>
+                ${senders.map(s => `<option value="${esc(s)}" ${dcSender===s?'selected':''}>${esc(s)}</option>`).join('')}
+              </select>
+              <select class="crmi-select" id="crmiDcForm">
+                <option value="">全部内容形式</option>
+                ${forms.map(f => `<option value="${esc(f)}" ${dcForm===f?'selected':''}>${esc(f)}</option>`).join('')}
+              </select>
+              ${(isCustomChanged||dcProject||dcSender||dcForm) ? '<button type="button" class="crmi-btn crmi-btn-sm" id="crmiDcReset">重置筛选</button>' : ''}
+            </div>
           </div>
-        </div>
-        <div class="crmi-filter-group">
-          <select class="crmi-select" id="crmiDcProj">
-            <option value="">全部项目 / 品类</option>
-            ${projects.map(p => `<option value="${esc(p)}" ${dcProject===p?'selected':''}>${esc(p)}</option>`).join('')}
-          </select>
-          <select class="crmi-select" id="crmiDcSender">
-            <option value="">全部寄样人</option>
-            ${senders.map(s => `<option value="${esc(s)}" ${dcSender===s?'selected':''}>${esc(s)}</option>`).join('')}
-          </select>
-          <select class="crmi-select" id="crmiDcForm">
-            <option value="">全部内容形式</option>
-            ${forms.map(f => `<option value="${esc(f)}" ${dcForm===f?'selected':''}>${esc(f)}</option>`).join('')}
-          </select>
-          ${(isCustomChanged||dcProject||dcSender||dcForm) ? '<button type="button" class="crmi-btn crmi-btn-sm" id="crmiDcReset">重置筛选</button>' : ''}
+          <div class="crmi-dc-filter-meta">
+            <span>已聚合 <b>${fmt(rows.length)}</b> 条合作样本</span>
+          </div>
         </div>
       </div>
 
@@ -588,30 +772,13 @@
           <div class="crmi-card-head">
             <div>
               <div class="crmi-card-title">寄样履约全链路漏斗</div>
-              <div class="crmi-card-desc">诊断从寄样到授权二创的每一步转化与流失卡点</div>
+              <div class="crmi-card-desc">追踪从建联申样、寄出返链到高潜爆文的层层转化率</div>
             </div>
           </div>
-          <div class="crmi-funnel">
-            ${funnelSteps.map((st, i) => {
-              const pct = rows.length ? Math.round(st.val / rows.length * 100) : 0;
-              const prev = i > 0 ? funnelSteps[i - 1].val : st.val;
-              const stepRate = prev ? Math.round(st.val / prev * 100) : 0;
-              return `
-                <div class="crmi-funnel-row">
-                  <div class="crmi-funnel-meta">
-                    <span><strong>${st.label}</strong> <small>${st.sub}</small></span>
-                    <span class="crmi-funnel-num"><b>${st.val}</b><em>${i === 0 ? '100%' : `较上步 ${stepRate}% · 占总 ${pct}%`}</em></span>
-                  </div>
-                  <div class="crmi-funnel-track">
-                    <div class="crmi-funnel-bar ${st.tone}" style="width:${st.val ? Math.max(8, pct) : 0}%"></div>
-                  </div>
-                </div>
-              `;
-            }).join('')}
-          </div>
+          ${buildFunnelSvgHtml(funnelSteps)}
         </div>
 
-        <div class="crmi-card">
+        <div class="crmi-card crmi-dc-rank-card">
           <div class="crmi-card-head">
             <div>
               <div class="crmi-card-title">多维效果归因排行</div>
@@ -629,31 +796,39 @@
               <input type="search" id="crmiSkuSearch" class="crmi-sku-search" value="${esc(dcSkuQuery)}" placeholder="搜索单品名称（当前仅展示 Top 10）" />
             </div>
           ` : ''}
-          ${activeRankList.length ? activeRankList.map((p, idx) => {
-            const pct = p.inter ? Math.max(8, Math.round(p.inter / maxRankInter * 100)) : 0;
-            const lr = p.total ? Math.round(p.valid / p.total * 100) : 0;
-            const avg = p.valid ? Math.round(p.inter / p.valid) : 0;
-            return `
-              <div class="crmi-bar-row">
-                <div class="crmi-bar-label">
-                  <span style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;min-width:0">
-                    <span class="crmi-rank ${idx<3?'r'+(idx+1):''}">${idx+1}</span>
-                    <strong style="max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(p.name)}">${esc(p.name)}</strong>
-                    <span style="color:#8B95A5;font-size:11.5px">有效 ${p.valid}/${p.total} (${lr}%) · 篇均 ${fmt(avg)}</span>
-                    ${p.invalid ? `<span class="crmi-tag crmi-t-red">失效 ${p.invalid}</span>` : ''}
-                  </span>
-                  <span class="crmi-num" style="color:${p.inter?'var(--ci-brand)':'#9CA3AF'};flex-shrink:0">${fmtW(p.inter)} 互动</span>
+          <div class="crmi-dc-rank-body">
+            ${activeRankList.length ? activeRankList.map((p, idx) => {
+              const pct = p.inter ? Math.max(8, Math.round(p.inter / maxRankInter * 100)) : 0;
+              const lr = p.total ? Math.round(p.valid / p.total * 100) : 0;
+              const avg = p.valid ? Math.round(p.inter / p.valid) : 0;
+              return `
+                <div class="crmi-bar-row">
+                  <div class="crmi-bar-label">
+                    <span style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0">
+                      <span class="crmi-rank ${idx<3?'r'+(idx+1):''}">${idx+1}</span>
+                      <strong style="max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(p.name)}">${esc(p.name)}</strong>
+                      <span style="color:#8B95A5;font-size:11.5px">有效 ${p.valid}/${p.total} (${lr}%) · 篇均 ${fmt(avg)}</span>
+                      ${p.invalid ? `<span class="crmi-tag crmi-t-red">失效 ${p.invalid}</span>` : ''}
+                    </span>
+                    <span class="crmi-num" style="color:${p.inter?'var(--ci-brand)':'#9CA3AF'};flex-shrink:0">${fmtW(p.inter)} 互动</span>
+                  </div>
+                  <div class="crmi-bar-track"><div class="crmi-bar-fill" style="width:${pct}%"></div></div>
                 </div>
-                <div class="crmi-bar-track"><div class="crmi-bar-fill" style="width:${pct}%"></div></div>
-              </div>
-            `;
-          }).join('') : '<div style="color:#9CA3AF;padding:24px 0;text-align:center">当前筛选条件下暂无数据</div>'}
+              `;
+            }).join('') : '<div style="color:#9CA3AF;padding:24px 0;text-align:center">当前筛选条件下暂无数据</div>'}
+          </div>
+          <div class="crmi-dc-rank-foot">
+            <div><span>当前维度</span><strong>${activeRankList.length} 项</strong></div>
+            <div><span>有效反链</span><strong>${validRows.length} / ${rows.length} 篇</strong></div>
+            <div><span>篇均互动</span><strong>${fmt(avgInter)}</strong></div>
+            <div><span>头部贡献</span><strong>${activeRankList[0] && totInter ? Math.round(activeRankList[0].inter / totInter * 100) + '%' : '—'}</strong></div>
+          </div>
         </div>
       </div>
 
-      <!-- 第三层：反链与互动走势图（跟随自定义时间，自动适配日/周/月） + 重点作品与异常监控 -->
+      <!-- 第三层：反链与互动走势图（自适应全宽 + 趋势摘要） + 重点作品与异常监控 -->
       <div class="crmi-grid-2" id="crmiWorkSection">
-        <div class="crmi-card">
+        <div class="crmi-card crmi-dc-trend-card">
           <div class="crmi-card-head">
             <div>
               <div class="crmi-card-title">反链与互动走势</div>
@@ -804,6 +979,28 @@
         if (tipEl) tipEl.hidden = true;
       });
     });
+
+    const fTipEl = el.querySelector('#crmiFunnelTip');
+    const fStageEl = el.querySelector('.crmi-funnel-stage');
+    el.querySelectorAll('.crmi-fstep-g').forEach(g => {
+      g.addEventListener('mousemove', e => {
+        if (!fTipEl || !fStageEl) return;
+        fTipEl.innerHTML = `
+          <div class="crmi-tt-h">${esc(g.dataset.flabel)}：<b>${esc(g.dataset.fval)}</b></div>
+          <div>较上步转化：<b>${esc(g.dataset.fstep)}</b> · 占总池：<b>${esc(g.dataset.ftot)}</b></div>
+          <div style="color:#CBD5E1;margin-top:2px">${esc(g.dataset.fsub)}</div>
+        `;
+        fTipEl.hidden = false;
+        const rect = fStageEl.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        fTipEl.style.left = Math.max(8, Math.min(rect.width - 210, x + 14)) + 'px';
+        fTipEl.style.top = Math.max(4, Math.min(rect.height - 68, y - 16)) + 'px';
+      });
+      g.addEventListener('mouseleave', () => {
+        if (fTipEl) fTipEl.hidden = true;
+      });
+    });
     el.querySelector('#crmiSkuSearch')?.addEventListener('input', e => {
       dcSkuQuery = e.target.value;
       const pos = e.target.selectionStart;
@@ -823,160 +1020,6 @@
       openAiAssistant(b.dataset.dcAiId || null);
       runAiQuery(b.dataset.dcAiQ);
     }));
-  }
-
-  // ==================== 模块 2：达人反链（物流签收 + 7天自动追踪 + 无水印扒取） ====================
-  function renderBacklinks(el) {
-    const all = bridge()?.getCreators() || [];
-    const enriched = all.map((r, idx) => {
-      const hasWork = isUrl(r.workUrl);
-      const trackNo = r.trackingNo || ('YT76304' + String(10080 + idx * 17));
-      const daysSince = r.date ? Math.max(0, Math.round((Date.now() - Date.parse(r.date)) / 86400000)) : 5;
-      const shipStatus = (!hasWork && daysSince <= 2) ? '运输中' : '已签收';
-      const shipDays = shipStatus === '已签收' ? Math.max(1, daysSince - 2) : 0;
-      const isOverdue = !hasWork && shipStatus === '已签收' && shipDays >= 10;
-      const trackDay = hasWork ? ((idx % 7) + 1) : 0;
-      const authYes = r.authorized === '是';
-      return { ...r, hasWork, trackNo, shipStatus, shipDays, isOverdue, trackDay, authYes };
-    });
-
-    const filtered = enriched.filter(r => {
-      if (blFilter === 'shipping') return r.shipStatus === '运输中';
-      if (blFilter === 'pending') return !r.hasWork && r.shipStatus === '已签收' && !r.isOverdue;
-      if (blFilter === 'overdue') return r.isOverdue;
-      if (blFilter === 'tracking') return r.hasWork;
-      if (blFilter === 'auth') return r.hasWork && r.authYes;
-      return true;
-    });
-
-    el.innerHTML = `
-      <div class="crmi-head">
-        <div>
-          <h1>达人反链 & 素材扒取</h1>
-          <p>物流签收自动倒计时 · 前 7 天每日自动更新互动（支持随时手点刷新） · 已授权视频一键无水印扒取</p>
-        </div>
-        <div class="crmi-actions">
-          <button type="button" class="crmi-btn" id="crmiBlLogi">同步物流签收状态</button>
-          <button type="button" class="crmi-btn crmi-btn-primary" id="crmiBlSync">批量刷新互动</button>
-        </div>
-      </div>
-
-      <div class="crmi-pill-bar">
-        <button type="button" class="crmi-filter-pill ${blFilter==='all'?'active':''}" data-blf="all">全部 (${enriched.length})</button>
-        <button type="button" class="crmi-filter-pill ${blFilter==='shipping'?'active':''}" data-blf="shipping">运输中 (${enriched.filter(x=>x.shipStatus==='运输中').length})</button>
-        <button type="button" class="crmi-filter-pill ${blFilter==='pending'?'active':''}" data-blf="pending">已签收待发 (${enriched.filter(x=>!x.hasWork&&x.shipStatus==='已签收'&&!x.isOverdue).length})</button>
-        <button type="button" class="crmi-filter-pill ${blFilter==='overdue'?'active':''}" data-blf="overdue">超期未反链 (${enriched.filter(x=>x.isOverdue).length})</button>
-        <button type="button" class="crmi-filter-pill ${blFilter==='tracking'?'active':''}" data-blf="tracking">7天追踪中 (${enriched.filter(x=>x.hasWork).length})</button>
-        <button type="button" class="crmi-filter-pill ${blFilter==='auth'?'active':''}" data-blf="auth">已授权可扒用 (${enriched.filter(x=>x.hasWork&&x.authYes).length})</button>
-      </div>
-
-      <div class="crmi-card">
-        <div class="crmi-table-wrap">
-          <table class="crmi-table">
-            <thead>
-              <tr><th>达人 / 寄样产品</th><th>物流签收</th><th>作品链接 & 7天追踪</th><th style="text-align:right">最新互动</th><th>授权</th><th>操作</th></tr>
-            </thead>
-            <tbody>
-              ${filtered.map(r => `
-                <tr>
-                  <td><strong>${esc(r.name)}</strong><div class="crmi-sub">${esc((r.productName || '未填产品').slice(0, 26))} · ${esc(r.sender || '未填寄样人')}</div></td>
-                  <td>
-                    <span class="crmi-tag ${r.shipStatus==='运输中'?'crmi-t-gray':(r.isOverdue?'crmi-t-red':'crmi-t-green')}">
-                      ${r.shipStatus==='运输中' ? '运输中' : (r.hasWork ? '已签收并反链' : `已签收第 ${r.shipDays} 天`)}
-                    </span>
-                    <div class="crmi-sub">${esc(r.trackNo)}</div>
-                  </td>
-                  <td>
-                    ${r.hasWork
-                      ? `<a href="${esc(r.workUrl)}" target="_blank" rel="noopener" style="color:var(--ci-brand);font-weight:600;text-decoration:none">查看原视频 ↗</a>
-                         <div class="crmi-sub">${r.trackDay < 7 ? `前7天自动更新（第 ${r.trackDay}/7 天）` : '已完成7天追踪'}</div>`
-                      : `<span class="crmi-tag ${r.isOverdue?'crmi-t-red':'crmi-t-amber'}">${r.isOverdue ? '超期未交链' : '待发布'}</span>`}
-                  </td>
-                  <td style="text-align:right">
-                    ${totalOf(r) ? `<div class="crmi-num" style="color:var(--ci-brand)">${fmt(totalOf(r))}</div><div class="crmi-sub">赞${fmtW(num(r.likes))} 转${fmtW(num(r.shares))}</div>` : '<span style="color:#9CA3AF">—</span>'}
-                  </td>
-                  <td><span class="crmi-tag ${r.authYes?'crmi-t-green':'crmi-t-gray'}">${r.authYes ? '已授权' : '未授权'}</span></td>
-                  <td style="white-space:nowrap">
-                    ${r.hasWork
-                      ? `<button type="button" class="crmi-btn crmi-btn-sm" data-bl-refresh="${esc(r.id)}">手动刷新</button>
-                         <button type="button" class="crmi-btn crmi-btn-sm ${r.authYes?'crmi-btn-soft':''}" data-bl-scrape="${esc(r.id)}" ${r.authYes?'':'disabled title="未授权禁止扒取"'} style="margin-left:4px">无水印扒取</button>`
-                      : `<button type="button" class="crmi-btn crmi-btn-sm crmi-btn-soft" data-crmi-ai="${esc(r.id)}">AI 写催链话术</button>`}
-                  </td>
-                </tr>
-              `).join('') || '<tr><td colspan="6" style="text-align:center;color:#9CA3AF;padding:28px">暂无记录</td></tr>'}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    `;
-
-    el.querySelectorAll('[data-blf]').forEach(b => b.addEventListener('click', () => { blFilter = b.dataset.blf; renderBacklinks(el); }));
-    el.querySelector('#crmiBlLogi').addEventListener('click', () => toast('已同步最新快递签收状态'));
-    el.querySelector('#crmiBlSync').addEventListener('click', openSyncModal);
-    el.querySelectorAll('[data-bl-refresh]').forEach(b => b.addEventListener('click', () => refreshSingle(b.dataset.blRefresh, el)));
-    el.querySelectorAll('[data-bl-scrape]').forEach(b => b.addEventListener('click', () => openScrape(b.dataset.blScrape)));
-  }
-
-  function refreshSingle(id, el) {
-    const b = bridge();
-    if (!b) return;
-    const next = b.getCreators().map((r, i) => {
-      if (r.id !== id) return r;
-      const lk = (num(r.likes) || (3200 + i * 1900)) + 260;
-      const cm = (num(r.comments) || Math.round(lk * 0.03)) + 12;
-      const sh = (num(r.shares) || Math.round(lk * 0.25)) + 65;
-      const cl = (num(r.collects) || Math.round(lk * 0.1)) + 28;
-      return { ...r, likes: String(lk), comments: String(cm), shares: String(sh), collects: String(cl), totalInteractions: String(lk + cm + sh + cl) };
-    });
-    b.updateCreators(next);
-    renderBacklinks(el);
-    toast('已手动刷新该视频最新互动数据');
-  }
-
-  function openScrape(id) {
-    const r = (bridge()?.getCreators() || []).find(x => x.id === id);
-    if (!r) return;
-    document.getElementById('crmiScrapeBody').innerHTML = `
-      <div>达人：<strong>${esc(r.name)}</strong>（已核验授权）</div>
-      <div>产品：<strong>${esc(r.productName || '未填')}</strong></div>
-      <div style="margin-top:10px;padding:10px 12px;background:#F8F9FC;border-radius:9px;border:1px solid #EAEDF3">
-        已解析出 <b>1080P 无水印 MP4 原片</b>，点击确认即可下载本地，并自动标记为「已扒用」、推送至创作平台素材库。
-      </div>
-    `;
-    document.getElementById('crmiScrapeGo').onclick = () => {
-      const b = bridge();
-      if (b) b.updateCreators(b.getCreators().map(x => x.id === id ? { ...x, scraped: '是', authorized: '是' } : x));
-      closeScrape();
-      if (activeExtView === 'backlinks') renderExt();
-      toast('无水印原片已开始下载，并同步标记「已扒用」');
-    };
-    document.getElementById('crmiScrapeModal').classList.add('open');
-  }
-  function closeScrape() { document.getElementById('crmiScrapeModal').classList.remove('open'); }
-
-  // ==================== 模块 3：协作规则 ====================
-  function renderRules(el) {
-    el.innerHTML = `
-      <div class="crmi-head"><div><h1>团队协作与自动化规则</h1><p>统一防撞单公私海、签收倒计时、前 7 天自动更新与 AI 存档机制</p></div></div>
-      <div class="crmi-grid-2">
-        <div class="crmi-card">
-          <div class="crmi-card-title" style="margin-bottom:10px">防撞单与公私海规则</div>
-          <ul style="padding-left:18px;display:grid;gap:8px;font-size:12.5px;color:#4B5563">
-            <li>查重主键优先级：抖音/小红书主页 UID > 手机号 > 达人昵称。</li>
-            <li>私海保护期 <b>15 天</b>，超期未寄样或上次合作满 <b>30 天</b>未复投自动释放回公海。</li>
-            <li>同品类 15 天内硬拦截，跨品类仅提示对接人；D 级吞样黑名单全员永久拦截。</li>
-          </ul>
-        </div>
-        <div class="crmi-card">
-          <div class="crmi-card-title" style="margin-bottom:10px">自动更新与合规机制</div>
-          <ul style="padding-left:18px;display:grid;gap:8px;font-size:12.5px;color:#4B5563">
-            <li>物流接口回调「已签收」后自动计时：第 5 天温和提醒，第 10 天标红超期。</li>
-            <li>填入作品链接后 <b>前 7 天每天自动同步 1 次</b>赞/评/转/藏，之后支持随时手动刷新。</li>
-            <li>无水印扒取强制校验 <b>是否授权 = 是</b>；AI 分析结果支持一键存档并记录更新时间。</li>
-          </ul>
-        </div>
-      </div>
-    `;
   }
 
   // ==================== 同步作品数据（按勾选同步） ====================
