@@ -118,10 +118,45 @@
       crmNav.prepend(btnDc, btnCamp, sampleGroup, btnBacklinks);
     }
 
+    // 与右上角原生「演示身份」菜单联动（普通员工 ↔ 普通商务 / 运营主管 ↔ 审核主管 / 管理员 ↔ 管理员）
+    const identityToCrmAccount = {
+      employee: 'u_zhouxiang',
+      supervisor: 'u_lulu',
+      administrator: 'u_admin'
+    };
+    const syncIdentityFromTopMenu = (identityKey, silent = false) => {
+      const accId = identityToCrmAccount[identityKey];
+      if (!accId || !window.CRMStore?.setCurrentAccount) return;
+      const acc = window.CRMStore.setCurrentAccount(accId);
+      if (!silent && document.body.classList.contains('platform-crm')) {
+        toast(`CRM 审批视角已同步为「${acc.roleLabel} · ${acc.name}」`);
+      }
+    };
+    const activeTopIdBtn = document.querySelector('[data-demo-identity].active');
+    if (activeTopIdBtn) {
+      syncIdentityFromTopMenu(activeTopIdBtn.dataset.demoIdentity, true);
+    }
+    document.addEventListener('click', e => {
+      const idBtn = e.target.closest('[data-demo-identity]');
+      if (idBtn) {
+        const key = idBtn.dataset.demoIdentity;
+        setTimeout(() => syncIdentityFromTopMenu(key, false), 20);
+      }
+    }, true);
+
     const syncSampleBadge = () => {
       const badge = document.getElementById('crmiNavApproveBadge');
       if (!badge || !window.CRMStore?.getSampleOrders) return;
-      const cnt = window.CRMStore.getSampleOrders().filter(o => o.status === '待审核').length;
+      const acc = window.CRMStore.getCurrentAccount ? window.CRMStore.getCurrentAccount() : { role: 'approver', name: '廖露露' };
+      const orders = window.CRMStore.getSampleOrders();
+      let cnt = 0;
+      if (acc.role === 'admin') {
+        cnt = orders.filter(o => o.status === '待审核').length;
+      } else if (acc.role === 'approver') {
+        cnt = orders.filter(o => o.status === '待审核' && (o.approver || '廖露露') === acc.name).length;
+      } else {
+        cnt = 0; // 普通商务无审批权，不显示待审批红点
+      }
       badge.textContent = String(cnt);
       badge.style.display = cnt > 0 ? 'inline-flex' : 'none';
     };
@@ -156,6 +191,7 @@
         if (dcEnd && dcEnd < today) dcEnd = today;
       }
       if (activeExtView === 'datacenter') renderExt();
+      if (reason === 'setCurrentAccount' && SAMPLE_SUB_VIEWS.has(activeExtView)) renderExt();
     });
 
     const ext = document.createElement('section');

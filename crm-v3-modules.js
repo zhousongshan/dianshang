@@ -59,7 +59,7 @@
     }[tone] || 'crmi-t-gray';
   }
 
-  function openModalShell(title, bodyHtml, maxWidth = 540) {
+  function openModalShell(title, bodyHtml, maxWidth = 540, badgeText = '') {
     let mask = document.getElementById('crmv3DynamicModal');
     if (!mask) {
       mask = document.createElement('div');
@@ -73,7 +73,10 @@
     mask.innerHTML = `
       <div class="crmi-modal" style="max-width:${maxWidth}px;width:94vw">
         <div class="crmv4-modal-head">
-          <h3 style="margin:0">${esc(title)}</h3>
+          <div class="crmv7-mhead-title">
+            <h3 style="margin:0">${esc(title)}</h3>
+            ${badgeText ? `<span class="crmv7-mhead-badge">${esc(badgeText)}</span>` : ''}
+          </div>
           <button type="button" class="crmv3-icon-close" data-modal-close aria-label="关闭">✕</button>
         </div>
         <div id="crmv3ModalBody">${bodyHtml}</div>
@@ -1296,89 +1299,273 @@
     });
   }
 
-  // 5. 从【达人库】选达人加入本子项目（含快速建档入达人库入口）
-  function openPickCreatorsModal(rootEl, proj, sub) {
-    let kw = '', trackFilter = '';
+  // 通用高颜值双栏穿梭式选人器（860px，左待选池 + 右已选清单，项目管理 / 新增申样全站复用）
+  function openShuttleCreatorPicker(opts = {}) {
+    const {
+      title = '从达人库选人加入',
+      badge = '',
+      items = [],              // [{ id, name, uid, track, contactStatus, inter, subtitle, disabledReason, disabledType, warnTag, warnReason, raw }]
+      confirmText = '确认加入',
+      showOwnerAssign = false,
+      defaultOwner = '李娅',
+      ownerOptions = ['李娅', '王钰冰', '周湘', '廖露露', '洪樱瑞', '吴婷婷', '李艳玲'],
+      emptyPoolText = '暂无匹配的达人',
+      onConfirm
+    } = opts;
+
+    let kw = '';
+    let trackFilter = '';
+    let statusFilter = '';
+    let onlySelectable = false;
+    let selectedOwner = defaultOwner || ownerOptions[0] || '李娅';
     const pickedIds = new Set();
-    const defaultSender = (sub.monthPlan?.owners || '李娅').split(/[、,，\s]+/)[0] || '李娅';
-    const { body, close } = openModalShell(`从达人库选人加入 · ${sub.name}`, '', 660);
+
+    const itemMap = new Map(items.map(it => [String(it.id), it]));
+    const tracks = [...new Set(items.map(it => it.track).filter(Boolean))];
+    const statuses = [...new Set(items.map(it => it.contactStatus).filter(Boolean))];
+    const allOwners = [...new Set([selectedOwner, ...ownerOptions].filter(Boolean))];
+
+    const avPalette = [
+      'linear-gradient(135deg,#6366F1,#8B5CF6)',
+      'linear-gradient(135deg,#EC4899,#F43F5E)',
+      'linear-gradient(135deg,#0EA5E9,#2563EB)',
+      'linear-gradient(135deg,#10B981,#059669)',
+      'linear-gradient(135deg,#F59E0B,#EA580C)',
+      'linear-gradient(135deg,#8B5CF6,#6D28D9)'
+    ];
+    const avBgOf = name => {
+      let h = 0;
+      const s = String(name || '达');
+      for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 997;
+      return avPalette[h % avPalette.length];
+    };
+    const statusTone = st => {
+      if (st === '已建联') return 'is-green';
+      if (st === '建联中') return 'is-brand';
+      if (st === '暂不合作') return 'is-amber';
+      if (st === '黑名单') return 'is-red';
+      return 'is-gray';
+    };
+
+    const { body, close } = openModalShell(title, '', 860, badge);
 
     const draw = () => {
-      const allCreators = bridge()?.getCreators() || [];
-      const tracks = [...new Set(allCreators.map(c => c.track).filter(Boolean))];
-      const filteredLib = allCreators.filter(c => {
-        if (trackFilter && c.track !== trackFilter) return false;
-        if (kw && !`${c.name} ${c.productName} ${c.track}`.toLowerCase().includes(kw.toLowerCase())) return false;
+      const q = kw.trim().toLowerCase();
+      const filtered = items.filter(it => {
+        if (onlySelectable && it.disabledType) return false;
+        if (trackFilter && it.track !== trackFilter) return false;
+        if (statusFilter && it.contactStatus !== statusFilter) return false;
+        if (q && !`${it.name} ${it.uid || ''} ${it.track || ''} ${it.subtitle || ''}`.toLowerCase().includes(q)) return false;
         return true;
       });
+      const selectableFiltered = filtered.filter(it => !it.disabledType);
+      const allSelChecked = selectableFiltered.length > 0 && selectableFiltered.every(it => pickedIds.has(String(it.id)));
+      const pickedList = [...pickedIds].map(id => itemMap.get(id)).filter(Boolean);
 
       body.innerHTML = `
-        <div class="crmv4-pick-filter-row" style="margin-bottom:10px">
-          <input type="search" id="crmv5PickKw" value="${esc(kw)}" placeholder="搜达人昵称 / 历史合作品…" />
-          <select id="crmv5PickTrack">
-            <option value="">全部赛道</option>
-            ${tracks.map(t => `<option value="${esc(t)}" ${trackFilter === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}
-          </select>
-          <label style="font-size:12px;color:#4B5563;display:inline-flex;align-items:center;gap:6px;flex-shrink:0">
-            跟进商务 <input type="text" id="crmv5PickSender" value="${esc(defaultSender)}" style="width:88px;height:34px;border:1px solid #D1D5DB;border-radius:8px;padding:0 8px" />
-          </label>
-        </div>
-        <div class="crmv4-pick-list">
-          ${filteredLib.map(c => {
-            const risk = store().checkCreatorRisk(c, sub.id);
-            const disabled = risk.level === 'block' || risk.level === 'dup';
-            const checked = pickedIds.has(c.id);
-            const inter = num(c.totalInteractions) || (num(c.likes) + num(c.comments) + num(c.shares) + num(c.collects));
-            return `
-              <label class="crmv4-pick-item ${disabled ? 'is-disabled' : ''} ${checked ? 'is-checked' : ''}">
-                <input type="checkbox" data-lib-chk="${esc(c.id)}" ${disabled ? 'disabled' : ''} ${checked ? 'checked' : ''} />
-                <div class="crmv4-pick-item-main">
-                  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-                    <strong>${esc(c.name)}</strong>
-                    <span class="crmv4-mini-track">${esc(c.track || '泛好物')}</span>
-                    <span style="font-size:11.5px;color:#6B7280">近期互动 <b>${fmt(inter)}</b></span>
-                  </div>
-                  <div style="font-size:11.5px;color:#8B95A5;margin-top:2px">曾合作：${esc((c.productName || '—').split('\n')[0])}</div>
-                </div>
-                <div class="crmv4-pick-item-risk">
-                  ${risk.level === 'block' ? `<span class="crmi-tag crmi-t-red">🚫 ${esc(risk.tag)}</span>` : ''}
-                  ${risk.level === 'dup' ? `<span class="crmi-tag crmi-t-gray">已在名单</span>` : ''}
-                  ${risk.level === 'warn' ? `<span class="crmi-tag crmi-t-amber" title="${esc(risk.reason)}">⚠ ${esc(risk.tag)}</span>` : ''}
-                  ${risk.level === 'ok' ? `<span class="crmi-tag crmi-t-green">可加入</span>` : ''}
-                </div>
+        <div class="crmv7-shuttle">
+          <!-- 左栏：待选达人池 -->
+          <div class="crmv7-sh-left">
+            <div class="crmv7-sh-filters">
+              <div class="crmv7-sh-search-box">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                <input type="search" id="shKw" value="${esc(kw)}" placeholder="搜索达人昵称 / UID / 历史合作品…" />
+              </div>
+              <div class="crmv7-sh-filter-sub">
+                ${tracks.length ? `
+                  <select id="shTrack" class="crmv7-sh-sel" aria-label="按赛道筛选">
+                    <option value="">全部赛道</option>
+                    ${tracks.map(t => `<option value="${esc(t)}" ${trackFilter === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}
+                  </select>
+                ` : ''}
+                ${statuses.length ? `
+                  <select id="shStatus" class="crmv7-sh-sel" aria-label="按建联状态筛选">
+                    <option value="">全部建联状态</option>
+                    ${statuses.map(s => `<option value="${esc(s)}" ${statusFilter === s ? 'selected' : ''}>${esc(s)}</option>`).join('')}
+                  </select>
+                ` : ''}
+                <label class="crmv7-sh-only-chk">
+                  <input type="checkbox" id="shOnlyOk" ${onlySelectable ? 'checked' : ''} />
+                  <span>仅看可加入</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="crmv7-sh-bar">
+              <label class="crmv7-sh-all-chk">
+                <input type="checkbox" id="shCheckAll" ${allSelChecked ? 'checked' : ''} ${selectableFiltered.length ? '' : 'disabled'} />
+                <span>全选当前可加入 (${selectableFiltered.length})</span>
               </label>
-            `;
-          }).join('') || '<div style="padding:24px;text-align:center;color:#9CA3AF">无匹配达人</div>'}
+              <span class="crmv7-sh-total">共 ${filtered.length} 位</span>
+            </div>
+
+            <div class="crmv7-sh-list">
+              ${filtered.map(it => {
+                const sid = String(it.id);
+                const disabled = Boolean(it.disabledType);
+                const checked = pickedIds.has(sid);
+                const interNum = num(it.inter);
+                return `
+                  <label class="crmv7-sh-row ${disabled ? 'is-disabled' : ''} ${checked ? 'is-checked' : ''}">
+                    <input type="checkbox" class="crmv7-sh-chk" data-sh-chk="${esc(sid)}" ${disabled ? 'disabled' : ''} ${checked ? 'checked' : ''} />
+                    <span class="crmv7-sh-av" style="background:${avBgOf(it.name)}">${esc(String(it.name || '达').slice(0, 1))}</span>
+                    <div class="crmv7-sh-main">
+                      <div class="crmv7-sh-line1">
+                        <strong class="crmv7-sh-name" title="${esc(it.name)}">${esc(it.name)}</strong>
+                        ${it.track ? `<span class="crmv7-sh-track">${esc(it.track)}</span>` : ''}
+                        ${it.contactStatus ? `<span class="crmv7-sh-st ${statusTone(it.contactStatus)}">${esc(it.contactStatus)}</span>` : ''}
+                        ${it.warnTag ? `<span class="crmi-tag crmi-t-amber" title="${esc(it.warnReason || '')}">⚠ ${esc(it.warnTag)}</span>` : ''}
+                      </div>
+                      <div class="crmv7-sh-line2" title="${esc(it.subtitle || '')}">${esc(it.subtitle || '暂无历史合作记录')}</div>
+                    </div>
+                    <div class="crmv7-sh-right">
+                      ${it.disabledType === 'block'
+                        ? `<span class="crmv7-sh-badge is-block">⊘ ${esc(it.disabledReason || '黑名单')}</span>`
+                        : it.disabledType === 'dup'
+                          ? `<span class="crmv7-sh-badge is-dup">${esc(it.disabledReason || '已在名单')}</span>`
+                          : interNum >= 100
+                            ? `<span class="crmv7-sh-metric is-hot">🔥 ${fmt(interNum)}</span>`
+                            : `<span class="crmv7-sh-metric">互动 ${fmt(interNum)}</span>`}
+                    </div>
+                  </label>
+                `;
+              }).join('') || `<div class="crmv7-sh-empty-left">${esc(emptyPoolText)}</div>`}
+            </div>
+          </div>
+
+          <!-- 右栏：已选达人汇总 -->
+          <div class="crmv7-sh-right-pane">
+            <div class="crmv7-sh-rhead">
+              <span>已选达人 <b>${pickedList.length}</b></span>
+              ${pickedList.length ? `<button type="button" class="crmv7-sh-clear" id="shClearAll">清空</button>` : ''}
+            </div>
+            <div class="crmv7-sh-rlist">
+              ${pickedList.length ? pickedList.map(it => `
+                <div class="crmv7-sh-picked-item">
+                  <span class="crmv7-sh-av is-sm" style="background:${avBgOf(it.name)}">${esc(String(it.name || '达').slice(0, 1))}</span>
+                  <div class="crmv7-sh-picked-info">
+                    <strong title="${esc(it.name)}">${esc(it.name)}</strong>
+                    <span>${esc(it.track || '泛好物')} · 互动 ${fmt(num(it.inter))}</span>
+                  </div>
+                  <button type="button" class="crmv7-sh-rm" data-sh-rm="${esc(String(it.id))}" title="移出">×</button>
+                </div>
+              `).join('') : `
+                <div class="crmv7-sh-rempty">
+                  <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#CBD5E1" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6"/><path d="M22 11h-6"/></svg>
+                  <p>在左侧勾选达人加入名单</p>
+                  <small>切换赛道或搜索时，已选达人会自动保留</small>
+                </div>
+              `}
+            </div>
+          </div>
         </div>
-        <div style="display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:14px">
-          <button type="button" class="crmi-btn" data-cancel>取消</button>
-          <button type="button" class="crmi-btn crmi-btn-primary" id="crmv5ConfirmPick" ${pickedIds.size ? '' : 'disabled'}>确认加入 (${pickedIds.size})</button>
+
+        <!-- 底部操作栏：左下角分配跟进人，右下角取消/确认 -->
+        <div class="crmv7-sh-foot">
+          <div class="crmv7-sh-foot-left">
+            ${showOwnerAssign ? `
+              <label class="crmv7-sh-owner-wrap">
+                <span>本次分配跟进人</span>
+                <select id="shOwnerSel" class="crmv7-sh-owner-sel">
+                  ${allOwners.map(o => `<option value="${esc(o)}" ${selectedOwner === o ? 'selected' : ''}>${esc(o)}</option>`).join('')}
+                </select>
+              </label>
+            ` : `<span class="crmv7-sh-foot-tip">${pickedList.length ? `已选 <b>${pickedList.length}</b> 位达人，确认后加入列表` : '请至少勾选 1 位可加入的达人'}</span>`}
+          </div>
+          <div class="crmv7-sh-foot-right">
+            <button type="button" class="crmi-btn" data-cancel>取消</button>
+            <button type="button" class="crmi-btn crmi-btn-primary" id="shConfirmBtn" ${pickedList.length ? '' : 'disabled'}>${esc(confirmText)} (${pickedList.length})</button>
+          </div>
         </div>
       `;
 
       body.querySelector('[data-cancel]')?.addEventListener('click', close);
-      body.querySelector('#crmv5PickKw')?.addEventListener('input', e => {
+      body.querySelector('#shKw')?.addEventListener('input', e => {
         kw = e.target.value;
         const pos = e.target.selectionStart;
         draw();
-        const inp = body.querySelector('#crmv5PickKw');
+        const inp = body.querySelector('#shKw');
         if (inp) { inp.focus(); try { inp.setSelectionRange(pos, pos); } catch {} }
       });
-      body.querySelector('#crmv5PickTrack')?.addEventListener('change', e => { trackFilter = e.target.value; draw(); });
-      body.querySelectorAll('[data-lib-chk]').forEach(chk => chk.addEventListener('change', () => {
-        if (chk.checked) pickedIds.add(chk.dataset.libChk); else pickedIds.delete(chk.dataset.libChk);
+      body.querySelector('#shTrack')?.addEventListener('change', e => { trackFilter = e.target.value; draw(); });
+      body.querySelector('#shStatus')?.addEventListener('change', e => { statusFilter = e.target.value; draw(); });
+      body.querySelector('#shOnlyOk')?.addEventListener('change', e => { onlySelectable = e.target.checked; draw(); });
+      body.querySelector('#shOwnerSel')?.addEventListener('change', e => { selectedOwner = e.target.value; });
+
+      body.querySelector('#shCheckAll')?.addEventListener('change', e => {
+        if (e.target.checked) selectableFiltered.forEach(it => pickedIds.add(String(it.id)));
+        else selectableFiltered.forEach(it => pickedIds.delete(String(it.id)));
+        draw();
+      });
+      body.querySelectorAll('[data-sh-chk]').forEach(chk => chk.addEventListener('change', () => {
+        if (chk.checked) pickedIds.add(chk.dataset.shChk);
+        else pickedIds.delete(chk.dataset.shChk);
         draw();
       }));
-      body.querySelector('#crmv5ConfirmPick')?.addEventListener('click', () => {
-        const sender = body.querySelector('#crmv5PickSender')?.value.trim() || defaultSender;
-        const res = store().addLibraryCreatorsToSubProject([...pickedIds], sub.id, sender);
-        close();
-        ui.subTab = 'creators';
-        renderCampaigns(rootEl);
-        toast(`已加入 ${res.added.length} 位达人至本子项目`);
+      body.querySelectorAll('[data-sh-rm]').forEach(btn => btn.addEventListener('click', () => {
+        pickedIds.delete(btn.dataset.shRm);
+        draw();
+      }));
+      body.querySelector('#shClearAll')?.addEventListener('click', () => {
+        pickedIds.clear();
+        draw();
+      });
+      body.querySelector('#shConfirmBtn')?.addEventListener('click', () => {
+        if (!pickedIds.size) return;
+        const chosenItems = [...pickedIds].map(id => itemMap.get(id)).filter(Boolean);
+        if (typeof onConfirm === 'function') {
+          onConfirm({ ids: [...pickedIds], items: chosenItems, owner: selectedOwner, close });
+        } else {
+          close();
+        }
       });
     };
     draw();
+  }
+
+  // 5. 从【达人库】选达人加入本子项目（复用 860px 双栏穿梭式选人器）
+  function openPickCreatorsModal(rootEl, proj, sub) {
+    const allCreators = bridge()?.getCreators() || [];
+    const poolList = store().getCreatorPoolList ? store().getCreatorPoolList() : [];
+    const poolMap = new Map(poolList.map(p => [String(p.id), p]));
+    const defaultSender = (sub.monthPlan?.owners || '李娅').split(/[、,，\s]+/)[0] || '李娅';
+
+    const items = allCreators.map(c => {
+      const risk = store().checkCreatorRisk(c, sub.id);
+      const pool = poolMap.get(String(c.id));
+      const inter = num(c.totalInteractions) || (num(c.likes) + num(c.comments) + num(c.shares) + num(c.collects));
+      const prod = (c.productName || '').split('\n')[0];
+      return {
+        id: c.id,
+        name: c.name,
+        uid: pool?.uid || '',
+        track: c.track || '泛好物',
+        contactStatus: pool?.contactStatus || '',
+        inter,
+        subtitle: prod ? `曾合作：${prod}` : (pool?.sender ? `原跟进人：${pool.sender}` : '达人库沉淀达人'),
+        disabledType: risk.level === 'block' ? 'block' : (risk.level === 'dup' ? 'dup' : ''),
+        disabledReason: risk.level === 'block' ? (risk.tag || '黑名单') : (risk.level === 'dup' ? '已在名单' : ''),
+        warnTag: risk.level === 'warn' ? risk.tag : '',
+        warnReason: risk.level === 'warn' ? risk.reason : '',
+        raw: c
+      };
+    });
+
+    openShuttleCreatorPicker({
+      title: '从达人库选人加入',
+      badge: sub.name,
+      items,
+      confirmText: '确认加入',
+      showOwnerAssign: true,
+      defaultOwner: defaultSender,
+      onConfirm: ({ ids, owner, close }) => {
+        const res = store().addLibraryCreatorsToSubProject(ids, sub.id, owner || defaultSender);
+        close();
+        ui.subTab = 'creators';
+        renderCampaigns(rootEl);
+        toast(`已加入 ${res.added.length} 位达人至本子项目（跟进人：${owner || defaultSender}）`);
+      }
+    });
   }
 
   // ==================== 2. 达人库联动：批量加入子项目 + 360° 全息档案抽屉 ====================
@@ -1734,6 +1921,7 @@
 
   window.__crmV3 = {
     openModalShell,
+    openShuttleCreatorPicker,
     renderCampaigns,
     renderAssets,
     openCreatorProfileDrawer,

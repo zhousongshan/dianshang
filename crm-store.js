@@ -17,6 +17,32 @@
   const KEY_SAMPLE_ORDERS = 'chaoren-crm-sample-orders-v6';
   const KEY_REFUND_SAMPLES = 'chaoren-crm-refund-samples-v6';
   const KEY_CREATOR_CRM_META = 'chaoren-crm-creator-meta-v6';
+  const KEY_DEMO_ACCOUNT = 'chaoren-crm-demo-account-v1';
+
+  const DEMO_ACCOUNTS = [
+    { id: 'u_lulu', name: '廖露露', role: 'approver', roleLabel: '审核主管', dept: '商务部' },
+    { id: 'u_liya', name: '李娅', role: 'approver', roleLabel: '审核主管', dept: '媒介组' },
+    { id: 'u_zhouxiang', name: '周湘', role: 'staff', roleLabel: '普通商务', dept: '商务组' },
+    { id: 'u_wangyb', name: '王钰冰', role: 'staff', roleLabel: '普通商务', dept: '媒介组' },
+    { id: 'u_admin', name: '系统管理员', role: 'admin', roleLabel: '管理员', dept: '全局管理' }
+  ];
+  let currentAccountId = (() => {
+    try {
+      const saved = localStorage.getItem(KEY_DEMO_ACCOUNT);
+      return DEMO_ACCOUNTS.some(a => a.id === saved) ? saved : DEMO_ACCOUNTS[0].id;
+    } catch { return DEMO_ACCOUNTS[0].id; }
+  })();
+  function getDemoAccounts() { return DEMO_ACCOUNTS; }
+  function getCurrentAccount() {
+    return DEMO_ACCOUNTS.find(a => a.id === currentAccountId) || DEMO_ACCOUNTS[0];
+  }
+  function setCurrentAccount(id) {
+    if (!DEMO_ACCOUNTS.some(a => a.id === id)) return getCurrentAccount();
+    currentAccountId = id;
+    try { localStorage.setItem(KEY_DEMO_ACCOUNT, id); } catch {}
+    emit('setCurrentAccount');
+    return getCurrentAccount();
+  }
 
   const listeners = new Set();
   const bridge = () => window.__crmBridge;
@@ -2136,19 +2162,41 @@
   if (!Array.isArray(sampleOrders) || !sampleOrders.length) {
     sampleOrders = defaultSampleOrders();
   }
-  sampleOrders = sampleOrders.map(o => ({
-    ...o,
-    status: o.status === '草稿' ? '待审核' : o.status,
-    approver: o.approver || (o.approvedBy && o.approvedBy !== '自动免审' ? o.approvedBy : '廖露露'),
-    creatorUid: o.creatorUid || DEFAULT_UID_MAP[o.creatorName] || makePseudoUid(o.creatorName),
-    createdBy: o.createdBy || DEFAULT_CREATOR_BY_MAP[o.id] || o.sender || '廖露露',
-    contentType: o.contentType || (o.coopMode === '图文' ? '种草-图文' : (o.coopMode === '直播' ? '带货-直播' : '种草-视频')),
-    category: o.category || DEFAULT_CAT_MAP[o.projectId] || 'miniso-毛绒',
-    barcode69: o.barcode69 || DEFAULT_BARCODE_MAP[o.id] || makeMockBarcode((o.items || [])[0]?.sku),
-    logisticsNode: o.logisticsNode || (o.signedAt ? `已签收 (${o.signedAt.slice(5)})` : (o.trackingNo ? '运输中 · 物流接口自动同步' : '')),
-    feedbackText: o.feedbackText !== undefined ? o.feedbackText : (o.status === '已签收' ? '样品包装完好，毛绒质感好评，已安排本周拍摄' : ''),
-    feedbackImages: Array.isArray(o.feedbackImages) ? o.feedbackImages : []
-  }));
+  const DEFAULT_APPROVER_BY_ORDER = {
+    SY2026121005: '廖露露',
+    SY2026121006: '廖露露',
+    SY2026121007: '李娅'
+  };
+  sampleOrders = sampleOrders.map(o => {
+    const status = o.status === '草稿' ? '待审核' : o.status;
+    const createdBy = o.createdBy || DEFAULT_CREATOR_BY_MAP[o.id] || o.sender || '廖露露';
+    const approver = o.approver || DEFAULT_APPROVER_BY_ORDER[o.id] || (o.approvedBy && o.approvedBy !== '自动免审' ? o.approvedBy : '廖露露');
+    let history = Array.isArray(o.approvalHistory) && o.approvalHistory.length ? o.approvalHistory : null;
+    if (!history) {
+      history = [{ time: o.createdAt || nowStamp(), actor: createdBy, action: '发起申样', note: `指定审批人：${approver}` }];
+      if (status === '已驳回') {
+        history.push({ time: o.approvedAt || nowStamp(), actor: o.approvedBy || approver, action: '审批驳回', note: o.rejectReason || '不符合申样标准' });
+      } else if (status === '已撤回') {
+        history.push({ time: o.approvedAt || nowStamp(), actor: createdBy, action: '撤回申请', note: '发起人主动撤回' });
+      } else if (['待发货', '已发货', '已签收'].includes(status)) {
+        history.push({ time: o.approvedAt || o.createdAt || nowStamp(), actor: o.approvedBy || approver, action: o.approvedBy === '自动免审' ? '免审通过' : '审批通过', note: '已流转至【样品管理 · 待发货】' });
+      }
+    }
+    return {
+      ...o,
+      status,
+      approver: o.id === 'SY2026121007' && status === '待审核' && (!o.approver || o.approver === '廖露露') ? '李娅' : approver,
+      creatorUid: o.creatorUid || DEFAULT_UID_MAP[o.creatorName] || makePseudoUid(o.creatorName),
+      createdBy,
+      contentType: o.contentType || (o.coopMode === '图文' ? '种草-图文' : (o.coopMode === '直播' ? '带货-直播' : '种草-视频')),
+      category: o.category || DEFAULT_CAT_MAP[o.projectId] || 'miniso-毛绒',
+      barcode69: o.barcode69 || DEFAULT_BARCODE_MAP[o.id] || makeMockBarcode((o.items || [])[0]?.sku),
+      logisticsNode: o.logisticsNode || (o.signedAt ? `已签收 (${o.signedAt.slice(5)})` : (o.trackingNo ? '运输中 · 物流接口自动同步' : '')),
+      feedbackText: o.feedbackText !== undefined ? o.feedbackText : (o.status === '已签收' ? '样品包装完好，毛绒质感好评，已安排本周拍摄' : ''),
+      feedbackImages: Array.isArray(o.feedbackImages) ? o.feedbackImages : [],
+      approvalHistory: history
+    };
+  });
   saveJson(KEY_SAMPLE_ORDERS, sampleOrders);
 
   let refundSamples = loadJson(KEY_REFUND_SAMPLES, null);
@@ -2279,12 +2327,18 @@
         trackingNo: '',
         shippedAt: '',
         signedAt: '',
-        sender: payload.sender || '李娅',
-        createdBy: payload.createdBy || payload.sender || '廖露露',
+        sender: payload.sender || getCurrentAccount().name || '李娅',
+        createdBy: payload.createdBy || getCurrentAccount().name || payload.sender || '廖露露',
         approver: status === '待审核' ? String(payload.approver || '廖露露').trim() : '自动免审',
         createdAt: nowStr,
         approvedBy: status === '待发货' ? '自动免审' : '',
-        approvedAt: status === '待发货' ? nowStr : ''
+        approvedAt: status === '待发货' ? nowStr : '',
+        approvalHistory: status === '待审核'
+          ? [{ time: nowStr, actor: payload.createdBy || getCurrentAccount().name || payload.sender || '廖露露', action: '发起申样', note: `指定审批人：${String(payload.approver || '廖露露').trim()}` }]
+          : [
+              { time: nowStr, actor: payload.createdBy || getCurrentAccount().name || payload.sender || '廖露露', action: '发起申样', note: '选择免审直达待发货' },
+              { time: nowStr, actor: '系统免审', action: '免审通过', note: '已流转至【样品管理 · 待发货】' }
+            ]
       };
       sampleOrders.unshift(order);
       if (!isDraft) syncSampleOrderToCollab(order);
@@ -2296,16 +2350,26 @@
     return created;
   }
 
-  function approveSampleOrders(orderIds, approved = true, reason = '') {
+  function approveSampleOrders(orderIds, approved = true, reason = '', actorOverride = '') {
     const ids = new Set(orderIds || []);
     const nowStr = `${todayIso()} ${nowStamp().slice(6)}`;
+    const curAcc = getCurrentAccount();
+    const actor = actorOverride || curAcc.name || '廖露露';
     let changed = 0;
     sampleOrders.forEach(o => {
       if (!ids.has(o.id) || o.status !== '待审核') return;
       o.status = approved ? '待发货' : '已驳回';
       o.rejectReason = approved ? '' : (reason || '不符合本次申样标准');
-      o.approvedBy = '廖露露';
+      o.approvedBy = actor;
       o.approvedAt = nowStr;
+      if (!Array.isArray(o.approvalHistory)) o.approvalHistory = [];
+      const isProxy = curAcc.role === 'admin' && o.approver && o.approver !== actor;
+      o.approvalHistory.push({
+        time: nowStr,
+        actor,
+        action: approved ? (isProxy ? '管理员代审通过' : '审批通过') : (isProxy ? '管理员代审驳回' : '审批驳回'),
+        note: approved ? '已流转至【样品管理 · 待发货】' : o.rejectReason
+      });
       if (approved) syncSampleOrderToCollab(o);
       changed++;
     });
@@ -2314,6 +2378,60 @@
       emit('approveSampleOrders');
     }
     return changed;
+  }
+
+  function withdrawSampleOrder(orderId) {
+    const o = sampleOrders.find(x => x.id === orderId);
+    if (!o || o.status !== '待审核') return false;
+    const nowStr = `${todayIso()} ${nowStamp().slice(6)}`;
+    o.status = '已撤回';
+    o.approvedAt = nowStr;
+    if (!Array.isArray(o.approvalHistory)) o.approvalHistory = [];
+    o.approvalHistory.push({
+      time: nowStr,
+      actor: getCurrentAccount().name || o.createdBy || o.sender,
+      action: '撤回申请',
+      note: '发起人主动撤回审批，可修改后重新提交'
+    });
+    saveJson(KEY_SAMPLE_ORDERS, sampleOrders);
+    emit('withdrawSampleOrder');
+    return true;
+  }
+
+  function remindSampleOrderApprover(orderId) {
+    const o = sampleOrders.find(x => x.id === orderId);
+    if (!o || o.status !== '待审核') return null;
+    const nowStr = `${todayIso()} ${nowStamp().slice(6)}`;
+    o.remindedAt = nowStr;
+    if (!Array.isArray(o.approvalHistory)) o.approvalHistory = [];
+    o.approvalHistory.push({
+      time: nowStr,
+      actor: getCurrentAccount().name || o.createdBy || o.sender,
+      action: '发送催办',
+      note: `已向审批人「${o.approver || '廖露露'}」发送企微/系统催办提醒`
+    });
+    saveJson(KEY_SAMPLE_ORDERS, sampleOrders);
+    emit('remindSampleOrder');
+    return o;
+  }
+
+  function resubmitSampleOrder(orderId, approverOverride) {
+    const o = sampleOrders.find(x => x.id === orderId);
+    if (!o || !['已驳回', '已撤回', '草稿'].includes(o.status)) return false;
+    const nowStr = `${todayIso()} ${nowStamp().slice(6)}`;
+    if (approverOverride) o.approver = String(approverOverride).trim();
+    o.status = '待审核';
+    o.rejectReason = '';
+    if (!Array.isArray(o.approvalHistory)) o.approvalHistory = [];
+    o.approvalHistory.push({
+      time: nowStr,
+      actor: getCurrentAccount().name || o.createdBy || o.sender,
+      action: '重新提交',
+      note: `重新提交至「${o.approver || '廖露露'}」审批`
+    });
+    saveJson(KEY_SAMPLE_ORDERS, sampleOrders);
+    emit('resubmitSampleOrder');
+    return true;
   }
 
   function submitDraftSampleOrder(orderId) {
@@ -2779,10 +2897,16 @@
     toggleSubDailyTask,
     deleteSubDailyTask,
     // 样品管理（样品订单 / 样品审批 / 退样记录）
+    getDemoAccounts,
+    getCurrentAccount,
+    setCurrentAccount,
     getSampleOrders: () => sampleOrders,
     getSampleOrderLinkedCollab,
     createSampleOrdersBatch,
     approveSampleOrders,
+    withdrawSampleOrder,
+    remindSampleOrderApprover,
+    resubmitSampleOrder,
     submitDraftSampleOrder,
     fillSampleOrderTracking,
     syncSampleOrderLogistics,

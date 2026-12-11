@@ -38,6 +38,9 @@
     apprIdQuery: '',
     apprKeyword: '',
     apprApprover: '',
+    apprTab: 'todo',             // todo(待我审批) | done(我已审批) | mine(我发起的) | all(全部记录)
+    apprStateFilter: '',         // '' | 待审核 | 已通过 | 已驳回 | 已撤回
+    selectedApproveDetailId: null,
     refundStatus: 'all',         // all | 待退样 | 退样中 | 已退样 | 已取消
     refundDateStart: '',
     refundDateEnd: '',
@@ -180,6 +183,14 @@
       refund: '退样管理'
     };
     const isApply = ui.sampleSubView === 'apply';
+    const curAcc = store().getCurrentAccount ? store().getCurrentAccount() : { id: 'u_lulu', name: '廖露露', role: 'approver', roleLabel: '审核主管' };
+    const demoAccounts = store().getDemoAccounts ? store().getDemoAccounts() : [curAcc];
+    const allowedApprTabs = curAcc.role === 'admin'
+      ? ['todo', 'done', 'mine', 'all']
+      : (curAcc.role === 'approver' ? ['todo', 'done', 'mine'] : ['mine']);
+    if (!allowedApprTabs.includes(ui.apprTab)) {
+      ui.apprTab = curAcc.role === 'staff' ? 'mine' : (curAcc.role === 'admin' ? 'all' : 'todo');
+    }
     el.innerHTML = `
       <div class="crmi-head">
         <div>
@@ -191,8 +202,7 @@
           ` : ui.sampleSubView === 'orders' ? `
             <button type="button" class="crmi-btn crmi-btn-primary" id="crmv6BtnNewApply">+ 新增申样</button>
           ` : ui.sampleSubView === 'approve' ? `
-            <button type="button" class="crmi-btn" id="crmv6BatchReject" ${ui.selectedApproveIds.size ? '' : 'disabled'}>批量驳回</button>
-            <button type="button" class="crmi-btn crmi-btn-primary" id="crmv6BatchPass" ${ui.selectedApproveIds.size ? '' : 'disabled'}>批量通过${ui.selectedApproveIds.size ? ` (${ui.selectedApproveIds.size})` : ''}</button>
+            <button type="button" class="crmi-btn crmi-btn-primary" id="crmv6BtnNewApply">+ 发起申样审批</button>
           ` : `
             <button type="button" class="crmi-btn" id="crmv6BtnExportRefund">导出</button>
             <button type="button" class="crmi-btn crmi-btn-primary" id="crmv6BtnNewRefund">+ 新建退样</button>
@@ -326,7 +336,8 @@
             ['待发货', `待发货 (${cnt('待发货')})`],
             ['已发货', `已发货 (${cnt('已发货')})`],
             ['已签收', `已签收 (${cnt('已签收')})`],
-            ['已驳回', `已驳回 (${cnt('已驳回')})`]
+            ['已驳回', `已驳回 (${cnt('已驳回')})`],
+            ...(cnt('已撤回') ? [['已撤回', `已撤回 (${cnt('已撤回')})`]] : [])
           ].map(([k, label]) => `
             <button type="button" class="crmv4-spill ${ui.orderStatus === k ? 'active' : ''}" data-ord-st="${k}">${label}</button>
           `).join('')}
@@ -810,7 +821,6 @@
       <div class="crmi-card crmv6-form-card">
         <div class="crmv6-sec-head">
           <div class="crmv6-sec-title"><i></i>2. 选择合作商品 <span class="crmv6-sec-chip">已添加 ${d.items.length} 个商品 / 共 ${totalSkuQty} 件</span></div>
-          ${isProjectMode && activeSub?.monthPlan?.sku ? `<button type="button" class="crmi-btn crmi-btn-sm" id="apUseSubSku">填入子项目主打单品</button>` : ''}
         </div>
 
         <div class="crmi-table-wrap">
@@ -1068,9 +1078,9 @@
     });
   }
 
-  // ---------- 子视图 3：样品审批 ----------
+  // ---------- 子视图 3：样品审批（精简高颜值表格版 · 三角色权限隔离） ----------
   function renderSampleApproveView(container, rootEl, allOrders) {
-    const allWaiting = allOrders.filter(o => o.status === '待审核');
+    const curAcc = store().getCurrentAccount ? store().getCurrentAccount() : { id: 'u_lulu', name: '廖露露', role: 'approver', roleLabel: '审核主管' };
     const projMap = new Map(store().getProjects().map(p => [p.id, p]));
     const subMap = new Map(store().getSubProjects().map(s => [s.id, s]));
     const approvers = (store().getApprovers ? store().getApprovers() : [
@@ -1079,22 +1089,60 @@
       { name: '王钰冰', role: '媒介组长' }
     ]);
 
-    const waiting = allWaiting.filter(o => {
-      const d = String(o.createdAt || '').slice(0, 10);
-      if (ui.apprDateStart && d && d < ui.apprDateStart) return false;
-      if (ui.apprDateEnd && d && d > ui.apprDateEnd) return false;
-      if (ui.apprIdQuery.trim() && !String(o.id || '').toLowerCase().includes(ui.apprIdQuery.trim().toLowerCase())) return false;
-      if (ui.apprKeyword.trim()) {
-        const kw = ui.apprKeyword.trim().toLowerCase();
-        const skuTxt = (o.items || []).map(i => `${i.sku || ''} ${i.spec || ''} ${i.barcode69 || ''}`).join(' ');
-        if (!`${o.creatorName || ''} ${o.creatorUid || ''} ${skuTxt} ${o.note || ''}`.toLowerCase().includes(kw)) return false;
-      }
-      if (ui.apprApprover && (o.approver || '廖露露') !== ui.apprApprover) return false;
+    const deriveApprState = o => {
+      if (o.status === '待审核') return '待审核';
+      if (o.status === '已驳回') return '已驳回';
+      if (o.status === '已撤回') return '已撤回';
+      return '已通过';
+    };
+
+    const isInitiatedByMe = o => (o.createdBy || o.sender) === curAcc.name;
+    const isTodoForMe = o => o.status === '待审核' && (curAcc.role === 'admin' ? true : (o.approver || '廖露露') === curAcc.name);
+    const isDoneByMe = o => {
+      if (o.status === '待审核' || o.status === '已撤回') return false;
+      if (curAcc.role === 'admin') return Boolean(o.approvedBy && o.approvedBy !== '自动免审');
+      return (o.approvedBy === curAcc.name) || ((o.approver === curAcc.name) && o.approvedBy !== '自动免审');
+    };
+
+    // 1. 按角色生成可见视角 Tab
+    const tabDefs = [];
+    if (curAcc.role === 'approver' || curAcc.role === 'admin') {
+      tabDefs.push({ key: 'todo', label: '待我审批', count: allOrders.filter(isTodoForMe).length, warn: true });
+      tabDefs.push({ key: 'done', label: '我已审批', count: allOrders.filter(isDoneByMe).length });
+    }
+    tabDefs.push({ key: 'mine', label: '我发起的', count: allOrders.filter(isInitiatedByMe).length });
+    if (curAcc.role === 'admin') {
+      tabDefs.push({ key: 'all', label: '全部记录', count: allOrders.length });
+    }
+    if (!tabDefs.some(t => t.key === ui.apprTab)) ui.apprTab = tabDefs[0].key;
+
+    // 2. 当前视角基础数据集
+    const scopeOrders = allOrders.filter(o => {
+      if (ui.apprTab === 'todo') return isTodoForMe(o);
+      if (ui.apprTab === 'done') return isDoneByMe(o);
+      if (ui.apprTab === 'mine') return isInitiatedByMe(o);
       return true;
     });
 
+    // 3. 单行筛选栏过滤
+    const rows = scopeOrders.filter(o => {
+      const d = String(o.createdAt || '').slice(0, 10);
+      if (ui.apprDateStart && d && d < ui.apprDateStart) return false;
+      if (ui.apprDateEnd && d && d > ui.apprDateEnd) return false;
+      if (ui.apprKeyword.trim()) {
+        const kw = ui.apprKeyword.trim().toLowerCase();
+        const skuTxt = (o.items || []).map(i => `${i.sku || ''} ${i.spec || ''} ${i.barcode69 || ''}`).join(' ');
+        if (!`${o.id || ''} ${o.creatorName || ''} ${o.creatorUid || ''} ${skuTxt} ${o.note || ''} ${o.createdBy || ''} ${o.sender || ''}`.toLowerCase().includes(kw)) return false;
+      }
+      if (ui.apprApprover && (o.approver || '廖露露') !== ui.apprApprover) return false;
+      if (ui.apprStateFilter && deriveApprState(o) !== ui.apprStateFilter) return false;
+      return true;
+    });
+
+    const canSelectBatch = ui.apprTab === 'todo' || (ui.apprTab === 'all' && curAcc.role === 'admin');
+    const selectableRows = canSelectBatch ? rows.filter(o => o.status === '待审核') : [];
     [...ui.selectedApproveIds].forEach(id => {
-      if (!waiting.some(w => w.id === id)) ui.selectedApproveIds.delete(id);
+      if (!selectableRows.some(w => w.id === id)) ui.selectedApproveIds.delete(id);
     });
 
     const ctTone = ct => {
@@ -1104,12 +1152,19 @@
       if (s.includes('带货')) return 'crmv4-t-cyan';
       return 'crmi-t-brand';
     };
+    const stateBadgeHtml = o => {
+      const st = deriveApprState(o);
+      if (st === '待审核') return `<span class="crmi-tag crmi-t-amber">审批中</span>`;
+      if (st === '已通过') return `<span class="crmi-tag crmi-t-green">已通过</span>`;
+      if (st === '已驳回') return `<span class="crmi-tag crmi-t-red">已驳回</span>`;
+      return `<span class="crmi-tag crmi-t-gray">已撤回</span>`;
+    };
 
     container.innerHTML = `
-      <!-- 规整 4 列栅格筛选卡（与样品管理统一规范） -->
-      <div class="crmi-card crmv6-filter-card">
-        <div class="crmv6-filter-grid">
-          <label class="crmv6-fitem">
+      <!-- 紧凑单行筛选卡片（彻底消除孤立第二行空白） -->
+      <div class="crmi-card crmv6-filter-card crmv7-appr-fcard">
+        <div class="crmv7-appr-frow">
+          <label class="crmv7-af-item">
             <span>申请时间</span>
             <div class="crmv6-date-pair">
               <input type="date" id="fApprDateStart" value="${esc(ui.apprDateStart)}" aria-label="开始日期" />
@@ -1117,185 +1172,358 @@
               <input type="date" id="fApprDateEnd" value="${esc(ui.apprDateEnd)}" aria-label="结束日期" />
             </div>
           </label>
-          <label class="crmv6-fitem">
-            <span>申请ID</span>
-            <input type="text" id="fApprId" value="${esc(ui.apprIdQuery)}" placeholder="输入申请ID搜索" />
+          <label class="crmv7-af-item is-grow">
+            <span>关键词</span>
+            <input type="text" id="fApprKw" value="${esc(ui.apprKeyword)}" placeholder="搜申请ID / 达人名称 / 商品 / 发起人" />
           </label>
-          <label class="crmv6-fitem">
-            <span>达人/商品</span>
-            <input type="text" id="fApprKw" value="${esc(ui.apprKeyword)}" placeholder="输入达人名称、UID或商品名" />
-          </label>
-          <label class="crmv6-fitem">
-            <span>指定审批人</span>
-            <select id="fApprApprover">
-              <option value="">全部审批人</option>
-              ${approvers.map(a => `<option value="${esc(a.name)}" ${ui.apprApprover === a.name ? 'selected' : ''}>${esc(a.name)}（${esc(a.role)}）</option>`).join('')}
-            </select>
-          </label>
-          <div class="crmv6-factions" style="grid-column:4;margin-top:0">
+          ${ui.apprTab !== 'todo' ? `
+            <label class="crmv7-af-item">
+              <span>审批状态</span>
+              <select id="fApprState">
+                <option value="">全部状态</option>
+                ${['待审核', '已通过', '已驳回', '已撤回'].map(s => `<option value="${s}" ${ui.apprStateFilter === s ? 'selected' : ''}>${s === '待审核' ? '审批中' : s}</option>`).join('')}
+              </select>
+            </label>
+          ` : curAcc.role === 'admin' ? `
+            <label class="crmv7-af-item">
+              <span>指定审批人</span>
+              <select id="fApprApprover">
+                <option value="">全部审批人</option>
+                ${approvers.map(a => `<option value="${esc(a.name)}" ${ui.apprApprover === a.name ? 'selected' : ''}>${esc(a.name)}（${esc(a.role)}）</option>`).join('')}
+              </select>
+            </label>
+          ` : ''}
+          <div class="crmv7-af-actions">
             <button type="button" class="crmi-btn crmi-btn-primary" id="fApprSearchBtn">搜索</button>
             <button type="button" class="crmi-btn" id="fApprResetBtn">重置</button>
           </div>
         </div>
       </div>
 
-      <div class="crmi-card">
-        <div class="crmv6-bl-topbar">
-          <div class="crmv6-appr-summary">
-            <span class="crmv6-appr-chip is-warn">待我审批 <b>${waiting.length}</b></span>
-            <span class="crmv6-appr-hint">审批通过后自动流转至【样品管理 · 待发货】，并同步生成【返链管理】追踪记录</span>
+      <!-- 主表格卡片 -->
+      <div class="crmi-card crmv7-appr-tcard">
+        <div class="crmv7-appr-tabbar">
+          <div class="crmv7-appr-tabs" role="tablist">
+            ${tabDefs.map(t => `
+              <button type="button" class="crmv7-appr-tab ${ui.apprTab === t.key ? 'active' : ''}" data-appr-tab="${t.key}">
+                <span>${t.label}</span>
+                <em class="${t.warn && t.count > 0 ? 'is-warn' : ''}">${t.count}</em>
+              </button>
+            `).join('')}
           </div>
-          <span class="crmv6-bl-gcount">共 ${waiting.length} 条待审批</span>
+          <div class="crmv7-appr-bar-right">
+            ${canSelectBatch && selectableRows.length ? `
+              <button type="button" class="crmi-btn crmi-btn-sm" id="crmv6BatchReject" ${ui.selectedApproveIds.size ? '' : 'disabled'}>批量驳回</button>
+              <button type="button" class="crmi-btn crmi-btn-sm crmi-btn-primary" id="crmv6BatchPass" ${ui.selectedApproveIds.size ? '' : 'disabled'}>批量通过${ui.selectedApproveIds.size ? ` (${ui.selectedApproveIds.size})` : ''}</button>
+            ` : `<span class="crmv6-bl-gcount">共 ${rows.length} 条记录</span>`}
+          </div>
         </div>
+
         <div class="crmi-table-wrap">
-          <table class="crmi-table crmv4-exec-table crmv6-order-table" style="min-width:1360px">
+          <table class="crmi-table crmv4-exec-table crmv6-order-table crmv7-appr-table">
             <thead>
               <tr>
-                <th style="width:40px;text-align:center"><input type="checkbox" id="apprCheckAll" ${waiting.length && ui.selectedApproveIds.size === waiting.length ? 'checked' : ''} aria-label="全选待审批申样单" /></th>
-                <th style="width:142px">申请ID</th>
-                <th style="width:136px">达人名称</th>
-                <th style="width:170px">所属项目 / 子项目</th>
+                ${canSelectBatch ? `<th style="width:42px;text-align:center"><input type="checkbox" id="apprCheckAll" ${selectableRows.length && ui.selectedApproveIds.size === selectableRows.length ? 'checked' : ''} ${selectableRows.length ? '' : 'disabled'} aria-label="全选待审批申样单" /></th>` : ''}
+                <th style="width:142px">申请ID / 状态</th>
+                <th style="width:140px">达人名称</th>
+                <th style="width:176px">所属项目 / 子项目</th>
                 <th style="width:94px;text-align:center">内容形式</th>
-                <th style="width:230px">申请样品（规格/数量）</th>
-                <th style="width:190px">寄样对象与地址</th>
-                <th style="width:104px;text-align:center">指定审批人</th>
-                <th style="width:155px">跟进人 / 备注</th>
-                <th style="width:134px">创建时间</th>
-                <th style="width:132px;text-align:center">审批操作</th>
+                <th style="width:270px">申请样品（规格/数量）</th>
+                <th style="width:168px">${ui.apprTab === 'mine' ? '当前审批进度' : '审批流转'}</th>
+                <th>备注 / 审批意见</th>
+                <th style="width:132px">${ui.apprTab === 'done' ? '审批时间' : '提交时间'}</th>
+                <th style="width:156px;text-align:center">操作</th>
               </tr>
             </thead>
             <tbody>
-              ${waiting.map(o => {
+              ${rows.map(o => {
                 const s = subMap.get(o.subProjectId);
                 const p = projMap.get(o.projectId);
                 const checked = ui.selectedApproveIds.has(o.id);
                 const apName = o.approver || '廖露露';
+                const initName = o.createdBy || o.sender || '—';
+                const st = deriveApprState(o);
+                const isPending = o.status === '待审核';
                 return `
                   <tr class="${checked ? 'is-row-checked' : ''}">
-                    <td style="text-align:center"><input type="checkbox" class="crmv6-appr-chk" data-appr-id="${esc(o.id)}" ${checked ? 'checked' : ''} /></td>
+                    ${canSelectBatch ? `<td style="text-align:center">${isPending ? `<input type="checkbox" class="crmv6-appr-chk" data-appr-id="${esc(o.id)}" ${checked ? 'checked' : ''} />` : '<span style="color:#E2E8F0">—</span>'}</td>` : ''}
                     <td>
-                      <code style="font-size:11.5px;font-weight:700;color:#111827">${esc(o.id)}</code>
-                      <div style="margin-top:4px"><span class="crmi-tag crmi-t-amber">待审核</span></div>
+                      <code class="crmv7-appr-id">${esc(o.id)}</code>
+                      <div style="margin-top:5px">${stateBadgeHtml(o)}</div>
                     </td>
                     <td>
                       <button type="button" class="crmv3-creator-link" data-crmv3-profile="${esc(o.creatorRecordId || o.creatorName)}">${esc(o.creatorName)}</button>
-                      <div style="font-size:11px;color:#8B95A5;margin-top:2px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace">UID ${esc(o.creatorUid || '—')}</div>
+                      <div class="crmv7-appr-uid">UID ${esc(o.creatorUid || '—')}</div>
                     </td>
                     <td>
                       ${s ? `
-                        <div style="font-size:12px;font-weight:600;color:#1F2937;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:162px" title="${esc(s.name)}">${esc(s.name)}</div>
-                        <div style="font-size:11px;color:#8B95A5;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:162px">${esc(p ? `【${p.brand}】${p.name}` : '')}</div>
-                      ` : '<span style="font-size:11.5px;color:#9CA3AF">独立申样</span>'}
+                        <div class="crmv7-appr-sub" title="${esc(s.name)}">${esc(s.name)}</div>
+                        <div class="crmv7-appr-proj" title="${esc(p?.name || '')}">${esc(p ? `【${p.brand}】${p.name}` : '')}</div>
+                      ` : '<span class="crmv7-appr-proj">独立申样</span>'}
                     </td>
                     <td style="text-align:center"><span class="crmi-tag ${ctTone(o.contentType || '种草-视频')}">${esc(o.contentType || '种草-视频')}</span></td>
                     <td>
-                      <div class="crmv6-sku-stack">
+                      <div class="crmv7-sku-list">
                         ${(o.items || []).map(it => `
-                          <div class="crmv6-sku-line">
-                            <span class="crmv6-sku-name" title="${esc(it.sku)}">${esc(it.sku)}</span>
-                            <span class="crmv6-sku-meta">${esc(it.spec || '常规')} ×<b>${num(it.qty) || 1}</b></span>
+                          <div class="crmv7-sku-row">
+                            <span class="crmv7-sku-title" title="${esc(it.sku)}">${esc(it.sku)}</span>
+                            <span class="crmv7-sku-pill">${esc(it.spec || '常规')} ×<b>${num(it.qty) || 1}</b></span>
                           </div>
                         `).join('')}
                       </div>
                     </td>
                     <td>
-                      <div style="font-size:12px;color:#1F2937;font-weight:600">${esc(o.recipientName || o.creatorName)} <span style="font-weight:400;color:#6B7280">${esc(o.recipientPhone || '')}</span></div>
-                      <div style="font-size:11px;color:#6B7280;margin-top:2px;line-height:1.4">${esc(o.recipientAddress || '待补充收货地址')}</div>
-                    </td>
-                    <td style="text-align:center">
-                      <span class="crmv6-ap-badge"><i class="crmv6-ap-dot">${esc(apName.slice(0, 1))}</i>${esc(apName)}</span>
+                      ${ui.apprTab === 'mine' ? `
+                        <div class="crmv7-flow-cell">
+                          ${st === '待审核'
+                            ? `<span class="crmv6-ap-badge"><i class="crmv6-ap-dot">${esc(apName.slice(0, 1))}</i>等待 ${esc(apName)}</span>`
+                            : st === '已通过'
+                              ? `<span class="crmv7-flow-ok">✓ ${esc(o.approvedBy || apName)} 已通过</span>`
+                              : st === '已驳回'
+                                ? `<span class="crmv7-flow-rej">✕ ${esc(o.approvedBy || apName)} 已驳回</span>`
+                                : `<span class="crmv7-flow-muted">已撤回申请</span>`}
+                          ${o.remindedAt && isPending ? `<div class="crmv7-flow-sub">已于 ${esc(o.remindedAt.slice(5))} 催办</div>` : ''}
+                        </div>
+                      ` : `
+                        <div class="crmv7-flow-pair">
+                          <span class="crmi-owner-pill">${esc(initName)}</span>
+                          <span class="crmv7-flow-arr">→</span>
+                          <span class="crmv6-ap-badge"><i class="crmv6-ap-dot">${esc(apName.slice(0, 1))}</i>${esc(apName)}</span>
+                        </div>
+                      `}
                     </td>
                     <td>
-                      <div style="font-size:12px;color:#374151;line-height:1.45">${esc(o.note || '无特殊备注')}</div>
-                      <div style="font-size:11px;color:#8B95A5;margin-top:3px">跟进人：${esc(o.sender || '—')}</div>
+                      ${st === '已驳回' && o.rejectReason
+                        ? `<div class="crmv7-rej-note">驳回：${esc(o.rejectReason)}</div>`
+                        : `<div class="crmv7-appr-note" title="${esc(o.note || '')}">${esc(o.note || '无特殊备注')}</div>`}
+                      ${st === '已通过' && o.approvedAt ? `<div class="crmv7-appr-proj" style="margin-top:3px">已转【样品管理 · ${esc(o.status)}】</div>` : ''}
                     </td>
-                    <td style="font-size:11.5px;color:#64748B;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;white-space:nowrap">${esc(o.createdAt || '—')}</td>
+                    <td class="crmv7-appr-time">${esc((ui.apprTab === 'done' && o.approvedAt) ? o.approvedAt : (o.createdAt || '—'))}</td>
                     <td style="text-align:center">
-                      <div style="display:inline-flex;align-items:center;gap:6px">
-                        <button type="button" class="crmi-btn crmi-btn-sm crmi-btn-primary" data-appr-pass="${esc(o.id)}">通过</button>
-                        <button type="button" class="crmi-btn crmi-btn-sm" data-appr-reject="${esc(o.id)}">驳回</button>
+                      <div class="crmv7-appr-ops">
+                        ${(ui.apprTab === 'todo' || (ui.apprTab === 'all' && curAcc.role === 'admin' && isPending)) ? `
+                          <button type="button" class="crmi-btn crmi-btn-sm crmi-btn-primary" data-appr-pass="${esc(o.id)}">${ui.apprTab === 'all' && apName !== curAcc.name ? '代审' : '通过'}</button>
+                          <button type="button" class="crmi-btn crmi-btn-sm" data-appr-reject="${esc(o.id)}">驳回</button>
+                          <button type="button" class="crmv4-op-a" data-appr-trail="${esc(o.id)}">轨迹</button>
+                        ` : ui.apprTab === 'mine' ? (
+                          isPending ? `
+                            <button type="button" class="crmv4-op-a" data-appr-remind="${esc(o.id)}">催办</button>
+                            <button type="button" class="crmv4-op-a is-del" data-appr-withdraw="${esc(o.id)}">撤回</button>
+                            <button type="button" class="crmv4-op-a" data-appr-trail="${esc(o.id)}">轨迹</button>
+                          ` : (st === '已驳回' || st === '已撤回') ? `
+                            <button type="button" class="crmi-btn crmi-btn-sm crmi-btn-soft" data-appr-resubmit="${esc(o.id)}">修改重提</button>
+                            <button type="button" class="crmv4-op-a" data-appr-trail="${esc(o.id)}">轨迹</button>
+                          ` : `
+                            <button type="button" class="crmv4-op-a" data-appr-trail="${esc(o.id)}">查看轨迹</button>
+                          `
+                        ) : `
+                          <button type="button" class="crmv4-op-a" data-appr-trail="${esc(o.id)}">查看轨迹</button>
+                        `}
                       </div>
                     </td>
                   </tr>
                 `;
-              }).join('') || '<tr><td colspan="11" style="text-align:center;color:#9CA3AF;padding:44px">🎉 当前没有待审批的申样单，全部已处理完毕</td></tr>'}
+              }).join('') || `<tr><td colspan="${canSelectBatch ? 10 : 9}" style="text-align:center;color:#9CA3AF;padding:48px">${ui.apprTab === 'todo' ? '🎉 当前没有待您审批的申样单' : (ui.apprTab === 'mine' ? '您暂未发起过申样审批，点击右上角「+ 发起申样审批」体验' : '暂无符合条件的审批记录')}</td></tr>`}
             </tbody>
           </table>
         </div>
       </div>
     `;
 
+    // Tab 切换
+    container.querySelectorAll('[data-appr-tab]').forEach(btn => btn.addEventListener('click', () => {
+      ui.apprTab = btn.dataset.apprTab;
+      ui.apprStateFilter = '';
+      ui.selectedApproveIds.clear();
+      renderSamples(rootEl);
+    }));
+
     const applyApprFilters = () => {
       ui.apprDateStart = container.querySelector('#fApprDateStart')?.value || '';
       ui.apprDateEnd = container.querySelector('#fApprDateEnd')?.value || '';
-      ui.apprIdQuery = container.querySelector('#fApprId')?.value || '';
       ui.apprKeyword = container.querySelector('#fApprKw')?.value || '';
       ui.apprApprover = container.querySelector('#fApprApprover')?.value || '';
+      ui.apprStateFilter = container.querySelector('#fApprState')?.value || '';
       renderSamples(rootEl);
     };
     container.querySelector('#fApprSearchBtn')?.addEventListener('click', applyApprFilters);
     container.querySelector('#fApprApprover')?.addEventListener('change', applyApprFilters);
-    ['#fApprId', '#fApprKw'].forEach(sel => {
-      container.querySelector(sel)?.addEventListener('keydown', e => {
-        if (e.key === 'Enter') { e.preventDefault(); applyApprFilters(); }
-      });
+    container.querySelector('#fApprState')?.addEventListener('change', applyApprFilters);
+    container.querySelector('#fApprKw')?.addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); applyApprFilters(); }
     });
     container.querySelector('#fApprResetBtn')?.addEventListener('click', () => {
       ui.apprDateStart = '';
       ui.apprDateEnd = '';
-      ui.apprIdQuery = '';
       ui.apprKeyword = '';
       ui.apprApprover = '';
+      ui.apprStateFilter = '';
       renderSamples(rootEl);
     });
 
-    const syncTopBatchBtns = () => {
-      const btnPass = rootEl.querySelector('#crmv6BatchPass');
-      const btnRej = rootEl.querySelector('#crmv6BatchReject');
+    const syncBarBatchBtns = () => {
+      const btnPass = container.querySelector('#crmv6BatchPass');
+      const btnRej = container.querySelector('#crmv6BatchReject');
       const n = ui.selectedApproveIds.size;
       if (btnPass) { btnPass.disabled = n === 0; btnPass.textContent = n ? `批量通过 (${n})` : '批量通过'; }
       if (btnRej) btnRej.disabled = n === 0;
     };
 
     container.querySelector('#apprCheckAll')?.addEventListener('change', e => {
-      if (e.target.checked) waiting.forEach(w => ui.selectedApproveIds.add(w.id));
+      if (e.target.checked) selectableRows.forEach(w => ui.selectedApproveIds.add(w.id));
       else ui.selectedApproveIds.clear();
       container.querySelectorAll('.crmv6-appr-chk').forEach(c => {
         c.checked = e.target.checked;
         c.closest('tr')?.classList.toggle('is-row-checked', e.target.checked);
       });
-      syncTopBatchBtns();
+      syncBarBatchBtns();
     });
     container.querySelectorAll('.crmv6-appr-chk').forEach(c => c.addEventListener('change', () => {
       if (c.checked) ui.selectedApproveIds.add(c.dataset.apprId);
       else ui.selectedApproveIds.delete(c.dataset.apprId);
       c.closest('tr')?.classList.toggle('is-row-checked', c.checked);
       const chkAll = container.querySelector('#apprCheckAll');
-      if (chkAll) chkAll.checked = waiting.length > 0 && ui.selectedApproveIds.size === waiting.length;
-      syncTopBatchBtns();
+      if (chkAll) chkAll.checked = selectableRows.length > 0 && ui.selectedApproveIds.size === selectableRows.length;
+      syncBarBatchBtns();
     }));
 
     const doApprove = (ids, decision) => {
       if (!ids.length) return;
       if (decision === 'reject') {
         openRejectReasonModal(reason => {
-          const cnt = store().approveSampleOrders(ids, false, reason);
+          const cnt = store().approveSampleOrders(ids, false, reason, curAcc.name);
           ids.forEach(id => ui.selectedApproveIds.delete(id));
           renderSamples(rootEl);
-          toast(`已驳回 ${cnt} 条申样单`);
+          toast(`已驳回 ${cnt} 条申样单，发起人可在「我发起的」查看驳回原因`);
         });
       } else {
-        const cnt = store().approveSampleOrders(ids, true, '');
+        const cnt = store().approveSampleOrders(ids, true, '', curAcc.name);
         ids.forEach(id => ui.selectedApproveIds.delete(id));
         renderSamples(rootEl);
         toast(`已通过 ${cnt} 条申样单，已流转至【样品管理 · 待发货】`);
       }
     };
 
-    rootEl.querySelector('#crmv6BatchPass')?.addEventListener('click', () => doApprove([...ui.selectedApproveIds], 'pass'));
-    rootEl.querySelector('#crmv6BatchReject')?.addEventListener('click', () => doApprove([...ui.selectedApproveIds], 'reject'));
+    container.querySelector('#crmv6BatchPass')?.addEventListener('click', () => doApprove([...ui.selectedApproveIds], 'pass'));
+    container.querySelector('#crmv6BatchReject')?.addEventListener('click', () => doApprove([...ui.selectedApproveIds], 'reject'));
     container.querySelectorAll('[data-appr-pass]').forEach(b => b.addEventListener('click', () => doApprove([b.dataset.apprPass], 'pass')));
     container.querySelectorAll('[data-appr-reject]').forEach(b => b.addEventListener('click', () => doApprove([b.dataset.apprReject], 'reject')));
+
+    // 发起人操作：催办 / 撤回 / 修改重提 / 查看轨迹
+    container.querySelectorAll('[data-appr-remind]').forEach(b => b.addEventListener('click', () => {
+      const o = store().remindSampleOrderApprover(b.dataset.apprRemind);
+      renderSamples(rootEl);
+      if (o) toast(`已向审批人「${o.approver || '廖露露'}」发送催办提醒`);
+    }));
+    container.querySelectorAll('[data-appr-withdraw]').forEach(b => b.addEventListener('click', () => {
+      const id = b.dataset.apprWithdraw;
+      if (!confirm(`确定撤回申样单 ${id} 的审批申请吗？撤回后可修改重新提交。`)) return;
+      if (store().withdrawSampleOrder(id)) {
+        renderSamples(rootEl);
+        toast(`已撤回申样单 ${id}`);
+      }
+    }));
+    container.querySelectorAll('[data-appr-resubmit]').forEach(b => b.addEventListener('click', () => {
+      const o = allOrders.find(x => x.id === b.dataset.apprResubmit);
+      if (o) openResubmitApproveModal(rootEl, o);
+    }));
+    container.querySelectorAll('[data-appr-trail]').forEach(b => b.addEventListener('click', () => {
+      const o = allOrders.find(x => x.id === b.dataset.apprTrail);
+      if (o) openApprovalTrailModal(o);
+    }));
+  }
+
+  function openApprovalTrailModal(order) {
+    const history = Array.isArray(order.approvalHistory) && order.approvalHistory.length
+      ? order.approvalHistory
+      : [{ time: order.createdAt || '—', actor: order.createdBy || order.sender || '—', action: '发起申样', note: `指定审批人：${order.approver || '廖露露'}` }];
+    const isPending = order.status === '待审核';
+    const { body, close } = openModal(`审批流转轨迹 · ${order.id}`, `
+      <div class="crmv7-trail-wrap">
+        <div class="crmv7-trail-meta">
+          <div><span>申样达人</span><strong>${esc(order.creatorName)}</strong></div>
+          <div><span>发起人</span><strong>${esc(order.createdBy || order.sender || '—')}</strong></div>
+          <div><span>指定审批人</span><strong>${esc(order.approver || '廖露露')}</strong></div>
+          <div><span>当前状态</span><strong>${esc(order.status)}</strong></div>
+        </div>
+        <div class="crmv7-trail-timeline">
+          ${history.map((h, idx) => {
+            const isRej = h.action.includes('驳回');
+            const isOk = h.action.includes('通过');
+            const dotCls = isRej ? 'is-red' : (isOk ? 'is-green' : (idx === 0 ? 'is-brand' : 'is-amber'));
+            return `
+              <div class="crmv7-trail-node">
+                <span class="crmv7-trail-dot ${dotCls}"></span>
+                <div class="crmv7-trail-content">
+                  <div class="crmv7-trail-top">
+                    <strong>${esc(h.action)}</strong>
+                    <span class="crmv7-trail-actor">${esc(h.actor)}</span>
+                    <span class="crmv7-trail-time">${esc(h.time)}</span>
+                  </div>
+                  ${h.note ? `<div class="crmv7-trail-note">${esc(h.note)}</div>` : ''}
+                </div>
+              </div>
+            `;
+          }).join('')}
+          ${isPending ? `
+            <div class="crmv7-trail-node is-waiting">
+              <span class="crmv7-trail-dot is-pulse"></span>
+              <div class="crmv7-trail-content">
+                <div class="crmv7-trail-top">
+                  <strong>等待审批</strong>
+                  <span class="crmv7-trail-actor">${esc(order.approver || '廖露露')}</span>
+                  <span class="crmv7-trail-time">处理中</span>
+                </div>
+                <div class="crmv7-trail-note">审批通过后将自动流转至【样品管理 · 待发货】</div>
+              </div>
+            </div>
+          ` : ''}
+        </div>
+        <div style="display:flex;justify-content:flex-end;margin-top:14px">
+          <button type="button" class="crmi-btn crmi-btn-primary" data-close>知道了</button>
+        </div>
+      </div>
+    `, 540);
+    body.querySelector('[data-close]')?.addEventListener('click', close);
+  }
+
+  function openResubmitApproveModal(rootEl, order) {
+    const approvers = store().getApprovers ? store().getApprovers() : [
+      { name: '廖露露', role: '商务主管' },
+      { name: '李娅', role: '媒介组长' },
+      { name: '王钰冰', role: '媒介组长' }
+    ];
+    const firstItem = (order.items || [])[0] || { sku: '', spec: '', qty: 1 };
+    const { body, close } = openModal(`修改并重新提交审批 · ${order.id}`, `
+      <form id="crmv7ResubmitForm" class="crmv3-gift-form">
+        ${order.rejectReason ? `<div class="crmv7-rej-banner">上次驳回原因：${esc(order.rejectReason)}</div>` : ''}
+        <div style="display:grid;grid-template-columns:1.4fr 0.8fr 0.6fr;gap:10px">
+          <label><span>申请商品 *</span><input name="sku" value="${esc(firstItem.sku || '')}" required /></label>
+          <label><span>规格</span><input name="spec" value="${esc(firstItem.spec || '')}" /></label>
+          <label><span>数量</span><input type="number" min="1" name="qty" value="${num(firstItem.qty) || 1}" /></label>
+        </div>
+        <label><span>指定审批人 *</span>
+          <select name="approver">
+            ${approvers.map(a => `<option value="${esc(a.name)}" ${(order.approver || '廖露露') === a.name ? 'selected' : ''}>${esc(a.name)}（${esc(a.role)}）</option>`).join('')}
+          </select>
+        </label>
+        <label><span>补充备注 / 修改说明</span><textarea name="note" rows="2" placeholder="说明本次调整内容…">${esc(order.note || '')}</textarea></label>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px">
+          <button type="button" class="crmi-btn" data-cancel>取消</button>
+          <button type="submit" class="crmi-btn crmi-btn-primary">确认重新提交审批</button>
+        </div>
+      </form>
+    `, 540);
+    body.querySelector('[data-cancel]')?.addEventListener('click', close);
+    body.querySelector('#crmv7ResubmitForm')?.addEventListener('submit', e => {
+      e.preventDefault();
+      const fd = Object.fromEntries(new FormData(e.target).entries());
+      store().updateSampleOrder(order.id, { sku: fd.sku, spec: fd.spec, qty: fd.qty, note: fd.note });
+      store().resubmitSampleOrder(order.id, fd.approver);
+      close();
+      renderSamples(rootEl);
+      toast(`已重新提交申样单 ${order.id} 至「${fd.approver}」审批`);
+    });
   }
 
   // ---------- 子视图 4：退样管理 ----------
@@ -2113,119 +2341,100 @@
   // ==================== 样品管理弹窗与导出辅助 ====================
   function openPickSubCreatorsForSampleModal(draft, onDone) {
     if (!draft.subProjectId) { toast('请先选择所属子项目'); return; }
+    const sub = store().getSubProjectById(draft.subProjectId);
     const subRows = store().getCollabsBySubProject(draft.subProjectId) || [];
     const existingNames = new Set((draft.targets || []).map(t => t.creatorName));
-    const { body, close } = openModal('从本子项目选择合作达人', `
-      <div class="crmv3-gift-form">
-        <div style="max-height:320px;overflow-y:auto;border:1px solid #EEF1F6;border-radius:10px;padding:6px">
-          ${subRows.map(r => {
-            const added = existingNames.has(r.creatorName);
-            return `
-              <label style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;cursor:pointer;${added ? 'opacity:.55' : ''}">
-                <input type="checkbox" class="ap-sub-chk" value="${esc(r.id)}" ${added ? 'disabled checked' : ''} style="width:15px;height:15px;flex-shrink:0" />
-                <div style="flex:1;min-width:0">
-                  <div style="font-size:13px;font-weight:600;color:#111827">${esc(r.creatorName)} <span style="font-size:11px;font-weight:400;color:#8B95A5">· 负责人：${esc(r.sender || '—')}</span></div>
-                  <div style="font-size:11px;color:#6B7280;margin-top:2px">${added ? '已在本次申样列表中' : (r.recipientAddress ? `${r.recipientName || ''} ${r.recipientPhone || ''} ${r.recipientAddress}` : '暂无收货地址，选入后补充')}</div>
-                </div>
-              </label>
-            `;
-          }).join('') || '<div style="text-align:center;color:#9CA3AF;padding:24px">本子项目暂未添加合作达人</div>'}
-        </div>
-        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px">
-          <button type="button" class="crmi-btn" data-cancel>取消</button>
-          <button type="button" class="crmi-btn crmi-btn-primary" id="apSubOk">加入申样列表</button>
-        </div>
-      </div>
-    `, 540);
-    body.querySelector('[data-cancel]')?.addEventListener('click', close);
-    body.querySelector('#apSubOk')?.addEventListener('click', () => {
-      const ids = [...body.querySelectorAll('.ap-sub-chk:checked:not(:disabled)')].map(c => c.value);
-      if (!ids.length) { toast('请至少勾选 1 位达人'); return; }
-      const map = new Map(subRows.map(r => [r.id, r]));
-      ids.forEach(id => {
-        const r = map.get(id);
-        if (!r) return;
-        draft.targets.push({
-          creatorRecordId: r.creatorRecordId || '',
-          creatorName: r.creatorName,
-          track: r.track || '泛好物',
-          profileUrl: r.profileUrl || '',
-          recipientName: r.recipientName || r.creatorName,
-          recipientPhone: r.recipientPhone || '',
-          recipientAddress: r.recipientAddress || ''
-        });
-      });
-      close();
-      onDone();
-      toast(`已从本子项目添加 ${ids.length} 位达人`);
+    const items = subRows.map(r => {
+      const added = existingNames.has(r.creatorName);
+      const addrTxt = r.recipientAddress ? `${r.recipientName || ''} ${r.recipientPhone || ''} · ${r.recipientAddress}` : '暂无收货地址，选入后补充';
+      return {
+        id: r.id,
+        name: r.creatorName,
+        uid: r.creatorUid || '',
+        track: r.track || '泛好物',
+        contactStatus: r.sender ? `跟进：${r.sender}` : '',
+        inter: num(r.totalInteractions),
+        subtitle: addrTxt,
+        disabledType: added ? 'dup' : '',
+        disabledReason: added ? '已在申样单' : '',
+        raw: r
+      };
     });
-  }
 
-  function openPickPoolForSampleModal(draft, onDone) {
-    const records = bridge()?.getRecords?.() || [];
-    const existingNames = new Set((draft.targets || []).map(t => t.creatorName));
-    let kw = '';
-    const { body, close } = openModal('从达人库添加合作达人', '', 580);
-
-    const draw = () => {
-      const q = kw.trim().toLowerCase();
-      const list = records.filter(r => !q || `${r.creatorName} ${r.track} ${r.sender}`.toLowerCase().includes(q));
-      body.innerHTML = `
-        <div class="crmv3-gift-form">
-          <input type="search" id="apPoolKw" value="${esc(kw)}" placeholder="搜索达人昵称 / 赛道…" />
-          <div style="max-height:320px;overflow-y:auto;border:1px solid #EEF1F6;border-radius:10px;padding:6px">
-            ${list.map(r => {
-              const added = existingNames.has(r.creatorName);
-              return `
-                <label style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;cursor:pointer;${added ? 'opacity:.55' : ''}">
-                  <input type="checkbox" class="ap-pool-chk" value="${esc(r.id)}" ${added ? 'disabled checked' : ''} style="width:15px;height:15px;flex-shrink:0" />
-                  <div style="flex:1;min-width:0">
-                    <div style="font-size:13px;font-weight:600;color:#111827">${esc(r.creatorName)} <span style="font-size:11px;font-weight:400;color:#8B95A5">· ${esc(r.track || '泛好物')}</span></div>
-                    <div style="font-size:11px;color:#6B7280;margin-top:2px">总互动 ${fmt(r.totalInteractions)} · ${added ? '已在本次申样列表中' : '可勾选加入'}</div>
-                  </div>
-                </label>
-              `;
-            }).join('') || '<div style="text-align:center;color:#9CA3AF;padding:24px">达人库暂无匹配记录</div>'}
-          </div>
-          <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px">
-            <button type="button" class="crmi-btn" data-cancel>取消</button>
-            <button type="button" class="crmi-btn crmi-btn-primary" id="apPoolOk">加入申样列表</button>
-          </div>
-        </div>
-      `;
-      body.querySelector('#apPoolKw')?.addEventListener('input', e => {
-        kw = e.target.value;
-        const pos = e.target.selectionStart;
-        draw();
-        const inp = body.querySelector('#apPoolKw');
-        if (inp) { inp.focus(); try { inp.setSelectionRange(pos, pos); } catch {} }
-      });
-      body.querySelector('[data-cancel]')?.addEventListener('click', close);
-      body.querySelector('#apPoolOk')?.addEventListener('click', () => {
-        const pickedIds = [...body.querySelectorAll('.ap-pool-chk:checked:not(:disabled)')].map(c => c.value);
-        if (!pickedIds.length) { toast('请至少勾选 1 位达人'); return; }
-        const recMap = new Map(records.map(r => [r.id, r]));
-        const allCollabs = store().getAllCollabs();
-        pickedIds.forEach(id => {
-          const rec = recMap.get(id);
-          if (!rec) return;
-          const prev = allCollabs.find(c => c.creatorName === rec.creatorName && c.recipientAddress);
+    window.__crmV3?.openShuttleCreatorPicker({
+      title: '从本子项目选择合作达人',
+      badge: sub?.name || '',
+      items,
+      confirmText: '加入申样列表',
+      showOwnerAssign: false,
+      emptyPoolText: '本子项目暂未添加合作达人',
+      onConfirm: ({ items: picked, close }) => {
+        picked.forEach(({ raw: r }) => {
+          if (!r) return;
           draft.targets.push({
-            creatorRecordId: rec.id,
-            creatorName: rec.creatorName,
-            track: rec.track || '泛好物',
-            profileUrl: rec.profileUrl || '',
-            recipientName: prev?.recipientName || rec.creatorName,
-            recipientPhone: prev?.recipientPhone || '',
-            recipientAddress: prev?.recipientAddress || ''
+            creatorRecordId: r.creatorRecordId || '',
+            creatorName: r.creatorName,
+            track: r.track || '泛好物',
+            profileUrl: r.profileUrl || '',
+            recipientName: r.recipientName || r.creatorName,
+            recipientPhone: r.recipientPhone || '',
+            recipientAddress: r.recipientAddress || ''
           });
         });
         close();
         onDone();
-        toast(`已添加 ${pickedIds.length} 位达人至本次申样`);
-      });
-    };
-    draw();
+        toast(`已从本子项目添加 ${picked.length} 位达人`);
+      }
+    });
+  }
+
+  function openPickPoolForSampleModal(draft, onDone) {
+    const poolList = store().getCreatorPoolList ? store().getCreatorPoolList() : [];
+    const existingNames = new Set((draft.targets || []).map(t => t.creatorName));
+    const allCollabs = store().getAllCollabs();
+    const items = poolList.map(p => {
+      const added = existingNames.has(p.creatorName);
+      const isBlack = p.contactStatus === '黑名单';
+      return {
+        id: p.id,
+        name: p.creatorName,
+        uid: p.uid || '',
+        track: (p.tags && p.tags[0]) || '泛好物',
+        contactStatus: p.contactStatus || '',
+        inter: num(p.ai?.avgInter || p.ai?.maxInter || 0),
+        subtitle: p.address ? `收货地址：${p.address}` : '暂未维护收货地址，选入后可补充',
+        disabledType: isBlack ? 'block' : (added ? 'dup' : ''),
+        disabledReason: isBlack ? '黑名单' : (added ? '已在申样单' : ''),
+        raw: p
+      };
+    });
+
+    window.__crmV3?.openShuttleCreatorPicker({
+      title: '从达人库选择申样达人',
+      badge: '独立申样',
+      items,
+      confirmText: '加入申样列表',
+      showOwnerAssign: false,
+      emptyPoolText: '达人库暂无匹配达人',
+      onConfirm: ({ items: picked, close }) => {
+        picked.forEach(({ raw: p }) => {
+          if (!p) return;
+          const prev = allCollabs.find(c => c.creatorName === p.creatorName && c.recipientAddress);
+          draft.targets.push({
+            creatorRecordId: p.id,
+            creatorName: p.creatorName,
+            track: (p.tags && p.tags[0]) || '泛好物',
+            profileUrl: p.profileUrl || '',
+            recipientName: prev?.recipientName || p.creatorName,
+            recipientPhone: p.phone || prev?.recipientPhone || '',
+            recipientAddress: p.address || prev?.recipientAddress || ''
+          });
+        });
+        close();
+        onDone();
+        toast(`已添加 ${picked.length} 位达人至本次申样`);
+      }
+    });
   }
 
   function openWechatAddrParseModal(target, onDone) {
@@ -2694,78 +2903,133 @@
   }
 
   function openCreatorFollowupDrawer(rootEl, creator) {
-    document.getElementById('crmv6FollowupMask')?.remove();
-    const mask = document.createElement('div');
-    mask.id = 'crmv6FollowupMask';
-    mask.className = 'crmv6-drawer-mask';
+    const ownerPool = ['李娅', '王钰冰', '周湘', '廖露露', '洪樱瑞', '吴婷婷', '李艳玲'];
+    const quickPhrases = ['已发产品手卡', '已加微信沟通', '待确认收货地址', '档期已锁定'];
+    const statusCls = st => ({
+      '已建联': 'crmi-t-green',
+      '建联中': 'crmi-t-brand',
+      '未建联': 'crmi-t-gray',
+      '暂不合作': 'crmi-t-amber',
+      '黑名单': 'crmi-t-red'
+    }[st] || 'crmi-t-gray');
+    const avPalette = [
+      'linear-gradient(135deg,#6366F1,#8B5CF6)',
+      'linear-gradient(135deg,#EC4899,#F43F5E)',
+      'linear-gradient(135deg,#0EA5E9,#2563EB)',
+      'linear-gradient(135deg,#10B981,#059669)',
+      'linear-gradient(135deg,#F59E0B,#EA580C)'
+    ];
+    const avBgOf = name => {
+      let h = 0;
+      const s = String(name || '达');
+      for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 997;
+      return avPalette[h % avPalette.length];
+    };
+
+    const { body, mask, close } = openModal('', '', 640);
+    // 隐藏默认简单标题栏，使用定制高颜值居中弹窗头部
+    const headEl = mask.querySelector('.crmv4-modal-head');
+    if (headEl) headEl.style.display = 'none';
 
     const draw = () => {
       const latest = store().getCreatorPoolList().find(x => x.id === creator.id) || creator;
       const list = latest.followups || [];
-      mask.innerHTML = `
-        <div class="crmv6-drawer-panel">
-          <div class="crmv6-drawer-head">
-            <div>
-              <h3>跟进记录 · ${esc(latest.creatorName)}</h3>
-              <div style="font-size:12px;color:#8B95A5;margin-top:2px">抖音号 ${esc(latest.douyinNo)} · 当前状态：<b>${esc(latest.contactStatus)}</b></div>
-            </div>
-            <button type="button" class="crmi-ai-icon-btn" id="fuCloseBtn" aria-label="关闭">✕</button>
-          </div>
-          <div class="crmv6-drawer-body">
-            <form id="crmv6FuForm" class="crmv3-gift-form" style="background:#F8FAFC;border:1px solid #EEF1F6;border-radius:12px;padding:14px;margin-bottom:18px">
-              <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
-                <label><span>跟进方式</span>
-                  <select name="type">
-                    <option value="微信跟进">微信跟进</option>
-                    <option value="抖音私信">抖音私信</option>
-                    <option value="电话沟通">电话沟通</option>
-                    <option value="确认建联">确认建联</option>
-                  </select>
-                </label>
-                <label><span>更新建联状态</span>
-                  <select name="contactStatus">
-                    ${['未建联', '建联中', '已建联', '暂不合作', '黑名单'].map(s => `<option value="${s}" ${latest.contactStatus === s ? 'selected' : ''}>${s}</option>`).join('')}
-                  </select>
-                </label>
-                <label><span>跟进人</span><input name="owner" value="${esc(latest.sender || '李娅')}" /></label>
-              </div>
-              <label><span>跟进内容 *</span><textarea name="content" rows="2" required placeholder="记录本次沟通重点、档期意愿、寄样地址确认情况…"></textarea></label>
-              <div style="display:flex;justify-content:flex-end">
-                <button type="submit" class="crmi-btn crmi-btn-sm crmi-btn-primary">保存跟进记录</button>
-              </div>
-            </form>
+      const curOwner = latest.sender || '李娅';
+      const owners = [...new Set([curOwner, ...ownerPool].filter(Boolean))];
 
-            <div class="crmv6-timeline">
-              ${list.map(it => `
-                <div class="crmv6-tl-item">
-                  <div class="crmv6-tl-dot"></div>
-                  <div class="crmv6-tl-card">
-                    <div class="crmv6-tl-top">
-                      <span class="crmi-tag crmi-t-brand">${esc(it.type || '跟进')}</span>
-                      <span style="font-size:12px;font-weight:600;color:#374151">${esc(it.owner)}</span>
-                      <span style="font-size:11.5px;color:#9CA3AF;margin-left:auto">${esc(it.time)}</span>
-                    </div>
-                    <div class="crmv6-tl-content">${esc(it.content)}</div>
-                  </div>
+      body.innerHTML = `
+        <div class="crmv7-fu-wrap">
+          <!-- 弹窗顶部：达人头像 + 昵称 + 抖音号 + 状态 + 关闭 -->
+          <div class="crmv7-fu-head">
+            <div class="crmv7-fu-profile">
+              <span class="crmv7-fu-av" style="background:${avBgOf(latest.creatorName)}">${esc(String(latest.creatorName || '达').slice(0, 1))}</span>
+              <div class="crmv7-fu-meta">
+                <div class="crmv7-fu-title-row">
+                  <h3>${esc(latest.creatorName)}</h3>
+                  <span class="crmi-tag ${statusCls(latest.contactStatus)}">${esc(latest.contactStatus || '未建联')}</span>
                 </div>
-              `).join('') || '<div style="text-align:center;color:#9CA3AF;padding:28px;font-size:12.5px">暂无历史跟进记录，请在上方新增第一条</div>'}
+                <div class="crmv7-fu-sub">
+                  <span>抖音号：${esc(latest.douyinNo || '—')}</span>
+                  ${latest.uid ? `<span>· UID：${esc(latest.uid)}</span>` : ''}
+                </div>
+              </div>
             </div>
+            <button type="button" class="crmv3-icon-close" id="fuCloseBtn" aria-label="关闭">✕</button>
+          </div>
+
+          <!-- 极简一体式跟进输入盒（去掉跟进方式/更新建联状态） -->
+          <form id="crmv6FuForm" class="crmv7-fu-composer">
+            <textarea name="content" id="crmv7FuTextarea" rows="3" required placeholder="记录本次沟通重点、档期意愿、寄样地址确认情况…"></textarea>
+            <div class="crmv7-fu-quick-row">
+              ${quickPhrases.map(p => `<button type="button" class="crmv7-fu-chip" data-fu-chip="${esc(p)}">+ ${esc(p)}</button>`).join('')}
+            </div>
+            <div class="crmv7-fu-cbar">
+              <label class="crmv7-fu-owner">
+                <span>跟进人</span>
+                <select name="owner">
+                  ${owners.map(o => `<option value="${esc(o)}" ${o === curOwner ? 'selected' : ''}>${esc(o)}</option>`).join('')}
+                </select>
+              </label>
+              <button type="submit" class="crmi-btn crmi-btn-sm crmi-btn-primary">保存跟进记录</button>
+            </div>
+          </form>
+
+          <!-- 历史跟进时间轴 -->
+          <div class="crmv7-fu-sec-title">
+            <span>历史跟进</span>
+            <b>${list.length} 条</b>
+          </div>
+          <div class="crmv7-fu-list">
+            ${list.length ? list.map((it, idx) => `
+              <div class="crmv7-fu-item ${idx === 0 ? 'is-latest' : ''}">
+                <span class="crmv7-fu-dot"></span>
+                <div class="crmv7-fu-card">
+                  <div class="crmv7-fu-card-top">
+                    <span class="crmv7-fu-mini-av" style="background:${avBgOf(it.owner)}">${esc(String(it.owner || '跟').slice(0, 1))}</span>
+                    <strong class="crmv7-fu-card-owner">${esc(it.owner || '—')}</strong>
+                    <span class="crmv7-fu-card-time">${esc(it.time || '')}</span>
+                  </div>
+                  <div class="crmv7-fu-card-txt">${esc(it.content)}</div>
+                </div>
+              </div>
+            `).join('') : `
+              <div class="crmv7-fu-empty">
+                <p>暂无历史跟进记录</p>
+                <small>在上方输入沟通内容，即可沉淀该达人的完整建联档案</small>
+              </div>
+            `}
           </div>
         </div>
       `;
-      mask.querySelector('#fuCloseBtn')?.addEventListener('click', () => mask.remove());
-      mask.querySelector('#crmv6FuForm')?.addEventListener('submit', e => {
+
+      body.querySelector('#fuCloseBtn')?.addEventListener('click', close);
+      const ta = body.querySelector('#crmv7FuTextarea');
+      body.querySelectorAll('[data-fu-chip]').forEach(btn => btn.addEventListener('click', () => {
+        if (!ta) return;
+        const phrase = btn.dataset.fuChip;
+        ta.value = ta.value.trim() ? `${ta.value.trim()}，${phrase}` : phrase;
+        ta.focus();
+      }));
+      ta?.addEventListener('keydown', e => {
+        if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+          e.preventDefault();
+          body.querySelector('#crmv6FuForm')?.requestSubmit();
+        }
+      });
+      body.querySelector('#crmv6FuForm')?.addEventListener('submit', e => {
         e.preventDefault();
         const fd = Object.fromEntries(new FormData(e.target).entries());
-        store().addCreatorFollowup(creator.id, fd);
+        if (!String(fd.content || '').trim()) return;
+        store().addCreatorFollowup(creator.id, {
+          owner: fd.owner || curOwner,
+          type: '跟进记录',
+          content: fd.content.trim()
+        });
         draw();
         renderCreatorPool(rootEl);
         toast('跟进记录已保存');
       });
     };
-
-    mask.addEventListener('click', e => { if (e.target === mask) mask.remove(); });
-    document.body.appendChild(mask);
     draw();
   }
 
