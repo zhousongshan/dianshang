@@ -382,13 +382,6 @@
     </div>
 
     <div class="vs-banner">
-      <div class="vs-banner-top">
-        <div>
-          <h3>为什么说超韧 AI 已经打出绝对战斗力？</h3>
-          <div class="vs-banner-note">客观背景：传统素材池经年累月沉淀且覆盖全公司所有品类；超韧 AI 仅上线不到 4 个月、且仅覆盖部分可 AI 化品类，却以极小素材条数在千川算法赛马中全面领先。</div>
-        </div>
-        <span class="vs-pill" id="vs-pill-label">上周实测 · 新素材同台赛马全面反超</span>
-      </div>
       <div class="vs-hero-grid" id="vs-hero-grid"></div>
     </div>
 
@@ -918,10 +911,6 @@ function renderVsSection() {
   const all = ds.bi.all;
   const nw = ds.bi.new;
   const isW7 = currentWindow === "w7";
-
-  document.getElementById("vs-pill-label").textContent = isW7
-    ? "上周实测 · 新素材同台赛马视频/图片双双反超"
-    : "近30天实测 · 新建视频 ROI 高出传统 +0.81";
 
   document.getElementById("vs-hero-grid").innerHTML = `
     <div class="vs-stat">
