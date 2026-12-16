@@ -153,7 +153,7 @@
       if (acc.role === 'admin') {
         cnt = orders.filter(o => o.status === '待审核').length;
       } else if (acc.role === 'approver') {
-        cnt = orders.filter(o => o.status === '待审核' && (o.approver || '廖露露') === acc.name).length;
+        cnt = orders.filter(o => o.status === '待审核' && window.CRMStore.assignedTo(o, acc)).length;
       } else {
         cnt = 0; // 普通商务无审批权，不显示待审批红点
       }

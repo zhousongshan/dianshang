@@ -6,7 +6,7 @@
   <title>超韧AI - 静态前端演示</title>
   <link rel="stylesheet" href="./video-tools.css?v=ceed74cc23bd" />
   <link rel="stylesheet" href="./platform-preview.css?v=53c77217cab5" />
-  <link rel="stylesheet" href="./crm-intelligence.css?v=20261211f" />
+  <link rel="stylesheet" href="./crm-intelligence.css?v=20261216j" />
   <link rel="stylesheet" href="./template-lineage.css?v=20261201e" />
   <link rel="stylesheet" href="./qianchuan-auto-delivery.css?v=20261207f" />
   <style>
@@ -21368,6 +21368,12 @@
       return Boolean(user && user.status === "enabled" && ["admin", "superadmin"].includes(user.role));
     }
 
+    window.getCrmUserDirectory = () => mockUsers.filter(u => u.status === "enabled").map(u => ({
+      id: u.id, name: u.name, tail: String(u.mobile || "").slice(-4),
+      roleLabel: userRoleMeta[u.role]?.label || "用户",
+      role: isReviewSupervisor(u) ? "approver" : "staff"
+    }));
+
     function reviewSupervisorOptions(excludedId = "") {
       return mockUsers
         .filter(user => user.id !== excludedId && isReviewSupervisor(user))
@@ -22227,7 +22233,7 @@
   <script src="./video-tools.js?v=b40e688b605c"></script>
   <script src="./image-tools.js?v=f8055344a2eb"></script>
   <script src="./china-address-data.js?v=e5828afb7de8"></script>
-  <script src="./creator-address.js?v=4bb88ccb1d44"></script>
+  <script src="./creator-address.js?v=20261216d"></script>
   <script src="./vendor/sheetjs/xlsx.full.min.js?v=cc015130aa85"></script>
   <script src="./creator-import.js?v=6da3e4d1490c"></script>
   <script src="./creator-analysis.js?v=2f9e8ec7b289"></script>
@@ -22235,10 +22241,10 @@
   <script src="./creator-management.js?v=b940c4f5fd6c"></script>
   <script src="./platform-preview.js?v=20261210zt"></script>
   <script src="./crm-prod-seed.js?v=20261209x"></script>
-  <script src="./crm-store.js?v=20261211c"></script>
-  <script src="./crm-v3-modules.js?v=20261211a"></script>
-  <script src="./crm-ops-modules.js?v=20261211g"></script>
-  <script src="./crm-intelligence.js?v=20261211h"></script>
+  <script src="./crm-store.js?v=20261216f"></script>
+  <script src="./crm-v3-modules.js?v=20261216j"></script>
+  <script src="./crm-ops-modules.js?v=20261216k"></script>
+  <script src="./crm-intelligence.js?v=20261216e"></script>
   <script src="./performance-core.js?v=4f54ad48df0b"></script>
   <script src="./performance-demo.js?v=b428bc987d38"></script>
   <script src="./data/performance-snapshots.js?v=3b61e34ab20a"></script>

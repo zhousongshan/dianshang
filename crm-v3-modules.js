@@ -107,19 +107,42 @@
   }
 
   // ---------- Level 1：大项目卡片总览 ----------
+  const projectQueries = new Map();
+  function projectSearchBox(key, placeholder) {
+    return `<label class="crm-project-search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+      <input type="search" aria-label="${placeholder}" placeholder="${placeholder}" value="${esc(projectQueries.get(key) || '')}">
+    </label>`;
+  }
+  function bindProjectSearch(el, key, rows, selector) {
+    const input = el.querySelector('.crm-project-search input');
+    const nodes = [...el.querySelectorAll(selector)];
+    const index = rows.map(r => [r.brand, r.name, r.briefNote].join(' ').toLowerCase());
+    const empty = el.querySelector('[data-search-empty]');
+    const filter = () => {
+      const query = input.value.trim().toLowerCase();
+      projectQueries.set(key, input.value);
+      let hits = 0;
+      nodes.forEach((node,i) => {
+        node.hidden = !index[i].includes(query);
+        if (!node.hidden) hits++;
+      });
+      empty.hidden = !rows.length || hits > 0;
+    };
+    input.addEventListener('input',filter);
+    filter();
+  }
+
   function renderProjectCards(el) {
     const allProjects = store().getProjects();
     const allBrands = [...new Set(allProjects.map(p => p.brand).filter(Boolean))];
     const shown = ui.brandFilter ? allProjects.filter(p => p.brand === ui.brandFilter) : allProjects;
 
     el.innerHTML = `
-      <div class="crmi-head">
-        <div>
-          <h1>项目管理</h1>
-        </div>
-        <div class="crmi-actions">
-          <button type="button" class="crmi-btn crmi-btn-primary" id="crmv5BtnNewProj">+ 新建项目</button>
-        </div>
+      <div class="crmi-head crm-project-toolbar">
+        <h1>项目管理</h1>
+        ${projectSearchBox('projects','搜索项目名称、品牌或简介')}
+        <button type="button" class="crmi-btn crmi-btn-primary" id="crmv5BtnNewProj">+ 新建项目</button>
       </div>
 
       <div class="crmv3-brand-strip">
@@ -195,9 +218,11 @@
             </article>
           `;
         }).join('') || '<div class="crmi-card" style="grid-column:1/-1;text-align:center;color:#9CA3AF;padding:44px">暂无项目，点击右上角「+ 新建项目」创建</div>'}
+        <div class="crmi-card crm-query-empty" data-search-empty hidden>没有匹配的项目，请更换关键词或品牌</div>
       </div>
     `;
 
+    bindProjectSearch(el, 'projects', shown, 'article[data-open-proj]');
     el.querySelectorAll('[data-pbrand]').forEach(b => b.addEventListener('click', () => {
       ui.brandFilter = b.dataset.pbrand;
       renderProjectCards(el);
@@ -257,12 +282,10 @@
 
       <!-- 子项目汇总数据表 + 入口卡片 -->
       <div class="crmi-card">
-        <div class="crmi-card-head">
-          <div>
-            <div class="crmi-card-title">子项目列表与交付总览（${subs.length}）</div>
-            <div class="crmi-card-desc">点击任意子项目进入做月规划、甘特图排期、日常规划以及从达人库加入达人</div>
-          </div>
-          <button type="button" class="crmi-btn crmi-btn-sm crmi-btn-primary" id="crmv5BtnNewSub2">+ 新建子项目</button>
+        <div class="crmi-card-head crm-project-toolbar">
+          <div class="crmi-card-title" title="点击子项目可查看月规划、甘特图和日常规划，或添加合作达人">子项目列表与交付总览</div>
+          ${projectSearchBox(proj.id,'搜索子项目名称或简介')}
+          <button type="button" class="crmi-btn crmi-btn-primary" id="crmv5BtnNewSub2">+ 新建子项目</button>
         </div>
 
         <div class="crmi-table-wrap">
@@ -291,12 +314,14 @@
                   </tr>
                 `;
               }).join('') || '<tr><td colspan="5" style="text-align:center;color:#9CA3AF;padding:36px">当前项目下暂无子项目，点击右上角「+ 新建子项目」开始拆解</td></tr>'}
+              <tr data-search-empty hidden><td colspan="5" class="crm-query-empty">没有匹配的子项目，请更换关键词</td></tr>
             </tbody>
           </table>
         </div>
       </div>
     `;
 
+    bindProjectSearch(el, proj.id, subs, 'tr[data-open-sub]');
     el.querySelector('#crmv5BackCards')?.addEventListener('click', () => {
       ui.activeProjectId = null;
       renderCampaigns(el);

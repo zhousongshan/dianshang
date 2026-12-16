@@ -27,7 +27,7 @@
     return {codes,detail:cleanPrefix(remaining)};
   }
 
-  function mount(container,{value='',parts=null}={}){
+  function mount(container,{value='',parts=null,autoDetect=false}={}){
     const original=text(value),savedCodes=levels.map(level=>text(parts?.[`${level.key}Code`]));
     let restored=null,siblings=provinces;
     if(savedCodes[0]){
@@ -87,6 +87,43 @@
       if(index<3)manualInput.value='';
       sync(codes);
     }));
+
+    if(autoDetect){
+      detail.placeholder='粘贴完整地址自动识别，或选好地区后填写门牌、楼栋和房间号';
+      hint.setAttribute('role','status');
+      const report=message=>{hint.textContent=message;hint.hidden=false;};
+      const detect=()=>{
+        const raw=detail.value.trim();
+        if(!raw)return;
+        const value=raw.replace(/^(?:收货地址|详细地址|地址)\s*[:：]\s*/,'');
+        let match=inferLegacy(value);
+        // 省份省略时只补全唯一匹配的城市，避免同名地区误填。
+        if(!match){
+          const candidates=provinces.filter(p=>p.children?.some(c=>c.name && value.startsWith(c.name)));
+          if(candidates.length===1)match=inferLegacy(candidates[0].name+value);
+        }
+        if(!match){
+          if(provinces.some(p=>value.startsWith(p.name)) || /^[^，,\s]{2,8}市[^，,\s]{1,8}[区县]/.test(value))sync([]);
+          report('未识别到完整地区，请核对地址或手动选择。');
+          return;
+        }
+        sync(match.codes);
+        manualInput.value='';
+        detail.value=match.detail;
+        report('已识别到'+(match.codes.length===4?'街道或乡镇':'区县')+'，请核对地区和门牌号。');
+      };
+      detail.addEventListener('input',e=>{
+        hint.hidden=true;
+        if(e.inputType==='insertFromPaste')detect();
+      });
+      grid.addEventListener('change',()=>{hint.hidden=true;});
+      detailLabel.textContent='详细地址';
+      const detectBtn=document.createElement('button');
+      detectBtn.type='button';detectBtn.className='crmv6-add-link';detectBtn.textContent='识别地址';
+      detectBtn.addEventListener('click',()=>{detect();detail.focus();});
+      const bar=document.createElement('div');bar.className='cp-detail-bar';
+      detailLabel.before(bar);bar.append(detailLabel,detectBtn);
+    }
 
     return {
       read(){

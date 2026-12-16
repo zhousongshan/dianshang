@@ -29,15 +29,24 @@
   let currentAccountId = (() => {
     try {
       const saved = localStorage.getItem(KEY_DEMO_ACCOUNT);
-      return DEMO_ACCOUNTS.some(a => a.id === saved) ? saved : DEMO_ACCOUNTS[0].id;
+      return getDemoAccounts().some(a => a.id === saved) ? saved : DEMO_ACCOUNTS[0].id;
     } catch { return DEMO_ACCOUNTS[0].id; }
   })();
-  function getDemoAccounts() { return DEMO_ACCOUNTS; }
+  function getDemoAccounts() {
+    return [...DEMO_ACCOUNTS, ...(window.getCrmUserDirectory?.() || [])];
+  }
+  function resolvePerson(name, id, review = false) {
+    const candidates = getDemoAccounts().filter(a => a.name === name && (!review || a.role === 'approver'));
+    return candidates.find(a => a.id === id)?.id || (candidates.length === 1 ? candidates[0].id : '');
+  }
+  function assignedTo(order, account) {
+    return order.approverId === undefined ? (order.approver || '廖露露') === account.name : order.approverId === account.id;
+  }
   function getCurrentAccount() {
-    return DEMO_ACCOUNTS.find(a => a.id === currentAccountId) || DEMO_ACCOUNTS[0];
+    return getDemoAccounts().find(a => a.id === currentAccountId) || DEMO_ACCOUNTS[0];
   }
   function setCurrentAccount(id) {
-    if (!DEMO_ACCOUNTS.some(a => a.id === id)) return getCurrentAccount();
+    if (!getDemoAccounts().some(a => a.id === id)) return getCurrentAccount();
     currentAccountId = id;
     try { localStorage.setItem(KEY_DEMO_ACCOUNT, id); } catch {}
     emit('setCurrentAccount');
@@ -2208,8 +2217,9 @@
   function getSampleOrderLinkedCollab(order) {
     if (!order) return null;
     const all = getAllCollabs();
-    return all.find(c => (order.collabId && c.id === order.collabId)
-      || (c.subProjectId === order.subProjectId && norm(c.creatorName) === norm(order.creatorName))) || null;
+    if (order.collabId) return all.find(c => c.id === order.collabId) || null;
+    if (!order.subProjectId) return null;
+    return all.find(c => c.subProjectId === order.subProjectId && norm(c.creatorName) === norm(order.creatorName)) || null;
   }
 
   function syncSampleOrderToCollab(order) {
@@ -2221,7 +2231,7 @@
     const recInfo = [order.recipientName, order.recipientPhone, order.recipientAddress].filter(Boolean).join(' · ');
 
     let row = order.collabId ? collabs.find(c => c.id === order.collabId) : null;
-    if (!row) {
+    if (!row && order.subProjectId) {
       row = collabs.find(c => c.subProjectId === order.subProjectId && norm(c.creatorName) === norm(order.creatorName));
     }
     if (!row) {
@@ -2278,73 +2288,85 @@
   function createSampleOrdersBatch(payload) {
     const targets = Array.isArray(payload.targets) ? payload.targets : [];
     const items = (Array.isArray(payload.items) ? payload.items : []).filter(it => String(it.sku || '').trim());
-    const totalAmount = Number(items.reduce((s, it) => s + (num(it.qty) || 1) * (num(it.unitPrice) || 0), 0).toFixed(2));
-    const feeCost = num(payload.feeCost);
-    const otherCost = num(payload.otherCost);
-    const isDraft = Boolean(payload.isDraft);
-    const needApproval = !isDraft && (payload.approvalMode === 'approve' || (payload.approvalMode !== 'direct' && (feeCost > 0 || totalAmount >= 150)));
-    const status = isDraft ? '草稿' : (needApproval ? '待审核' : '待发货');
-    const nowStr = `${todayIso()} ${nowStamp().slice(6)}`;
     const created = [];
+    const usedIds = new Set(sampleOrders.map(o => o.id));
+    const prefix = 'SY' + todayIso().replace(/-/g, '');
+    let serial = sampleOrders.length + 21;
+    const batches = payload.splitItems ? items.map(item => [item]) : [items];
+    for (const batch of batches) {
+      const sender = batch[0]?.sender?.trim() || payload.sender?.trim() || getCurrentAccount().name;
+      const approver = batch[0]?.approver?.trim() || payload.approver?.trim() || '廖露露';
+      const totalAmount = Number(batch.reduce((s, it) => s + (num(it.qty) || 1) * (num(it.unitPrice) || 0), 0).toFixed(2));
+      const feeCost = num(payload.feeCost);
+      const otherCost = num(payload.otherCost);
+      const isDraft = Boolean(payload.isDraft);
+      const needApproval = !isDraft && (payload.approvalMode === 'approve' || (payload.approvalMode !== 'direct' && (feeCost > 0 || totalAmount >= 150)));
+      const status = isDraft ? '草稿' : (needApproval ? '待审核' : '待发货');
+      const nowStr = `${todayIso()} ${nowStamp().slice(6)}`;
 
-    targets.forEach((t, idx) => {
-      const id = `SY${todayIso().replace(/-/g, '')}${String((sampleOrders.length + idx + 11) % 90 + 10)}`;
-      const order = {
-        id,
-        projectId: payload.projectId,
-        subProjectId: payload.subProjectId,
-        collabId: t.collabId || '',
-        creatorRecordId: t.creatorRecordId || '',
-        creatorName: t.creatorName,
-        creatorUid: t.creatorUid || DEFAULT_UID_MAP[t.creatorName] || makePseudoUid(t.creatorName),
-        profileUrl: t.profileUrl || '',
-        track: t.track || '泛好物分享',
-        recipientName: t.recipientName || '',
-        recipientPhone: t.recipientPhone || '',
-        recipientAddress: t.recipientAddress || '',
-        items: items.map(it => ({
-          sku: String(it.sku).trim(),
-          spec: String(it.spec || '默认规格').trim(),
-          qty: Math.max(1, num(it.qty) || 1),
-          merchantCode: String(it.merchantCode || '').trim(),
-          unitPrice: num(it.unitPrice)
-        })),
-        totalAmount,
-        coopMode: payload.coopMode || '短视频',
-        contentType: payload.contentType || (payload.coopMode === '图文' ? '种草-图文' : (payload.coopMode === '直播' ? '带货-直播' : '种草-视频')),
-        category: String(payload.category || DEFAULT_CAT_MAP[payload.projectId] || 'miniso-毛绒').trim(),
-        barcode69: String(payload.barcode69 || makeMockBarcode(items[0]?.sku)).trim(),
-        feedbackText: '',
-        feedbackImages: [],
-        feeCost,
-        otherCost,
-        note: String(payload.note || '').trim(),
-        voucherName: payload.voucherName || '',
-        voucherDataUrl: payload.voucherDataUrl || '',
-        status,
-        rejectReason: '',
-        carrier: '',
-        trackingNo: '',
-        shippedAt: '',
-        signedAt: '',
-        sender: payload.sender || getCurrentAccount().name || '李娅',
-        createdBy: payload.createdBy || getCurrentAccount().name || payload.sender || '廖露露',
-        approver: status === '待审核' ? String(payload.approver || '廖露露').trim() : '自动免审',
-        createdAt: nowStr,
-        approvedBy: status === '待发货' ? '自动免审' : '',
-        approvedAt: status === '待发货' ? nowStr : '',
-        approvalHistory: status === '待审核'
-          ? [{ time: nowStr, actor: payload.createdBy || getCurrentAccount().name || payload.sender || '廖露露', action: '发起申样', note: `指定审批人：${String(payload.approver || '廖露露').trim()}` }]
-          : [
-              { time: nowStr, actor: payload.createdBy || getCurrentAccount().name || payload.sender || '廖露露', action: '发起申样', note: '选择免审直达待发货' },
-              { time: nowStr, actor: '系统免审', action: '免审通过', note: '已流转至【样品管理 · 待发货】' }
-            ]
-      };
-      sampleOrders.unshift(order);
-      if (!isDraft) syncSampleOrderToCollab(order);
-      created.push(order);
-    });
+      targets.forEach(t => {
+        while (usedIds.has(prefix + serial)) serial++;
+        const id = prefix + serial++;
+        usedIds.add(id);
+        const order = {
+          id,
+          projectId: payload.projectId,
+          subProjectId: payload.subProjectId,
+          collabId: t.collabId || '',
+          creatorRecordId: t.creatorRecordId || '',
+          creatorName: t.creatorName,
+          creatorUid: t.creatorUid || DEFAULT_UID_MAP[t.creatorName] || makePseudoUid(t.creatorName),
+          profileUrl: t.profileUrl || '',
+          track: t.track || '泛好物分享',
+          recipientName: t.recipientName || '',
+          recipientPhone: t.recipientPhone || '',
+          recipientAddress: t.recipientAddress || '',
+          items: batch.map(it => ({
+            sku: String(it.sku).trim(),
+            spec: String(it.spec || '默认规格').trim(),
+            qty: Math.max(1, num(it.qty) || 1),
+            merchantCode: String(it.merchantCode || '').trim(),
+            unitPrice: num(it.unitPrice)
+          })),
+          totalAmount,
+          coopMode: payload.coopMode || '短视频',
+          contentType: payload.contentType || (payload.coopMode === '图文' ? '种草-图文' : (payload.coopMode === '直播' ? '带货-直播' : '种草-视频')),
+          category: String(payload.category || DEFAULT_CAT_MAP[payload.projectId] || 'miniso-毛绒').trim(),
+          barcode69: String(payload.barcode69 || makeMockBarcode(batch[0]?.sku)).trim(),
+          feedbackText: '',
+          feedbackImages: [],
+          feeCost,
+          otherCost,
+          note: String(payload.note || '').trim(),
+          voucherName: payload.voucherName || '',
+          voucherDataUrl: payload.voucherDataUrl || '',
+          status,
+          rejectReason: '',
+          carrier: '',
+          trackingNo: '',
+          shippedAt: '',
+          signedAt: '',
+          sender,
+          senderId: resolvePerson(sender, batch[0]?.senderId || payload.senderId),
+          approverId: needApproval ? resolvePerson(approver, batch[0]?.approverId || payload.approverId, true) : '',
+          createdBy: payload.createdBy || getCurrentAccount().name || sender || '廖露露',
+          approver: status === '待审核' ? String(approver).trim() : '自动免审',
+          createdAt: nowStr,
+          approvedBy: status === '待发货' ? '自动免审' : '',
+          approvedAt: status === '待发货' ? nowStr : '',
+          approvalHistory: status === '待审核'
+            ? [{ time: nowStr, actor: payload.createdBy || getCurrentAccount().name || sender || '廖露露', action: '发起申样', note: `指定审批人：${String(approver).trim()}` }]
+            : [
+                { time: nowStr, actor: payload.createdBy || getCurrentAccount().name || sender || '廖露露', action: '发起申样', note: '选择免审直达待发货' },
+                { time: nowStr, actor: '系统免审', action: '免审通过', note: '已流转至【样品管理 · 待发货】' }
+              ]
+        };
+        sampleOrders.unshift(order);
+        if (!isDraft) syncSampleOrderToCollab(order);
+        created.push(order);
+      });
 
+    }
     saveJson(KEY_SAMPLE_ORDERS, sampleOrders);
     emit('createSampleOrder');
     return created;
@@ -2415,11 +2437,12 @@
     return o;
   }
 
-  function resubmitSampleOrder(orderId, approverOverride) {
+  function resubmitSampleOrder(orderId, approverOverride, approverId) {
     const o = sampleOrders.find(x => x.id === orderId);
     if (!o || !['已驳回', '已撤回', '草稿'].includes(o.status)) return false;
     const nowStr = `${todayIso()} ${nowStamp().slice(6)}`;
     if (approverOverride) o.approver = String(approverOverride).trim();
+    o.approverId = resolvePerson(o.approver, approverId || o.approverId, true);
     o.status = '待审核';
     o.rejectReason = '';
     if (!Array.isArray(o.approvalHistory)) o.approvalHistory = [];
@@ -2548,7 +2571,10 @@
     if (patch.recipientName !== undefined) o.recipientName = String(patch.recipientName).trim();
     if (patch.recipientPhone !== undefined) o.recipientPhone = String(patch.recipientPhone).trim();
     if (patch.recipientAddress !== undefined) o.recipientAddress = String(patch.recipientAddress).trim();
-    if (patch.sender !== undefined) o.sender = String(patch.sender).trim() || o.sender;
+    if (patch.sender !== undefined) {
+      o.sender = String(patch.sender).trim() || o.sender;
+      o.senderId = resolvePerson(o.sender, patch.senderId || o.senderId);
+    }
     if (patch.note !== undefined) o.note = String(patch.note).trim();
     if (patch.contentType !== undefined) o.contentType = String(patch.contentType).trim();
     if (patch.category !== undefined) o.category = String(patch.category).trim();
@@ -2703,6 +2729,8 @@
       '达人要求带150元车马费，已同步给主管评估'
     ];
 
+    const summaries = new Map((bridge()?.getProfiles?.() || []).map(profile =>
+      [window.CreatorManagement.key(profile.name), profile.summary]));
     return raw.map((r, idx) => {
       const id = String(r.id || `cr_${idx}`);
       const name = r.creatorName || r.name || '未命名达人';
@@ -2726,10 +2754,8 @@
         }]
       );
       const inter = totalOf(r);
-      const tags = Array.isArray(meta.tags) ? meta.tags : [
-        r.track || '泛好物分享',
-        inter >= 300 ? '高潜爆文' : (r.linkStatus === 'invalid' ? '链接异常' : (inter > 0 ? '稳定出稿' : '待测试'))
-      ].filter(Boolean);
+      const tags = Array.isArray(meta.tags) ? meta.tags : (r.mark?.tags || []);
+      const summary = summaries.get(window.CreatorManagement?.key(name)) || '';
 
       return {
         id,
@@ -2739,9 +2765,13 @@
         profileUrl: meta.profileUrl !== undefined ? meta.profileUrl : (r.profileUrl || `https://www.douyin.com/user/MS4wLjABAAAA_${idx + 101}`),
         sender: meta.sender !== undefined ? meta.sender : (r.sender || '李娅'),
         tags,
+        note: r.mark?.note || '',
+        group: r.mark?.group || '',
+        summary,
         track: r.track || tags[0] || '泛好物分享',
         phone,
         address,
+        addressParts: meta.addressParts || null,
         contactStatus,
         followups,
         latestFollowup: followups[0] || null,
@@ -2809,10 +2839,31 @@
     return entry;
   }
 
+  function parseMarkTags(value) {
+    return [...new Set(String(value || '').split(/[,，、\s]+/).filter(Boolean))];
+  }
+
+  function updateCreatorMark(id, field, value) {
+    if (!['tags', 'note', 'group'].includes(field)) return false;
+    const list = bridge().getCreators().slice();
+    const index = list.findIndex(r => String(r.id) === String(id));
+    if (index < 0) return false;
+    const record = list[index];
+    const next = field === 'tags' ? parseMarkTags(value) : value.trim();
+    list[index] = { ...record, mark: { tags: [], note: '', group: '', ...record.mark, [field]: next } };
+    if (!bridge().updateCreators(list)) return false;
+    if (field === 'tags' && creatorMetaMap[id]) {
+      creatorMetaMap[id].tags = next;
+      saveJson(KEY_CREATOR_CRM_META, creatorMetaMap);
+    }
+    emit('updateCreatorMark');
+    return true;
+  }
+
   function upsertCreatorPoolRecord(id, payload) {
     const b = window.__crmBridge;
     const list = (b?.getRecords?.() || b?.getCreators?.() || []).slice();
-    const tags = String(payload.tags || '').split(/[,，、\s]+/).map(s => s.trim()).filter(Boolean);
+    const tags = parseMarkTags(payload.tags);
     const targetId = id || ('cr_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5));
     const idx = list.findIndex(r => String(r.id) === String(targetId));
 
@@ -2821,7 +2872,12 @@
       name: String(payload.creatorName || '').trim() || '未命名达人',
       profileUrl: String(payload.profileUrl || '').trim(),
       sender: String(payload.sender || '李娅').trim(),
-      track: tags[0] || '泛好物分享',
+      track: list[idx]?.track || payload.track || '泛好物分享',
+      mark: {
+        tags,
+        note: payload.note ?? list[idx]?.mark?.note ?? '',
+        group: payload.group ?? list[idx]?.mark?.group ?? ''
+      },
       recipientInfo: [payload.creatorName, payload.phone, payload.address].filter(Boolean).join(' ')
     };
     if (idx !== -1) {
@@ -2836,17 +2892,18 @@
         authorized: '否', scraped: '否'
       });
     }
-    b?.updateCreators?.(list);
+    if (!b?.updateCreators?.(list)) return null;
 
     const meta = ensureCreatorMeta(targetId);
     meta.douyinNo = String(payload.douyinNo || meta.douyinNo || makeDouyinNo(basePatch.creatorName, 0)).trim();
     meta.uid = String(payload.uid || meta.uid || makePseudoUid(basePatch.creatorName)).trim();
     meta.phone = String(payload.phone || '').trim();
     meta.address = String(payload.address || '').trim();
+    meta.addressParts = payload.addressParts || null;
     meta.sender = basePatch.sender;
     meta.profileUrl = basePatch.profileUrl;
     if (payload.contactStatus) meta.contactStatus = payload.contactStatus;
-    if (tags.length) meta.tags = tags;
+    meta.tags = tags;
     saveJson(KEY_CREATOR_CRM_META, creatorMetaMap);
     emit('upsertCreatorPoolRecord');
     return targetId;
@@ -2914,7 +2971,10 @@
     toggleSampleOrderSigned,
     updateSampleOrder,
     deleteSampleOrder,
-    getApprovers: () => APPROVER_LIST,
+    assignedTo,
+    getApprovers: () => getDemoAccounts().filter(a => a.role === 'approver').map(a => ({
+      name: a.name, role: APPROVER_LIST.find(r => r.name === a.name)?.role || a.roleLabel
+    })),
     getRefundSamples: () => refundSamples,
     createRefundSample,
     updateRefundSampleTracking,
@@ -2947,6 +3007,7 @@
     removeCollabRow,
     // 达人档案 & 策略素材
     getCreatorPoolList,
+    updateCreatorMark,
     confirmCreatorContact,
     addCreatorFollowup,
     upsertCreatorPoolRecord,
