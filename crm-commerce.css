@@ -1,0 +1,150 @@
+/* 经营模块沿用 CRM 的导航、字号和主色 */
+.platform-crm .console-shell .crm-nav,.platform-crm .crm-nav{min-height:0;overflow-y:auto;overflow-x:hidden;gap:4px;scrollbar-width:thin;grid-auto-rows:max-content}
+.platform-crm .crm-nav .crm-nav-button{min-height:46px;height:46px}
+.platform-crm .crm-nav .crmi-subnav-btn{min-height:36px;font-size:14px}
+.biz-page,.bz-form{--b-brand:#5854eb;--b-ink:#152340;--b-gray:#657493;--b-line:#e6ebf5;color:var(--b-ink);font-size:13px;font-variant-numeric:tabular-nums}
+.biz-page .crmi-head{align-items:center}
+.biz-page .crmi-head h1{margin:0}
+.biz-page button,.bz-form button,.bz-link{font:inherit;cursor:pointer;border:0;background:none;padding:0}
+.biz-page .bz-primary,.biz-page .bz-alt,.bz-form .bz-primary,.bz-form .bz-alt{height:35px;padding:0 15px;white-space:nowrap;border-radius:8px;border:1px solid var(--b-line);background:white;font-weight:600;color:var(--b-ink);transition:background .15s}
+.biz-page .bz-primary,.bz-form .bz-primary{background:var(--b-brand);color:white;border-color:transparent}
+.biz-page .bz-primary:hover,.bz-form .bz-primary:hover{background:#4541cf}
+.biz-page .bz-alt:hover,.bz-form .bz-alt:hover{background:#f5f6ff;color:var(--b-brand)}
+.biz-page .bz-link,.bz-form .bz-link,.bz-link{color:#514de4;font-weight:600;font-size:12.5px;text-align:left;white-space:nowrap}
+.bz-link:empty{display:none}
+.bz-link:hover{text-decoration:underline}
+.bz-link+.bz-link{margin-left:12px}
+.bz-kpis,.bz-panel{background:white;border:1px solid var(--b-line);border-radius:14px;box-shadow:0 2px 6px #24314d05}
+.bz-kpis{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);padding:20px 0;margin-bottom:16px}
+.bz-kpis>div{padding:0 clamp(16px,1.8vw,38px);border-left:1px solid var(--b-line)}
+.bz-kpis>div:first-child{border:none}
+.bz-kpis span{font-weight:600;color:#495775}
+.bz-kpis b{display:block;font-size:clamp(21px,1.65vw,30px);letter-spacing:-.5px;line-height:1.4;margin:5px 0;overflow-wrap:anywhere}
+.bz-kpis b.blue,.bz-number{color:var(--b-brand)}
+.bz-kpis b.amber{color:#c36a0d}
+.bz-kpis b.green{color:#078360}
+.biz-page small{display:block;font-size:12px;color:var(--b-gray);line-height:1.55}
+.bz-panel{padding:0 20px 10px}
+.bz-filters,.bz-toolbar,.bz-form footer,.bz-share{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.bz-filters{padding:18px 0;border-bottom:1px solid var(--b-line)}
+.bz-filters input,.bz-filters select,.bz-form input:not([type=checkbox]),.bz-form textarea,.bz-form select{box-sizing:border-box;margin:0;min-width:0;font:inherit;height:35px;border:1px solid #dfe5f0;border-radius:7px;padding:0 10px;color:var(--b-ink);background:#f9faff}
+.bz-filters select{width:auto;min-width:122px;max-width:200px}
+.bz-filters input[type=search]{width:clamp(195px,19vw,385px)}
+.bz-dates{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--b-gray)}
+.bz-filters :is(input,select):focus,.bz-form :is(input,select):focus{outline:2px solid #e9e8ff;border-color:#817ef7}
+.bz-toolbar{justify-content:space-between;padding:15px 0;font-size:14px}
+.bz-tabs{display:flex;gap:4px;flex-wrap:wrap}
+.bz-tabs button{font-size:13px;line-height:32px;padding:0 14px;border-radius:7px;font-weight:600;color:#59657c}
+.bz-tabs button:hover,.bz-tabs .bz-selected{color:#524bec;background:#eeefff}
+.bz-scroll{overflow-x:auto;scrollbar-width:thin}
+.bz-scroll table{border-collapse:separate;border-spacing:0;width:100%;font-size:13px;line-height:1.55;table-layout:auto}
+.bz-scroll td,.bz-scroll th{padding:16px 12px;border-bottom:1px solid #eff2f7;text-align:left;vertical-align:middle;white-space:nowrap}
+.bz-scroll th{font-weight:600;color:#465673;background:#f5f7fb;padding:12px;font-size:12.5px}
+.bz-scroll td{background:#fff;color:#354461;max-width:360px;overflow-wrap:anywhere}
+.bz-scroll td strong,.bz-scroll td small{display:block;max-width:clamp(138px,14vw,320px);min-width:76px;white-space:normal;overflow-wrap:anywhere}
+.bz-scroll td strong{font-weight:600;color:var(--b-ink)}
+.bz-scroll td small{margin-top:4px}
+.bz-scroll tr:hover td{background:#f9faff}
+.bz-scroll :is(td,th):last-child{position:sticky;right:0;text-align:center;box-shadow:-5px 0 8px -7px #cbd4e8}
+.bz-scroll td.bz-empty{padding:58px;text-align:center;color:#8a97ab}
+.bz-tag{display:inline-flex;font-size:12px;line-height:23px;padding:0 8px;border-radius:6px;font-weight:600;background:#eff0ff;color:#544de7}
+.bz-tag.bad{color:#ce3646;background:#fff0f1}
+.bz-tag.warn{color:#b96111;background:#fff5df}
+.bz-tag.ok{color:#087c5c;background:#e7f9f1}
+.bz-tag.muted{color:#66728a;background:#f1f3f8}
+.bz-share{font-size:12px;flex-wrap:nowrap}
+.bz-share progress{width:75px;height:6px;border:none;accent-color:var(--b-brand)}
+.bz-share progress::-webkit-progress-bar{background:#edf0fc;border-radius:6px}
+.bz-share progress::-webkit-progress-value{background:#7069f3;border-radius:6px}
+.bz-foot{color:var(--b-gray);font-size:12px;padding:15px 0 6px}
+.bz-form,.bz-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:0;padding:0;border:0;min-width:0}
+.bz-form textarea{width:100%;height:auto;min-height:64px;resize:vertical;padding:8px 10px;background:white;font-weight:400}
+.bz-form .bz-full{grid-column:1/-1}
+.bz-form [hidden],.uid-apply [hidden]{display:none!important}
+.bz-form label{margin:0;display:grid;gap:7px;min-width:0;font-weight:500}
+.bz-form label i{font-style:normal;color:#e54558}
+.bz-form input:not([type=checkbox]),.bz-form select{width:100%;background:#fff;height:38px;font-weight:400}
+.bz-form :disabled{opacity:.65}
+.bz-form input[type=file]{padding:6px}
+.bz-form footer{justify-content:flex-end;border-top:1px solid var(--b-line);padding-top:16px}
+.bz-form .bz-note{padding:12px 14px;background:#f3f5ff;border-radius:8px;color:#455680;line-height:1.7}
+.bz-form .bz-error{color:#cd3845}
+.bz-form .bz-error:empty{display:none}
+.biz-available{display:block;color:#657493;font-size:12px;line-height:18px;margin-top:3px}
+.biz-available.low{color:#cb4937}
+.uid-apply .cp-sample{padding-bottom:22px}
+.uid-apply .cp-sample label:first-child{position:relative}
+.uid-apply .biz-available{position:absolute;top:100%;white-space:nowrap}
+.uid-apply .cp-sample input[readonly]{background:#f7f9fc}
+@media(max-width:1250px){.bz-panel{padding:0 12px 8px}.bz-scroll td,.bz-scroll th{padding:12px 8px}.bz-scroll table{font-size:12.5px}}
+@media(max-width:900px){.bz-kpis{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.bz-form,.bz-grid{grid-template-columns:1fr}.bz-scroll :is(td,th):last-child{position:static}.uid-apply .biz-available{position:static;white-space:normal}}
+
+body:has(.biz-page) #crmAiLauncher{width:36px;right:2px;bottom:8px}
+body:has(.biz-page) #crmAiLauncher img{width:36px!important}
+body:has(.biz-page) #crmAiLauncher .crmi-bear-hi{display:none}
+.bz-scroll td:not(:last-child){white-space:normal;overflow-wrap:anywhere;min-width:58px}
+.bz-scroll td .bz-tag{white-space:nowrap;margin:2px 0}
+.bz-scroll td:has(.bz-number){white-space:nowrap}
+.bz-scroll td strong,.bz-scroll td small{min-width:68px}
+.bz-scroll td:last-child{width:1%;padding-left:18px;padding-right:18px}
+.bz-scroll td.bz-empty{width:auto}
+@media(max-width:1650px){
+  .bz-scroll td,.bz-scroll th{font-size:12.5px;padding:13px 8px}
+  .bz-scroll td:last-child{padding-inline:10px}
+  .bz-scroll td strong,.bz-scroll td small{min-width:62px;max-width:156px}
+  .bz-scroll td:first-child strong{min-width:97px}
+  .bz-scroll td .bz-link+.bz-link{margin-left:8px}
+  .bz-scroll td:has(.bz-link:nth-child(4)){white-space:normal;min-width:99px}
+  .bz-scroll td:has(.bz-link:nth-child(4)) .bz-link{line-height:24px;margin:0 5px}
+  .bz-filters select{min-width:102px;max-width:145px;width:110px}
+  .bz-filters input[type=search]{width:200px}
+  .bz-filters{gap:8px}
+  .bz-dates input{width:123px}
+  .bz-panel{padding-inline:15px}
+}
+@media(max-width:1480px){
+  .bz-filters .bz-dates input{width:115px;padding-inline:5px}
+  .bz-filters input[type=search]{width:185px}
+  .bz-filters select{width:105px}
+  .bz-scroll td small{font-size:11.5px}
+}
+.bz-stock-picker{position:fixed;inset:auto;margin:0;padding:5px;background:#fff;border:1px solid #dce3f4;border-radius:10px;box-shadow:0 10px 32px #172b531e;overflow:auto;color:#263553;font-size:13px}
+.bz-stock-picker>div{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 12px;border-radius:7px;line-height:1.6}
+.bz-stock-picker [role=option]{cursor:pointer}
+.bz-stock-picker [role=option]:hover,.bz-stock-picker [aria-selected=true]{background:#f1f3ff;color:#524be2}
+.bz-stock-picker small{display:block;color:#6d7e9d;font-size:12px}
+.bz-stock-picker .bz-tag{flex-shrink:0}
+
+/* 库存页优先展示可寄件数，样品名称进入资料编辑。 */
+.biz-page .bz-stock-name{color:var(--b-ink);font-weight:600;text-align:left;overflow-wrap:anywhere}
+.biz-page .bz-stock-name:hover{color:var(--b-brand);text-decoration:underline}
+.bz-stock-count{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;font-size:14px;font-weight:700}
+.bz-stock-count::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.bz-stock-count.enough{color:#087b5b}
+.bz-stock-count.low{color:#b65a08}
+.bz-stock-count.empty,.bz-stock-preview.invalid{color:#c73746}
+.bz-stock-summary{background:#f6f8fd;border-radius:9px;padding:13px 15px;overflow-wrap:anywhere}
+.bz-stock-summary strong,.bz-stock-history strong{font-size:14px}
+.bz-stock-summary small{display:block;margin-top:4px;color:var(--b-gray);font-size:12px}
+.bz-stock-summary>div{margin-top:10px}
+.bz-stock-preview{margin-top:-10px;color:var(--b-brand);font-size:12.5px;line-height:1.5}
+.bz-stock-preview+label{margin-top:2px}
+.bz-form .bz-primary:disabled{background:#b1b5e3;opacity:1;cursor:not-allowed}
+.bz-stock-history .bz-scroll{margin-top:16px;max-height:55vh;overflow:auto}
+.bz-stock-history .bz-scroll :is(td,th):last-child{width:30%;position:static;box-shadow:none;text-align:left;white-space:normal;overflow-wrap:anywhere}
+
+/* 申样单、库存样品和退样单的备注 */
+.refund-table td{overflow-wrap:anywhere}
+.refund-table .crmv6-trk-box{min-width:0}
+.refund-table .crmv6-trk-line1,.refund-table .crmv6-trk-line2{flex-wrap:wrap}
+.refund-table .crmv6-trk-no{max-width:100%}
+.refund-table .crmv4-op-a{white-space:nowrap}
+.ord-table .ord-note{width:8.5%}
+.crmv6-order-table .sample-note,.biz-page .sample-note{
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;
+  width:100%;padding:0;border:0;background:none;text-align:left;font:inherit;font-size:12.5px;
+  line-height:1.5;white-space:pre-line;overflow-wrap:anywhere;color:#52617a
+}
+.biz-page .sample-note{width:clamp(104px,13vw,260px)}
+.crmv6-order-table button.sample-note,.biz-page button.sample-note{cursor:pointer}
+.crmv6-order-table button.sample-note:hover,.biz-page button.sample-note:hover{color:#514de4;text-decoration:underline}

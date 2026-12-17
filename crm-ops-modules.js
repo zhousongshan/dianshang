@@ -24,7 +24,7 @@
     projFilter: savedOps.projFilter || '',
     subFilter: savedOps.subFilter || '',
     ownerFilter: '',
-    orderStatus: 'all',          // all | 草稿 | 待审核 | 待发货 | 已发货 | 已签收 | 已驳回
+    orderStatus: [],
     ordDateStart: '',
     ordDateEnd: '',
     ordIdQuery: '',
@@ -41,7 +41,7 @@
     apprTab: 'todo',             // todo(待我审批) | done(我已审批) | mine(我发起的) | all(全部记录)
     apprStateFilter: '',         // '' | 待审核 | 已通过 | 已驳回 | 已撤回
     selectedApproveDetailId: null,
-    refundStatus: 'all',         // all | 待退样 | 退样中 | 已退样 | 已取消
+    refundStatus: [],
     refundDateStart: '',
     refundDateEnd: '',
     refundIdQuery: '',
@@ -55,12 +55,15 @@
     blOwner: '',
     blCategory: [],
     blProductQuery: '',
-    blGroupBy: 'uid',            // uid | none | owner | category
-    blCollapsedGroups: new Set(),
+    grouping: {
+      Ord: { mode: 'date', collapsed: new Set() },
+      Bl: { mode: 'date', collapsed: new Set() },
+      Cp: { mode: 'date', collapsed: new Set() }
+    },
     blSelectedIds: new Set(),
     cpQuery: '',
     cpOwner: [],
-    cpStatus: 'all',             // all | 未建联 | 建联中 | 已建联 | 暂不合作 | 黑名单
+    cpStatus: [],
     cpTag: [],
     editingTrackOrderId: null,
     editingRefundTrackId: null,
@@ -69,6 +72,88 @@
     selectedRefundIds: new Set(),
     applyDraft: null             // 新增申样 3 步表单内存态
   };
+  // 三张表共用分组逻辑，分组只改变当前筛选结果的展示方式。
+  function groupTable(id, rows, columns, summary, extra = {}) {
+    const state = ui.grouping[id];
+    const { mode, collapsed } = state;
+    const options = { date: '按日期', ...(id === 'Ord' ? {} : { minute: '按分钟' }), ...Object.fromEntries(
+      Object.entries(extra).map(([key, [label]]) => [key, label])
+    ), none: '不分组' };
+    const timed = mode === 'date' || mode === 'minute';
+    const parts = new Map();
+    // 返链的日期视图与合作时间筛选一致，分钟视图按实际录入时间查找批次。
+    const byCoopDate = id === 'Bl' && mode === 'date';
+    const stamp = row => String((byCoopDate ? row.coopDate : row.createdAt) || '').replace('T', ' ').slice(0, 16);
+    if (mode !== 'none') {
+      const ordered = timed ? [...rows].sort((a,b) => stamp(b).localeCompare(stamp(a))) : rows;
+      for (const row of ordered) {
+        const key = timed ? stamp(row).slice(0, mode === 'date' ? 10 : 16) : extra[mode][1](row);
+        if (!parts.has(key)) parts.set(key, []);
+        parts.get(key).push(row);
+      }
+    }
+    const isClosed = () => [...parts.keys()].every(key => collapsed.has(key));
+    const controls = `<div class="crmv6-bl-group-ctrl">
+      <label for="f${id}GroupBy" class="crmv6-bl-glabel">分组</label>
+      <select id="f${id}GroupBy" class="crmv6-group-select" aria-label="分组方式" title="${id === 'Cp' ? '按达人入库时间' : id === 'Ord' ? '按样品申请时间' : '按日期使用合作时间，按分钟使用记录创建时间'}">
+        ${Object.entries(options).map(([key,label]) => `<option value="${key}" ${mode === key ? 'selected' : ''}>${label}</option>`).join('')}
+      </select>
+      <span class="crmv6-bl-gcount">${mode === 'none' ? '共' : parts.size + ' 组 ·'} ${rows.length} 条记录</span>
+      ${parts.size ? `<button type="button" class="crmv4-op-a" data-toggle-groups>${isClosed() ? '全部展开' : '全部收起'}</button>` : ''}
+    </div>`;
+
+    function render(renderRow) {
+      if (mode === 'none') return rows.map(renderRow).join('');
+      return [...parts].map(([key, items]) => {
+        const closed = collapsed.has(key);
+        const title = mode === 'uid'
+          ? `<span class="crmv6-grp-uid">UID ${esc(key)}</span><span class="crmv6-grp-name">${esc(items[0].creatorName)}</span>`
+          : `<span class="crmv6-grp-name">${esc(key || '日期未记录')}${mode === 'minute' && key.length === 10 ? ' · 时间未记录' : ''}</span>`;
+        return `<tr class="crmv6-group-row"><td colspan="${columns}">
+          <button type="button" class="crmv6-group-bar" aria-expanded="${!closed}">
+            <span class="crmv6-grp-caret" aria-hidden="true">${closed ? '▸' : '▾'}</span>
+            ${title}<span class="crmv6-grp-stat">${items.length} 条记录</span>
+            <span class="crmv6-grp-meta">${summary(items)}</span>
+          </button>
+        </td></tr>${items.map(renderRow).join('')}`;
+      }).join('');
+    }
+
+    function bind(root, redraw) {
+      root.querySelector(`#f${id}GroupBy`).addEventListener('change', e => {
+        state.mode = e.target.value;
+        collapsed.clear();
+        redraw();
+      });
+      // 原位折叠，保留尚未提交的物流单号、返链和勾选状态。
+      const all = root.querySelector('[data-toggle-groups]');
+      const keys = [...parts.keys()];
+      const headers = root.querySelectorAll('.crmv6-group-row');
+      function toggle(header, index, close) {
+        if (close) collapsed.add(keys[index]);
+        else collapsed.delete(keys[index]);
+        header.querySelector('button').setAttribute('aria-expanded', String(!close));
+        header.querySelector('.crmv6-grp-caret').textContent = close ? '▸' : '▾';
+        for (let tr = header.nextElementSibling; tr && !tr.classList.contains('crmv6-group-row'); tr = tr.nextElementSibling) {
+          tr.hidden = close;
+        }
+      }
+      headers.forEach((header, index) => {
+        if (collapsed.has(keys[index])) toggle(header, index, true);
+        header.addEventListener('click', () => {
+          toggle(header, index, !collapsed.has(keys[index]));
+          all.textContent = isClosed() ? '全部展开' : '全部收起';
+        });
+      });
+      all?.addEventListener('click', () => {
+        const close = !isClosed();
+        headers.forEach((header, index) => toggle(header, index, close));
+        all.textContent = close ? '全部展开' : '全部收起';
+      });
+    }
+    return { controls, render, bind };
+  }
+
   function saveOpsNav() {
     try {
       localStorage.setItem(OPS_NAV_KEY, JSON.stringify({
@@ -207,25 +292,60 @@
   }
   installUserSearch();
 
+  const formatOptions = ['种草-视频', '种草-图文', '带货-视频', '带货-直播','带货-图文'];
+  const splitFormats = value => (value || '').split('、').map(v => v.trim()).filter(Boolean);
+
+  const cooperationModes = value => [...new Set(splitFormats(value).map(m => m.includes('图文') ? '图文' : m.includes('直播') ? '直播' : '短视频'))].join('、');
+
+  function formatTags(value) {
+    return splitFormats(value || formatOptions[0]).map(ct => {
+      const tone = ct.includes('图文') ? 'crmv4-t-purple' : ct.includes('直播') ? 'crmi-t-amber' : ct.includes('带货') ? 'crmv4-t-cyan' : 'crmi-t-brand';
+      return `<span class="crmi-tag ${tone}">${esc(ct)}</span>`;
+    }).join('<br>');
+  }
+
+  function formatPicker(value) {
+    const selected = splitFormats(value || formatOptions[0]);
+    return `<div class="crmv6-radio-group" role="group" aria-label="内容形式，可多选">
+      <input type="hidden" name="contentType" value="${esc(selected.join('、'))}">
+      ${formatOptions.map(m => `<button type="button" class="crmv6-radio-pill ${selected.includes(m) ? 'active' : ''}"
+        aria-pressed="${selected.includes(m)}" data-ap-ct="${m}">${m}</button>`).join('')}
+    </div>`;
+  }
+
+  function bindFormatPicker(el, onChange) {
+    el.querySelectorAll('[data-ap-ct]').forEach(button => button.addEventListener('click', () => {
+      const group = button.parentElement;
+      const input = group.querySelector('[name="contentType"]');
+      const selected = new Set(splitFormats(input.value));
+      const type = button.dataset.apCt;
+      if (selected.has(type) && selected.size === 1) return toast('请至少选择一种内容形式');
+      if (!selected.delete(type)) selected.add(type);
+      button.classList.toggle('active', selected.has(type));
+      button.setAttribute('aria-pressed', String(selected.has(type)));
+      input.value = formatOptions.filter(m => selected.has(m)).join('、');
+      el.querySelectorAll('.cp-sample, .crmv6-edit-table tr').forEach(row=>row.syncGoal?.());
+      input.onchange?.();onChange?.(input.value);
+    }));
+  }
+
   function createFreshApplyDraft(opts = {}) {
     const isFromSub = opts.source === 'subproject';
     const projects = store().getProjects();
-    const pid = isFromSub
-      ? (opts.projectId || projects[0]?.id || '')
-      : (opts.projectId || projects[0]?.id || '');
+    const pid = opts.projectId || projects[0]?.id || '';
     const subs = pid ? store().getSubProjectsByProject(pid) : [];
     const sid = opts.subProjectId || subs[0]?.id || '';
     const activeSub = subs.find(s => s.id === sid);
     const defaultSku = opts.defaultSku || activeSub?.monthPlan?.sku || '';
     return {
       source: isFromSub ? 'subproject' : 'samples', // 'subproject'(锁定子项目) | 'samples'(自由选择)
-      pickMode: isFromSub ? 'project' : 'project',  // 'project'(选项目/子项目) | 'pool'(从达人库/手动)
+      pickMode: opts.item ? 'pool' : 'project',
       projectId: pid,
       subProjectId: sid,
-      owner: opts.owner || '李娅',
-      syncToPool: true,
+      batch: isFromSub,
       targets: Array.isArray(opts.targets) ? opts.targets.map(t => ({
         creatorRecordId: t.creatorRecordId || '',
+        creatorUid: t.creatorUid || '', collabId: t.collabId || '',
         creatorName: t.creatorName || '',
         track: t.track || '泛好物',
         profileUrl: t.profileUrl || '',
@@ -233,11 +353,12 @@
         recipientPhone: t.recipientPhone || '',
         recipientAddress: t.recipientAddress || ''
       })) : [],
+      preset:opts.item,
       items: [
-        { sku: defaultSku, spec: '常规装', qty: 1 }
+        opts.item ? {...opts.item} : { sku: defaultSku, spec: '常规装', qty: 1 }
       ],
       coopMode: '短视频',
-      contentType: '种草-视频',
+      contentType: opts.contentType || '种草-视频',
       category: 'miniso-毛绒',
       barcode69: '',
       approvalMode: 'approve',   // 'approve' | 'auto'
@@ -249,7 +370,7 @@
   function openNewSampleApply(opts = {}) {
     ui.applyDraft = createFreshApplyDraft(opts);
     ui.sampleSubView = 'apply';
-    ui._pendingApply = true;
+    ui._pendingApply = ['subproject','commerce'].includes(opts.source);
     if (opts.projectId) ui.projFilter = opts.projectId;
     if (opts.subProjectId) ui.subFilter = opts.subProjectId;
   }
@@ -290,19 +411,19 @@
     }
     el.innerHTML = `
       <div class="crmi-head">
-        <div>
+        <div class="${isApply ? 'apply-title' : ''}">
           <h1>${titleMap[ui.sampleSubView] || '样品管理'}</h1>
         </div>
         <div class="crmi-actions">
           ${isApply ? `
             <button type="button" class="crmi-btn" id="crmv6BackOrders">← 返回样品管理</button>
+            ${ui.applyDraft?.source !== 'subproject' ? `<button type="button" class="crmi-btn" id="apSwitchMode">${ui.applyDraft?.batch ? '单人申样' : '批量 / 按项目申样'}</button>` : ''}
           ` : ui.sampleSubView === 'orders' ? `
-            <button type="button" class="crmi-btn crmi-btn-primary" id="crmv6BtnNewApply">+ 新增申样</button>
+            <button type="button" class="crmi-btn crmi-btn-primary" id="crmv6BtnNewApply">+ 新增</button>
           ` : ui.sampleSubView === 'approve' ? `
             ${curAcc.role === 'approver' ? `<label>演示审批人 <select class="crmv4-select" id="demoReviewer">
               ${demoAccounts.filter(a=>a.role==='approver').map(a=>`<option value="${esc(a.id)}" ${a.id===curAcc.id?'selected':''}>${esc(a.name)}</option>`).join('')}
             </select></label>` : ''}
-            <button type="button" class="crmi-btn crmi-btn-primary" id="crmv6BtnNewApply">+ 发起申样审批</button>
           ` : `
             <button type="button" class="crmi-btn" id="crmv6BtnExportRefund">导出</button>
             <button type="button" class="crmi-btn crmi-btn-primary" id="crmv6BtnNewRefund">+ 新建退样</button>
@@ -319,7 +440,22 @@
       ui.apprApprover = ui.apprStateFilter = ui.apprKeyword = ui.apprDateStart = ui.apprDateEnd = '';
       store().setCurrentAccount(e.target.value);
     });
+    el.querySelector('#apSwitchMode')?.addEventListener('click', () => {
+      const d = ui.applyDraft;
+      if (d.batch) {
+        d.batch = false;
+        if (!d.singleForm) return renderSamples(el);
+        el.querySelector('#crmOpsSampleBody').replaceChildren(d.singleForm);
+        d.singleForm = null;
+        el.querySelector('#apSwitchMode').textContent = '批量 / 按项目申样';
+      } else {
+        d.singleForm = el.querySelector('.uid-apply');
+        d.batch = true;
+        renderSamples(el);
+      }
+    });
     el.querySelector('#crmv6BackOrders')?.addEventListener('click', () => {
+      ui.applyDraft = null;
       ui.sampleSubView = 'orders';
       renderSamples(el);
     });
@@ -335,7 +471,66 @@
     else renderSampleOrdersView(body, el, allOrders);
   }
 
+  const noteField = (note = '') =>
+    `<label class="bz-full"><span>备注</span><textarea name="note" rows="2" maxlength="300" placeholder="填写备注（选填）">${esc(note)}</textarea></label>`;
+
+  function editRecordNote(label, note, save) {
+    const {body, close} = openModal('编辑备注 · ' + label, `
+      <form class="crmv3-gift-form">
+        ${noteField(note)}
+        <div style="display:flex;justify-content:flex-end;gap:8px">
+          <button type="button" class="crmi-btn" data-cancel>取消</button>
+          <button type="submit" class="crmi-btn crmi-btn-primary">保存</button>
+        </div>
+      </form>`, 460);
+    const form = body.querySelector('form');
+    form.querySelector('[data-cancel]').onclick = close;
+    form.onkeydown = ev => { if (ev.key === 'Escape') close(); };
+    form.onsubmit = ev => {
+      ev.preventDefault();
+      try {
+        save(form.elements.note.value.trim());
+        close();
+        toast('备注已保存');
+      } catch (error) { toast(error.message); }
+    };
+    form.elements.note.focus();
+  }
+
+  function noteCell(row, locked = false, placeholder = '+ 添加备注') {
+    const value = esc(row.note || '');
+    if (locked) return `<span class="sample-note" title="${value}">${value || placeholder}</span>`;
+    return `<button type="button" class="sample-note" data-record-note="${esc(row.id)}" title="${value || '添加备注'}">${value || placeholder}</button>`;
+  }
+
+  function bindRecordNotes(container, rootEl, rows, update) {
+    container.querySelectorAll('[data-record-note]').forEach(button => {
+      button.onclick = () => {
+        const row = rows.find(r => r.id === button.dataset.recordNote);
+        if (!row) return;
+        editRecordNote(row.id, row.note, note => {
+          if (!update(row.id, {note})) throw Error('记录不存在，请刷新后重试');
+          renderSamples(rootEl);
+        });
+      };
+    });
+  }
+
   // ---------- 子视图 1：样品订单 ----------
+  // 窄屏会将辅助列合并到主列，分组标题和空状态也要跨越相同的可见列数。
+  function syncOrderColumns(table) {
+    const count = [...table.tHead.rows[0].cells].filter(cell => cell.offsetWidth).length;
+    if (count) table.querySelectorAll('td[colspan]').forEach(cell => {
+      if (cell.colSpan !== count) cell.colSpan = count;
+    });
+  }
+  const orderTableObserver = new ResizeObserver(entries => {
+    for (const {target} of entries) {
+      if (target.isConnected) syncOrderColumns(target);
+      else orderTableObserver.unobserve(target);
+    }
+  });
+
   function renderSampleOrdersView(container, rootEl, allOrders) {
     // 审核状态推导：待发货/已发货/已签收 均属于「已通过」
     const deriveAuditStatus = st => {
@@ -349,6 +544,7 @@
       return '';
     };
 
+    const goalItems=window.GoalModel.get(window.GoalModel.current()).live.items;
     const matchesFilters = o => {
       const createdDay = String(o.createdAt || '').slice(0, 10);
       if (ui.ordDateStart && createdDay && createdDay < ui.ordDateStart) return false;
@@ -372,8 +568,13 @@
     const filteredBase = allOrders.filter(matchesFilters);
     const projMap = new Map(store().getProjects().map(p => [p.id, p]));
     const subMap = new Map(store().getSubProjects().map(s => [s.id, s]));
-    const cnt = k => k === 'all' ? filteredBase.length : filteredBase.filter(o => o.status === k).length;
-    const rows = ui.orderStatus === 'all' ? filteredBase : filteredBase.filter(o => o.status === ui.orderStatus);
+    const { rows, statusControl } = statusFilter('fOrdStatus', '样品状态', filteredBase, ui.orderStatus,
+      ['待审核', '待发货', '已发货', '已签收', '已驳回']);
+
+    const grouping = groupTable('Ord', rows, 13, items => {
+      const shipped = items.filter(o => ['已发货','已签收'].includes(o.status)).length;
+      return `待审核 ${items.filter(o => o.status === '待审核').length} · 已寄出 <b>${shipped}/${items.length}</b>`;
+    }, { owner: ['跟进人', o => o.sender || '未分配'] });
 
     const statusMeta = {
       '草稿': { label: '草稿', cls: 'crmi-t-gray' },
@@ -386,7 +587,7 @@
 
     container.innerHTML = `
       <!-- 规整优雅的 4 列栅格筛选卡 -->
-      <div class="crmi-card crmv6-filter-card">
+      <div class="crmi-card crmv6-filter-card ord-filters">
         <div class="crmv6-filter-grid">
           <label class="crmv6-fitem crmv6-fitem-date">
             <span>申请时间</span>
@@ -397,16 +598,16 @@
             </div>
           </label>
           <label class="crmv6-fitem">
-            <span>申请ID</span>
-            <input type="text" id="fOrdId" value="${esc(ui.ordIdQuery)}" placeholder="输入申请ID搜索" />
+            <span>申请 ID</span>
+            <input type="text" id="fOrdId" value="${esc(ui.ordIdQuery)}" placeholder="输入申请 ID" />
           </label>
           <label class="crmv6-fitem">
-            <span>达人/UID</span>
-            <input type="text" id="fOrdCreator" value="${esc(ui.ordCreatorQuery)}" placeholder="输入达人名称或UID" />
+            <span>达人 / UID</span>
+            <input type="text" id="fOrdCreator" value="${esc(ui.ordCreatorQuery)}" placeholder="输入达人名称或 UID" />
           </label>
           <label class="crmv6-fitem">
             <span>商品信息</span>
-            <input type="text" id="fOrdGoods" value="${esc(ui.ordGoodsQuery)}" placeholder="输入商品名称/规格/编码" />
+            <input type="text" id="fOrdGoods" value="${esc(ui.ordGoodsQuery)}" placeholder="商品名称、规格或编码" />
           </label>
           <label class="crmv6-fitem">
             <span>审核状态</span>
@@ -424,7 +625,7 @@
           </label>
           <label class="crmv6-fitem">
             <span>物流单号</span>
-            <input type="text" id="fOrdTrack" value="${esc(ui.ordTrackQuery)}" placeholder="输入快递单号搜索" />
+            <input type="text" id="fOrdTrack" value="${esc(ui.ordTrackQuery)}" placeholder="输入快递单号" />
           </label>
           <div class="crmv6-factions">
             <button type="button" class="crmi-btn crmi-btn-primary" id="fOrdSearchBtn">搜索</button>
@@ -433,46 +634,39 @@
         </div>
       </div>
 
-      <!-- 样品订单 9 列精简表格 -->
-      <div class="crmi-card">
-        <div class="crmv4-status-pills" style="margin-bottom:14px">
-          ${[
-            ['all', `全部 (${cnt('all')})`],
-            ['待审核', `待审核 (${cnt('待审核')})`],
-            ['待发货', `待发货 (${cnt('待发货')})`],
-            ['已发货', `已发货 (${cnt('已发货')})`],
-            ['已签收', `已签收 (${cnt('已签收')})`],
-            ['已驳回', `已驳回 (${cnt('已驳回')})`],
-            ...(cnt('已撤回') ? [['已撤回', `已撤回 (${cnt('已撤回')})`]] : [])
-          ].map(([k, label]) => `
-            <button type="button" class="crmv4-spill ${ui.orderStatus === k ? 'active' : ''}" data-ord-st="${k}">${label}</button>
-          `).join('')}
+      <!-- 样品订单 -->
+      <div class="crmi-card ord-list">
+        <div class="crmv6-bl-topbar">
+          ${statusControl}
+          ${grouping.controls}
         </div>
 
         <div class="crmi-table-wrap crmv4-table-wrap">
-          <table class="crmi-table crmv4-exec-table crmv6-order-table" style="min-width:1760px">
+          <table class="crmi-table crmv4-exec-table crmv6-order-table ord-table">
             <thead>
               <tr>
-                <th style="width:138px">申请ID</th>
-                <th style="width:128px">达人名称</th>
-                <th style="width:154px">所属项目 / 子项目</th>
-                <th style="width:94px;text-align:center">内容形式</th>
-                <th style="width:104px;text-align:center">品类</th>
-                <th style="width:136px">寄样产品69码</th>
-                <th style="width:176px">申请样品</th>
-                <th style="width:118px">规格/数量</th>
-                <th style="width:176px">寄样对象</th>
-                <th style="width:186px">物流单号</th>
-                <th style="width:168px">反馈（文字/图片）</th>
-                <th style="width:68px;text-align:center">跟进人</th>
-                <th style="width:68px;text-align:center">创建人</th>
-                <th style="width:120px">创建时间</th>
-                <th style="width:84px;text-align:center">操作</th>
+                <th class="ord-id">申请 ID / 状态</th>
+                <th class="ord-creator">达人信息</th>
+                <th class="ord-project">子项目 / 所属项目</th>
+                <th class="ord-format">内容形式</th>
+                <th>申请样品 / 规格及数量</th>
+                <th class="ord-category">品类 / 69 码</th>
+                <th class="ord-recipient">收件信息</th>
+                <th class="ord-shipping">物流信息</th>
+                <th class="ord-feedback">反馈</th>
+                <th class="ord-note">备注</th>
+                <th class="ord-owner">跟进人</th>
+                <th class="ord-time">创建时间</th>
+                <th class="ord-actions">操作</th>
               </tr>
             </thead>
             <tbody>
-              ${rows.map(o => {
-                const sm = statusMeta[o.status] || statusMeta['草稿'];
+              ${grouping.render(o => {
+                const sm = statusMeta[o.status] || { label: o.status || '草稿', cls: 'crmi-t-gray' };
+                const [date, time] = (o.createdAt || '—').split(' ');
+                const formats = formatTags(o.contentType);
+                const category = esc(o.category || '—');
+                const barcode = esc(o.barcode69 || '—');
                 const isEditingTrack = ui.editingTrackOrderId === o.id;
                 const items = o.items || [];
                 const pObj = projMap.get(o.projectId);
@@ -482,65 +676,58 @@
                 return `
                   <tr>
                     <td>
-                      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-                        <code class="crmv6-ord-id">${esc(o.id)}</code>
-                        <span class="crmi-tag ${sm.cls}">${sm.label}</span>
-                      </div>
+                      <code class="crmv6-ord-id">${esc(o.id)}</code>
+                      <span class="crmi-tag ${sm.cls}">${esc(sm.label)}</span>
+                      <div class="ord-sub ord-inline-time" title="创建时间">${esc(o.createdAt || '—')}</div>
                     </td>
                     <td>
-                      <button type="button" class="crmv3-creator-link" data-crmv3-profile="${esc(o.creatorRecordId || o.creatorName)}">${esc(o.creatorName)}</button>
-                      <div style="font-size:11px;color:#9CA3AF;margin-top:3px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace">UID ${esc(o.creatorUid || '—')}</div>
+                      <button type="button" class="crmv3-creator-link ord-title" title="${esc(o.creatorName)}" data-crmv3-profile="${esc(o.creatorRecordId || o.creatorName)}">${esc(o.creatorName)}</button>
+                      <div class="ord-sub ord-code">UID ${esc(o.creatorUid || '—')}</div>
+                      <div class="ord-sub ord-inline-owner">跟进人 · ${esc(o.sender || '—')}</div>
                     </td>
                     <td>
-                      ${sObj ? `
-                        <div style="font-size:12px;font-weight:600;color:#1F2937;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:148px" title="${esc(sObj.name)}">${esc(sObj.name)}</div>
-                        <div style="font-size:11px;color:#8B95A5;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:148px" title="${esc(pObj?.name || '')}">${esc(pObj ? `【${pObj.brand}】${pObj.name}` : '')}</div>
-                      ` : `<span style="font-size:11.5px;color:#9CA3AF">独立申样</span>`}
+                      ${sObj || pObj ? `
+                        <div class="ord-title" title="${esc(sObj?.name || pObj?.name)}">${esc(sObj?.name || pObj?.name)}</div>
+                        ${sObj && pObj ? `<div class="ord-sub ord-truncate" title="${esc(pObj.name)}">${esc(pObj.name)}</div>` : ''}
+                      ` : '<span class="ord-sub">独立申样</span>'}
+                      <div class="ord-inline-format">${formats}</div>
                     </td>
-                    <td style="text-align:center">
-                      <span class="crmi-tag ${(o.contentType || '').includes('图文') ? 'crmv4-t-purple' : ((o.contentType || '').includes('带货') ? 'crmv4-t-cyan' : 'crmi-t-brand')}">${esc(o.contentType || '种草-视频')}</span>
+                    <td class="ord-format">${formats}</td>
+                    <td>
+                      ${items.map(it => `<div class="ord-product">
+                        <div class="ord-title" title="${esc(it.sku)}">${esc(it.sku)}${it.warehouse?`<small style="display:block;color:#66758b">${esc(it.warehouse)} · ${o.loanDue?'借样至 '+esc(o.loanDue):'赠样'}</small>`:''}</div>
+                        <div class="ord-sub">${esc(it.spec || '常规')} <b>× ${num(it.qty) || 1}</b></div>
+                      </div>`).join('')}
+                      ${items.map(it=>{const t=window.GoalModel.itemFor(goalItems,it);return t||it.goalId?`<div class="ord-sub" style="color:#5655d8">${esc([it.goalMonth||window.GoalModel.current(),'重点品',o.contentType?.includes('种草')&&'种草 '+(it.goalOwner||o.sender),it.goalSaleOwner&&'带货 '+it.goalSaleOwner,it.goalDir].filter(Boolean).join(' · '))}</div>`:''}).join('')}
+                      <div class="ord-sub ord-inline-category">${category} · ${barcode}</div>
                     </td>
-                    <td style="text-align:center">
-                      <span class="crmi-tag crmi-t-amber">${esc(o.category || 'miniso-毛绒')}</span>
+                    <td class="ord-category">
+                      <div class="ord-truncate" title="${category}">${category}</div>
+                      <div class="ord-sub ord-code">${barcode}</div>
                     </td>
                     <td>
-                      <div style="font-size:11.5px;color:#374151;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:130px" title="${esc(o.barcode69 || '')}">${esc(o.barcode69 || '—')}</div>
-                    </td>
-                    <td>
-                      <div class="crmv6-sku-stack">
-                        ${items.map(it => `<div class="crmv6-sku-name" title="${esc(it.sku)}">${esc(it.sku)}</div>`).join('')}
-                      </div>
-                    </td>
-                    <td>
-                      <div class="crmv6-sku-stack">
-                        ${items.map(it => `<div class="crmv6-spec-line"><span>${esc(it.spec || '常规')}</span><b>×${num(it.qty) || 1}</b></div>`).join('')}
-                      </div>
-                    </td>
-                    <td>
-                      <div style="font-size:12px;font-weight:600;color:#1F2937">
-                        ${esc(o.recipientName || o.creatorName)}
-                        ${o.recipientPhone ? `<span style="font-weight:400;color:#6B7280;margin-left:5px">${esc(o.recipientPhone)}</span>` : ''}
-                      </div>
-                      <div style="font-size:11.5px;color:#6B7280;margin-top:3px;line-height:1.45">${esc(o.recipientAddress || '待补充收货地址')}</div>
+                      <strong>${esc(o.recipientName || o.creatorName)}</strong>
+                      <span class="ord-phone">${esc(o.recipientPhone)}</span>
+                      <div class="ord-sub" title="${esc(o.recipientAddress)}">${esc(o.recipientAddress || '待补充收货地址')}</div>
                     </td>
                     <td>
                       ${o.status === '待发货' || isEditingTrack ? `
                         <div class="crmv4-inline-editor">
-                          <input type="text" class="crmv4-inline-input" data-ord-trk-inp="${esc(o.id)}" value="${esc(o.trackingNo || '')}" placeholder="输单号回车自动同步…" />
+                          <input type="text" class="crmv4-inline-input" data-ord-trk-inp="${esc(o.id)}" value="${esc(o.trackingNo || '')}" placeholder="输入物流单号" />
                           <button type="button" class="crmv4-inline-ok" data-ord-trk-save="${esc(o.id)}">保存</button>
                           ${isEditingTrack ? `<button type="button" class="crmv4-inline-cancel" data-ord-trk-cancel>取消</button>` : ''}
                         </div>
                       ` : (o.status === '已发货' || o.status === '已签收') ? `
                         <div class="crmv6-trk-box">
                           <div class="crmv6-trk-line1">
-                            <span class="crmv4-carrier-tag">${esc(o.carrier || '快递')}</span>
                             <code class="crmv6-trk-no" title="${esc(o.trackingNo)}">${esc(o.trackingNo)}</code>
                             <button type="button" class="crmv6-trk-act" data-ord-copy="${esc(o.trackingNo)}" title="复制单号">复制</button>
-                            <button type="button" class="crmv6-trk-act" data-ord-trk-edit="${esc(o.id)}" title="修改单号">✎</button>
+                            <button type="button" class="crmv6-trk-act" data-ord-trk-edit="${esc(o.id)}" title="修改单号">修改</button>
                           </div>
                           <div class="crmv6-trk-line2">
+                            <span class="ord-carrier">${esc(o.carrier || '快递')}</span>
                             <span class="${o.signedAt ? 'crmv6-trk-signed' : 'crmv6-trk-transit'}">
-                              ${o.signedAt ? `✓ ${esc(o.signedAt.slice(5))} 已签收` : '● 运输中 · 自动同步'}
+                              ${o.signedAt ? `✓ ${esc(o.signedAt.slice(5))} 已签收` : '● 运输中'}
                             </span>
                             <button type="button" class="crmv6-trk-sync" data-ord-sync-log="${esc(o.id)}" title="调用物流接口同步最新状态">↻ 同步</button>
                           </div>
@@ -562,28 +749,34 @@
                         ` : `<span class="crmv6-fb-add">+ 添加反馈</span>`}
                       </div>
                     </td>
-                    <td style="text-align:center"><span class="crmi-owner-pill">${esc(o.sender || '—')}</span></td>
-                    <td style="text-align:center"><span style="font-size:12px;color:#4B5563">${esc(o.createdBy || o.sender || '—')}</span></td>
-                    <td style="font-size:11.5px;color:#64748B;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;white-space:nowrap">${esc(o.createdAt || '—')}</td>
-                    <td style="text-align:center">
-                      <div style="display:inline-flex;align-items:center;gap:10px">
+                    <td>${noteCell(o)}</td>
+                    <td class="ord-owner">${esc(o.sender || '—')}</td>
+                    <td class="ord-time">${esc(date)}<div class="ord-sub">${esc(time)}</div></td>
+                    <td class="ord-actions">
+                      <div>
                         <button type="button" class="crmv4-op-a" data-ord-edit="${esc(o.id)}">编辑</button>
-                        <button type="button" class="crmv4-op-a is-del" data-ord-del="${esc(o.id)}">删除</button>
+                        ${o.shippedAt?`<button type="button" class="crmv4-op-a" data-ord-return="${esc(o.id)}">退样</button>`:`<button type="button" class="crmv4-op-a is-del" data-ord-del="${esc(o.id)}">删除</button>`}
                       </div>
                     </td>
                   </tr>
                 `;
-              }).join('') || '<tr><td colspan="15" style="text-align:center;color:#9CA3AF;padding:42px">暂无符合筛选条件的样品订单</td></tr>'}
+              }) || '<tr><td colspan="13" style="text-align:center;color:#9CA3AF;padding:42px">暂无符合筛选条件的样品订单</td></tr>'}
             </tbody>
           </table>
         </div>
       </div>
     `;
 
-    rootEl.querySelector('#crmv6BtnExportErp')?.addEventListener('click', () => exportOrderCsv(filteredBase));
+    rootEl.querySelector('#crmv6BtnExportErp')?.addEventListener('click', () => exportOrderCsv(rows));
     rootEl.querySelector('#crmv6BtnBatchTrack')?.addEventListener('click', () => openBatchOrderTrackingModal(rootEl));
 
+    bindRecordNotes(container, rootEl, allOrders, store().updateSampleOrder);
+    const orderTable = container.querySelector('.ord-table');
+    syncOrderColumns(orderTable);
+    orderTableObserver.observe(orderTable);
+    grouping.bind(container, () => renderSamples(rootEl));
     const applyFilterValues = () => {
+      ui.orderStatus = checkedValues(container, 'fOrdStatus');
       ui.ordDateStart = container.querySelector('#fOrdDateStart')?.value || '';
       ui.ordDateEnd = container.querySelector('#fOrdDateEnd')?.value || '';
       ui.ordIdQuery = container.querySelector('#fOrdId')?.value || '';
@@ -604,7 +797,7 @@
       ui.ordAuditStatus = '';
       ui.ordLogisticsStatus = '';
       ui.ordTrackQuery = '';
-      ui.orderStatus = 'all';
+      ui.orderStatus = [];
       renderSamples(rootEl);
     });
     ['#fOrdDateStart', '#fOrdDateEnd', '#fOrdAudit', '#fOrdLogistics'].forEach(sel => {
@@ -615,10 +808,7 @@
         if (e.key === 'Enter') { e.preventDefault(); applyFilterValues(); }
       });
     });
-    container.querySelectorAll('[data-ord-st]').forEach(b => b.addEventListener('click', () => {
-      ui.orderStatus = b.dataset.ordSt;
-      renderSamples(rootEl);
-    }));
+    bindMultiFilters(rootEl, applyFilterValues);
 
     const saveOrderTrack = orderId => {
       const inp = container.querySelector(`[data-ord-trk-inp="${CSS.escape(orderId)}"]`);
@@ -626,9 +816,10 @@
       const val = inp.value.trim();
       if (!val) { toast('请输入快递单号'); inp.focus(); return; }
       const updated = store().fillSampleOrderTracking(orderId, val);
+      if(!updated)return toast('请先完成审批');
       ui.editingTrackOrderId = null;
       renderSamples(rootEl);
-      toast(`已回填 ${updated?.carrier || '快递'} ${val}，并已同步至【返链管理】`);
+      toast(`已更新 ${updated.carrier || '快递'} ${val}，样品已出库`);
     };
     container.querySelectorAll('[data-ord-trk-save]').forEach(b => b.addEventListener('click', () => saveOrderTrack(b.dataset.ordTrkSave)));
     container.querySelectorAll('[data-ord-trk-inp]').forEach(inp => inp.addEventListener('keydown', e => {
@@ -660,11 +851,12 @@
       const ord = allOrders.find(x => x.id === b.dataset.ordEdit);
       if (ord) openEditSampleOrderModal(rootEl, ord);
     }));
+    container.querySelectorAll('[data-ord-return]').forEach(b=>b.onclick=()=>openNewRefundModal(rootEl,allOrders.find(o=>o.id===b.dataset.ordReturn)));
     container.querySelectorAll('[data-ord-del]').forEach(b => b.addEventListener('click', () => {
       const ord = allOrders.find(x => x.id === b.dataset.ordDel);
       if (!ord) return;
       if (!window.confirm(`确定删除样品订单「${ord.id} · ${ord.creatorName}」吗？删除后无法恢复。`)) return;
-      store().deleteSampleOrder(ord.id);
+      if(!store().deleteSampleOrder(ord.id))return toast('已出库的订单请通过退样管理处理');
       renderSamples(rootEl);
       toast(`已删除样品订单 ${ord.id}`);
     }));
@@ -744,12 +936,8 @@
           <label><span>达人名称 *</span><input name="creatorName" value="${esc(ord.creatorName)}" required /></label>
           <label><span>达人 UID</span><input name="creatorUid" value="${esc(ord.creatorUid || '')}" placeholder="输入抖音 UID" /></label>
         </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:10px">
-          <label><span>内容形式</span>
-            <select name="contentType">
-              ${['种草-视频', '种草-图文', '带货-视频', '带货-直播'].map(ct => `<option value="${ct}" ${ord.contentType === ct ? 'selected' : ''}>${ct}</option>`).join('')}
-            </select>
-          </label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div style="grid-column:1/-1"><span style="display:block;margin-bottom:6px">内容形式（多选）</span>${formatPicker(ord.contentType)}</div>
           <label><span>品类</span><input name="category" value="${esc(ord.category || 'miniso-毛绒')}" placeholder="如：miniso-毛绒" /></label>
           <label><span>寄样产品69码</span><input name="barcode69" value="${esc(ord.barcode69 || '')}" placeholder="如：6977653621576" /></label>
         </div>
@@ -771,7 +959,7 @@
             </select>
           </label>
         </div>
-        <label><span>备注</span><textarea name="note" rows="2">${esc(ord.note || '')}</textarea></label>
+        ${noteField(ord.note)}
         <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px">
           <button type="button" class="crmi-btn" data-cancel>取消</button>
           <button type="submit" class="crmi-btn crmi-btn-primary">保存修改</button>
@@ -779,11 +967,15 @@
       </form>
     `, 560);
     body.querySelector('[data-cancel]')?.addEventListener('click', close);
+    bindFormatPicker(body);
+    body.querySelector('[name=status]').disabled=true;
+    body.querySelectorAll('[name=sku],[name=spec],[name=barcode69],[name=category]').forEach(n=>n.readOnly=true);
+    if(ord.shippedAt)body.querySelector('[name=qty]').readOnly=true;
     body.querySelector('#crmv6EditOrderForm')?.addEventListener('submit', e => {
       e.preventDefault();
       const fd = Object.fromEntries(new FormData(e.target).entries());
       fd.senderId = e.target.elements.sender.dataset.accountId;
-      store().updateSampleOrder(ord.id, fd);
+      if(!store().updateSampleOrder(ord.id, fd))return toast('库存不足或样品已出库，无法修改');
       close();
       renderSamples(rootEl);
       toast(`已保存样品订单 ${ord.id} 的修改`);
@@ -794,6 +986,7 @@
   function renderNewSampleApplyView(container, rootEl) {
     if (!ui.applyDraft) ui.applyDraft = createFreshApplyDraft({ source: 'samples' });
     const d = ui.applyDraft;
+    if (!d.batch) return renderUidApply(container, rootEl);
     const isLockedSub = d.source === 'subproject';
     const isProjectMode = isLockedSub || d.pickMode === 'project';
     const projects = store().getProjects();
@@ -823,10 +1016,6 @@
       <div class="crmi-card crmv6-form-card">
         <div class="crmv6-sec-head">
           <div class="crmv6-sec-title"><i></i>1. 选择合作对象</div>
-          <div style="display:flex;align-items:center;gap:8px">
-            <span style="font-size:12px;color:#6B7280">默认跟进人</span>
-            <input type="text" id="apOwnerInp" data-person="sender" class="crmv4-select" style="width:100px" value="${esc(d.owner)}" placeholder="跟进人" />
-          </div>
         </div>
 
         ${isLockedSub ? `
@@ -886,9 +1075,8 @@
                 ${d.targets.map((t, idx) => `
                   <tr>
                     <td>
-                      ${isProjectMode
-                        ? `<div style="font-size:13px;font-weight:600;color:#111827;padding:0 4px">${esc(t.creatorName)}</div>`
-                        : `<input type="text" class="crmv6-cell-inp" data-t-field="creatorName" data-t-idx="${idx}" value="${esc(t.creatorName)}" placeholder="输入达人昵称" />`}
+                      <strong>${esc(t.creatorName)}</strong>
+                      <div class="crmi-sub">UID ${esc(t.creatorUid || '—')}</div>
                     </td>
                     <td><input type="text" class="crmv6-cell-inp" data-t-field="recipientName" data-t-idx="${idx}" value="${esc(t.recipientName)}" placeholder="姓名" /></td>
                     <td><input type="text" class="crmv6-cell-inp" data-t-field="recipientPhone" data-t-idx="${idx}" value="${esc(t.recipientPhone)}" placeholder="11位手机号" /></td>
@@ -948,7 +1136,7 @@
                   <td><input type="text" class="crmv6-cell-inp" data-i-field="sku" data-i-idx="${idx}" value="${esc(it.sku)}" placeholder="输入商品名称" /></td>
                   <td><input type="text" class="crmv6-cell-inp" data-i-field="spec" data-i-idx="${idx}" value="${esc(it.spec)}" placeholder="如：常规礼盒装" /></td>
                   <td><input type="number" min="1" class="crmv6-cell-inp" style="text-align:center" data-i-field="qty" data-i-idx="${idx}" value="${num(it.qty) || 1}" /></td>
-                  <td><input class="crmv6-cell-inp" data-person="sender" data-i-field="sender" data-i-idx="${idx}" value="${esc(it.sender||'')}" placeholder="沿用默认跟进人"></td>
+                  <td><input class="crmv6-cell-inp" data-person="sender" data-i-field="sender" data-i-idx="${idx}" value="${esc(it.sender||'')}" placeholder="输入姓名搜索"></td>
                   ${d.approvalMode==='approve'?`<td><input class="crmv6-cell-inp" data-person="approver" data-i-field="approver" data-i-idx="${idx}" value="${esc(it.approver||'')}" placeholder="默认 · ${esc(d.approver)}"></td>`:''}
                   <td style="text-align:center">
                     <button type="button" class="crmv4-op-a is-del" data-i-del="${idx}">移除</button>
@@ -960,7 +1148,7 @@
         </div>
 
         <div class="crmv6-sec-foot">
-          <span style="color:#64748b;font-size:12px">提交审批时，每位达人每行商品单独成单，未指定人员时沿用默认设置。</span>
+          <span style="color:#64748b;font-size:12px">提交审批时，每位达人每行商品单独成单，跟进人留空时使用当前账号，审批人留空时使用默认审批人。</span>
           <button type="button" class="crmv6-add-link" id="apAddSku">+ 添加商品 (${d.items.length}/10)</button>
         </div>
       </div>
@@ -973,27 +1161,15 @@
         <div class="crmv6-agree-grid">
           <div class="crmv6-agree-row">
             <div class="crmv6-agree-label"><span class="crmv6-req">*</span>内容形式</div>
-            <div class="crmv6-radio-group">
-              ${['种草-视频', '种草-图文', '带货-视频', '带货-直播'].map(m => `
-                <button type="button" class="crmv6-radio-pill ${d.contentType === m ? 'active' : ''}" data-ap-ct="${m}">${m}</button>
-              `).join('')}
-            </div>
+            ${formatPicker(d.contentType)}
+            <span style="font-size:12px;color:#64748b;align-self:center;white-space:nowrap">可多选</span>
           </div>
 
           <div class="crmv6-agree-row">
-            <div class="crmv6-agree-label">品类 / 69码</div>
-            <div class="crmv6-cost-pair">
-              <label>
-                <span>品类</span>
-                <input type="text" id="apCategory" class="crmv6-cell-inp" value="${esc(d.category || 'miniso-毛绒')}" placeholder="如：miniso-毛绒" />
-              </label>
-              <label>
-                <span>寄样产品69码</span>
-                <input type="text" id="apBarcode69" class="crmv6-cell-inp" value="${esc(d.barcode69 || '')}" placeholder="如：6977653621576" />
-              </label>
-            </div>
+            <div class="crmv6-agree-label">寄样方式</div>
+            <select id="apSampleMode" class="crmv6-cell-inp" style="max-width:120px"><option>赠样</option><option ${d.loan?'selected':''}>借样</option></select>
+            <label id="apDueBox" style="display:${d.loan?'flex':'none'};align-items:center;gap:8px">应还日期<input type="date" id="apDue" class="crmv6-cell-inp" min="${store().todayIso()}" value="${esc(d.loanDue)}"></label>
           </div>
-
           <div class="crmv6-agree-row">
             <div class="crmv6-agree-label">审批流向</div>
             <div class="crmv6-radio-group">
@@ -1045,8 +1221,6 @@
       d.targets = [];
       renderSamples(rootEl);
     });
-    container.querySelector('#apOwnerInp')?.addEventListener('input', e => { d.owner = e.target.value; d.senderId = e.target.dataset.accountId; });
-    container.querySelector('#apSyncToPool')?.addEventListener('change', e => { d.syncToPool = e.target.checked; });
     container.querySelectorAll('[data-t-field]').forEach(inp => inp.addEventListener('input', () => {
       const idx = Number(inp.dataset.tIdx);
       if (d.targets[idx]) d.targets[idx][inp.dataset.tField] = inp.value;
@@ -1062,13 +1236,8 @@
 
     const pickSub = () => openPickSubCreatorsForSampleModal(d, () => renderSamples(rootEl));
     const pickPool = () => openPickPoolForSampleModal(d, () => renderSamples(rootEl));
-    const addBlank = () => {
-      d.targets.push({ creatorRecordId: '', creatorName: '', track: '泛好物', profileUrl: '', recipientName: '', recipientPhone: '', recipientAddress: '' });
-      renderSamples(rootEl);
-    };
     ['#apPickFromSub', '#apPickFromSubTop', '#apEmptyPickSub'].forEach(s => container.querySelector(s)?.addEventListener('click', pickSub));
     ['#apPickFromPool', '#apPickFromPoolTop', '#apEmptyPickPool'].forEach(s => container.querySelector(s)?.addEventListener('click', pickPool));
-    ['#apAddBlankTarget', '#apAddBlankTargetTop', '#apEmptyAddBlank'].forEach(s => container.querySelector(s)?.addEventListener('click', addBlank));
 
     container.querySelectorAll('[data-i-field]').forEach(inp => inp.addEventListener('input', () => {
       const idx = Number(inp.dataset.iIdx);
@@ -1078,6 +1247,12 @@
         d.items[idx][f] = f === 'qty' ? Number(inp.value || 1) : inp.value;
       }
     }));
+    container.querySelector('#apSampleMode').onchange=ev=>{
+      d.loan=ev.target.value==='借样';
+      container.querySelector('#apDueBox').style.display=d.loan?'flex':'none';
+    };
+    container.querySelector('#apDue').onchange=ev=>{d.loanDue=ev.target.value;};
+    container.querySelectorAll('[data-i-field=sku]').forEach((n,i)=>window.CrmCommerce.bindStock(n.closest('tr'),d.items[i],d.targets.length||1));
     container.querySelectorAll('[data-i-del]').forEach(b => b.addEventListener('click', () => {
       const idx = Number(b.dataset.iDel);
       if (d.items.length > 1) d.items.splice(idx, 1);
@@ -1091,17 +1266,16 @@
     });
     container.querySelector('#apUseSubSku')?.addEventListener('click', () => {
       if (activeSub?.monthPlan?.sku) {
-        d.items[0].sku = activeSub.monthPlan.sku;
+        d.items[0].stockId='';d.items[0].sku = activeSub.monthPlan.sku;
         renderSamples(rootEl);
         toast('已填入本子项目主打单品');
       }
     });
 
-    container.querySelectorAll('[data-ap-ct]').forEach(b => b.addEventListener('click', () => {
-      d.contentType = b.dataset.apCt;
-      d.coopMode = d.contentType.includes('图文') ? '图文' : (d.contentType.includes('直播') ? '直播' : '短视频');
-      renderSamples(rootEl);
-    }));
+    bindFormatPicker(container, value => {
+      d.contentType = value;
+      d.coopMode = cooperationModes(value);
+    });
     container.querySelector('#apCategory')?.addEventListener('input', e => { d.category = e.target.value; });
     container.querySelector('#apBarcode69')?.addEventListener('input', e => { d.barcode69 = e.target.value; });
     container.querySelectorAll('[data-ap-appr]').forEach(b => b.addEventListener('click', () => {
@@ -1129,36 +1303,21 @@
       if (!validTargets.length) { toast('请至少选择 1 位合作达人'); return; }
       const validItems = d.items.filter(it => (it.sku || '').trim());
       if (!validItems.length) { toast('请至少填写 1 个合作商品'); return; }
+      if(d.loan && (!d.loanDue || d.loanDue<store().todayIso()))return toast('请填写有效的应还日期');
+      const missingGoal=container.querySelector('.g-assignment select:invalid');
+      if(missingGoal){missingGoal.focus();return toast('请选择重点品的负责商务和方向');}
+      const problem=window.CrmCommerce.validate(validItems,validTargets.length,undefined,d.contentType);
+      if(problem)return toast(problem);
       const missingAddr = validTargets.find(t => !(t.recipientPhone || '').trim() || !(t.recipientAddress || '').trim());
       if (missingAddr) { toast(`请完善达人「${missingAddr.creatorName}」的手机号与收货地址`); return; }
       if (d.approvalMode === 'approve' && validItems.some(it => !it.approver?.trim() && !d.approver?.trim())) { toast('请填写样品审批人或默认审批人'); return; }
 
-      let addedToPool = 0;
-      if (!isProjectMode && d.syncToPool !== false && store().upsertCreatorPoolRecord) {
-        const curNames = new Set(store().getCreatorPoolList().map(r => String(r.creatorName || '').trim().toLowerCase()));
-        validTargets.forEach(t => {
-          const nm = String(t.creatorName || '').trim();
-          if (!nm || curNames.has(nm.toLowerCase())) return;
-          curNames.add(nm.toLowerCase());
-          store().upsertCreatorPoolRecord(null, {
-            creatorName: nm,
-            sender: d.owner || '李娅',
-            phone: t.recipientPhone || '',
-            address: t.recipientAddress || '',
-            contactStatus: '已建联',
-            track: t.track || '泛好物分享'
-          });
-          addedToPool++;
-        });
-      }
-
       const created = store().createSampleOrdersBatch({
         projectId: isProjectMode ? (d.projectId || '') : '',
         subProjectId: isProjectMode ? (d.subProjectId || '') : '',
-        sender: d.owner || '李娅',
-        targets: validTargets, senderId: d.senderId, approverId: d.approverId,
-        splitItems: d.approvalMode === 'approve' || validItems.some(it => it.sender?.trim()),
-        items: validItems.map(it => ({ sender: it.sender, senderId: it.senderId, approver: it.approver, approverId: it.approverId, sku: it.sku, spec: it.spec || '常规装', qty: num(it.qty) || 1, merchantCode: '', unitPrice: 0 })),
+        targets: validTargets, approverId: d.approverId,
+        splitItems:true, loanDue:d.loan?d.loanDue:'',
+        items: validItems.map(it=>({...it,...window.CrmCommerce.itemInfo(it.stockId)})),
         coopMode: d.coopMode,
         contentType: d.contentType || '种草-视频',
         category: d.category || 'miniso-毛绒',
@@ -1170,8 +1329,9 @@
         approvalMode: d.approvalMode === 'auto' ? 'direct' : 'approve',
         approver: d.approvalMode === 'approve' ? (d.approver || '廖露露') : ''
       });
+      if (!created.length) return toast('申样保存失败，请检查本地存储');
       ui.applyDraft = null;
-      ui.orderStatus = 'all';
+      ui.orderStatus = [];
       const goApprove = d.approvalMode === 'approve';
       if (window.__crmSwitchExtView) {
         window.__crmSwitchExtView(goApprove ? 'sample-approve' : 'samples');
@@ -1179,10 +1339,9 @@
         ui.sampleSubView = goApprove ? 'approve' : 'orders';
         renderSamples(rootEl);
       }
-      const poolTip = addedToPool ? `，并将 ${addedToPool} 位新达人同步加入【达人库】` : '';
       toast(goApprove
-        ? `已提交 ${created.length} 条申样单进入【样品审批】${poolTip}`
-        : `已生成 ${created.length} 条待发货样品单${poolTip}`);
+        ? `已提交 ${created.length} 条申样单进入【样品审批】`
+        : `已生成 ${created.length} 条待发货样品单`);
     });
   }
 
@@ -1253,13 +1412,7 @@
       if (!selectableRows.some(w => w.id === id)) ui.selectedApproveIds.delete(id);
     });
 
-    const ctTone = ct => {
-      const s = String(ct || '');
-      if (s.includes('图文')) return 'crmv4-t-purple';
-      if (s.includes('直播')) return 'crmi-t-amber';
-      if (s.includes('带货')) return 'crmv4-t-cyan';
-      return 'crmi-t-brand';
-    };
+
     const stateBadgeHtml = o => {
       const st = deriveApprState(o);
       if (st === '待审核') return `<span class="crmi-tag crmi-t-amber">审批中</span>`;
@@ -1310,7 +1463,7 @@
 
       <!-- 主表格卡片 -->
       <div class="crmi-card crmv7-appr-tcard">
-        <div class="crmv7-appr-tabbar">
+        ${tabDefs.length > 1 ? `<div class="crmv7-appr-tabbar">
           <div class="crmv7-appr-tabs" role="tablist">
             ${tabDefs.map(t => `
               <button type="button" class="crmv7-appr-tab ${ui.apprTab === t.key ? 'active' : ''}" data-appr-tab="${t.key}">
@@ -1325,7 +1478,7 @@
               <button type="button" class="crmi-btn crmi-btn-sm crmi-btn-primary" id="crmv6BatchPass" ${ui.selectedApproveIds.size ? '' : 'disabled'}>批量通过${ui.selectedApproveIds.size ? ` (${ui.selectedApproveIds.size})` : ''}</button>
             ` : `<span class="crmv6-bl-gcount">共 ${rows.length} 条记录</span>`}
           </div>
-        </div>
+        </div>` : ''}
 
         <div class="crmi-table-wrap">
           <table class="crmi-table crmv4-exec-table crmv6-order-table crmv7-appr-table">
@@ -1351,7 +1504,7 @@
                 const apName = o.approver || '廖露露';
                 const initName = o.createdBy || o.sender || '—';
                 const st = deriveApprState(o);
-                const formatTag = `<span class="crmi-tag ${ctTone(o.contentType || '种草-视频')}">${esc(o.contentType || '种草-视频')}</span>`;
+                const formatTag = formatTags(o.contentType);
                 const isPending = o.status === '待审核';
                 return `
                   <tr class="${checked ? 'is-row-checked' : ''}">
@@ -1393,7 +1546,6 @@
                               : st === '已驳回'
                                 ? `<span class="crmv7-flow-rej">✕ ${esc(o.approvedBy || apName)} 已驳回</span>`
                                 : `<span class="crmv7-flow-muted">已撤回申请</span>`}
-                          ${o.remindedAt && isPending ? `<div class="crmv7-flow-sub">已于 ${esc(o.remindedAt.slice(5))} 催办</div>` : ''}
                         </div>
                       ` : `
                         <div class="crmv7-flow-pair">
@@ -1418,7 +1570,6 @@
                           <button type="button" class="crmv4-op-a" data-appr-trail="${esc(o.id)}">轨迹</button>
                         ` : ui.apprTab === 'mine' ? (
                           isPending ? `
-                            ${o.approverId === '' ? '' : `<button type="button" class="crmv4-op-a" data-appr-remind="${esc(o.id)}">催办</button>`}
                             <button type="button" class="crmv4-op-a is-del" data-appr-withdraw="${esc(o.id)}">撤回</button>
                           ` : (st === '已驳回' || st === '已撤回') ? `
                             <button type="button" class="crmi-btn crmi-btn-sm crmi-btn-soft" data-appr-resubmit="${esc(o.id)}">修改重提</button>
@@ -1433,7 +1584,7 @@
                     </td>
                   </tr>
                 `;
-              }).join('') || `<tr><td colspan="${canSelectBatch ? 10 : 9}" style="text-align:center;color:#9CA3AF;padding:48px">${ui.apprTab === 'todo' ? '🎉 当前没有待您审批的申样单' : (ui.apprTab === 'mine' ? '您暂未发起过申样审批，点击右上角「+ 发起申样审批」体验' : '暂无符合条件的审批记录')}</td></tr>`}
+              }).join('') || `<tr><td colspan="${canSelectBatch ? 10 : 9}" style="text-align:center;color:#9CA3AF;padding:48px">${ui.apprTab === 'todo' ? '🎉 当前没有待您审批的申样单' : (ui.apprTab === 'mine' ? '暂未发起申样审批，请从样品管理新增' : '暂无符合条件的审批记录')}</td></tr>`}
             </tbody>
           </table>
         </div>
@@ -1504,7 +1655,7 @@
           const cnt = store().approveSampleOrders(ids, false, reason, curAcc.name);
           ids.forEach(id => ui.selectedApproveIds.delete(id));
           renderSamples(rootEl);
-          toast(`已驳回 ${cnt} 条申样单，发起人可在「我发起的」查看驳回原因`);
+          toast(`已驳回 ${cnt} 条申样单，发起人可在「样品审批」查看驳回原因`);
         });
       } else {
         const cnt = store().approveSampleOrders(ids, true, '', curAcc.name);
@@ -1519,12 +1670,6 @@
     container.querySelectorAll('[data-appr-pass]').forEach(b => b.addEventListener('click', () => doApprove([b.dataset.apprPass], 'pass')));
     container.querySelectorAll('[data-appr-reject]').forEach(b => b.addEventListener('click', () => doApprove([b.dataset.apprReject], 'reject')));
 
-    // 发起人操作：催办 / 撤回 / 修改重提 / 查看轨迹
-    container.querySelectorAll('[data-appr-remind]').forEach(b => b.addEventListener('click', () => {
-      const o = store().remindSampleOrderApprover(b.dataset.apprRemind);
-      renderSamples(rootEl);
-      if (o) toast(`已向审批人「${o.approver || '廖露露'}」发送催办提醒`);
-    }));
     container.querySelectorAll('[data-appr-withdraw]').forEach(b => b.addEventListener('click', () => {
       const id = b.dataset.apprWithdraw;
       if (!confirm(`确定撤回申样单 ${id} 的审批申请吗？撤回后可修改重新提交。`)) return;
@@ -1618,9 +1763,12 @@
       </form>
     `, 540);
     body.querySelector('[data-cancel]')?.addEventListener('click', close);
+    body.querySelectorAll('[name=sku],[name=spec]').forEach(n=>n.readOnly=true);
     body.querySelector('#crmv7ResubmitForm')?.addEventListener('submit', e => {
       e.preventDefault();
       const fd = Object.fromEntries(new FormData(e.target).entries());
+      const problem=window.CrmCommerce.validate([{...firstItem,qty:fd.qty},...order.items.slice(1)],1,order.id);
+      if(problem)return toast(problem);
       store().updateSampleOrder(order.id, { sku: fd.sku, spec: fd.spec, qty: fd.qty, note: fd.note });
       store().resubmitSampleOrder(order.id, fd.approver, e.target.elements.approver.dataset.accountId);
       close();
@@ -1653,8 +1801,8 @@
       return true;
     });
 
-    const cnt = k => k === 'all' ? baseRows.length : baseRows.filter(r => r.status === k).length;
-    const rows = baseRows.filter(r => ui.refundStatus === 'all' || r.status === ui.refundStatus);
+    const { rows, statusControl } = statusFilter('fRfStatus', '退样状态', baseRows, ui.refundStatus,
+      ['待退样', '退样中', '已退样', '已取消']);
     const stTag = st => st === '已退样' ? 'crmi-t-green' : (st === '退样中' ? 'crmi-t-brand' : (st === '待退样' ? 'crmi-t-amber' : 'crmi-t-gray'));
 
     // 清理不在当前可见列表中的勾选 ID
@@ -1695,32 +1843,23 @@
 
       <div class="crmi-card">
         <div class="crmv6-bl-topbar">
-          <div class="crmv4-status-pills">
-            ${[
-              ['all', `全部 (${cnt('all')})`],
-              ['待退样', `待退样 (${cnt('待退样')})`],
-              ['退样中', `退样中 (${cnt('退样中')})`],
-              ['已退样', `已退样 (${cnt('已退样')})`],
-              ['已取消', `已取消 (${cnt('已取消')})`]
-            ].map(([k, label]) => `
-              <button type="button" class="crmv4-spill ${ui.refundStatus === k ? 'active' : ''}" data-rf-st="${k}">${label}</button>
-            `).join('')}
-          </div>
+          ${statusControl}
           <span class="crmv6-bl-gcount">共 ${rows.length} 条退样记录</span>
         </div>
 
         <div class="crmi-table-wrap">
-          <table class="crmi-table crmv4-exec-table crmv6-order-table" style="min-width:1200px">
+          <table class="crmi-table crmv4-exec-table crmv6-order-table refund-table">
             <thead>
               <tr>
-                <th style="width:152px">退样达人</th>
-                <th style="width:236px">退样商品</th>
-                <th style="width:250px">物流信息</th>
-                <th style="width:118px;text-align:center">创建人</th>
-                <th style="width:190px">退样原因</th>
-                <th style="width:170px">关联申样单号</th>
-                <th style="width:86px;text-align:center">状态</th>
-                <th style="width:96px;text-align:center">操作</th>
+                <th style="width:115px">退样达人</th>
+                <th style="width:135px">退样商品</th>
+                <th style="width:175px">物流信息</th>
+                <th style="width:94px;text-align:center">创建人</th>
+                <th style="width:119px">退样原因</th>
+                <th style="width:108px">备注</th>
+                <th style="width:134px">关联申样单号</th>
+                <th style="width:78px;text-align:center">状态</th>
+                <th style="width:128px;text-align:center">操作</th>
               </tr>
             </thead>
             <tbody>
@@ -1728,6 +1867,7 @@
                 const pObj = projMap.get(r.projectId);
                 const sObj = subMap.get(r.subProjectId);
                 const isEdTrk = ui.editingRefundTrackId === r.id;
+                const reviewed = window.CrmCommerce.reviewed(r);
                 return `
                   <tr>
                     <td>
@@ -1764,20 +1904,23 @@
                       <div style="font-size:11px;color:#9CA3AF;margin-top:3px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace">${esc(String(r.createdAt || '').slice(0, 10) || '—')}</div>
                     </td>
                     <td style="font-size:12px;color:#4B5563;line-height:1.45">${esc(r.reason || '—')}</td>
+                    <td>${noteCell(r, reviewed, '-')}</td>
                     <td>
                       <code style="font-size:11.5px;font-weight:700;color:#111827">${esc(r.sampleOrderId || '—')}</code>
                       ${sObj ? `<div style="font-size:11px;color:#8B95A5;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:160px" title="${esc(sObj.name)}">${esc(sObj.name)}</div>` : (pObj ? `<div style="font-size:11px;color:#8B95A5;margin-top:2px">${esc(pObj.name)}</div>` : '')}
                     </td>
                     <td style="text-align:center"><span class="crmi-tag ${stTag(r.status)}">${esc(r.status)}</span></td>
                     <td style="text-align:center">
-                      <div style="display:inline-flex;align-items:center;gap:10px">
-                        <button type="button" class="crmv4-op-a" data-rf-edit="${esc(r.id)}">编辑</button>
-                        <button type="button" class="crmv4-op-a is-del" data-rf-del="${esc(r.id)}">删除</button>
+                      <div style="display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px">
+                        ${reviewed?'已验收':`
+                          ${r.status==='已退样'?`<button type="button" class="crmv4-op-a" data-inspect="${esc(r.id)}">验收</button>`:''}
+                          <button type="button" class="crmv4-op-a" data-rf-edit="${esc(r.id)}">编辑</button>
+                          <button type="button" class="crmv4-op-a is-del" data-rf-del="${esc(r.id)}">删除</button>`}
                       </div>
                     </td>
                   </tr>
                 `;
-              }).join('') || '<tr><td colspan="8" style="text-align:center;color:#9CA3AF;padding:42px">暂无匹配的退样记录</td></tr>'}
+              }).join('') || '<tr><td colspan="9" style="text-align:center;color:#9CA3AF;padding:42px">暂无匹配的退样记录</td></tr>'}
             </tbody>
           </table>
         </div>
@@ -1792,7 +1935,7 @@
       btnConfirm.classList.toggle('crmi-btn-soft', n > 0);
       btnConfirm.classList.toggle('crmv6-btn-muted', n === 0);
       btnConfirm.textContent = n ? `确认收货 (${n})` : '确认收货';
-      btnConfirm.title = n ? `确认已勾选的 ${n} 条退样单收货入库` : '请先勾选退样记录后再确认收货';
+      btnConfirm.title = n ? `确认已勾选的 ${n} 条退样单收货，待验收` : '请先勾选退样记录后再确认收货';
     };
 
     rootEl.querySelector('#crmv6BtnNewRefund')?.addEventListener('click', () => openNewRefundModal(rootEl, null));
@@ -1803,10 +1946,11 @@
       const n = store().confirmRefundSamplesBatch(ids);
       ui.selectedRefundIds.clear();
       renderSamples(rootEl);
-      toast(n ? `已确认 ${n} 条退样单收货入库` : '所选记录均已完成收货或已取消');
+      toast(n ? `已确认 ${n} 条退样单收货，待验收` : '所选记录均已完成收货或已取消');
     });
 
     const applyRfFilters = () => {
+      ui.refundStatus = checkedValues(container, 'fRfStatus');
       ui.refundDateStart = container.querySelector('#fRfDateStart')?.value || '';
       ui.refundDateEnd = container.querySelector('#fRfDateEnd')?.value || '';
       ui.refundIdQuery = container.querySelector('#fRfId')?.value || '';
@@ -1826,14 +1970,11 @@
       ui.refundIdQuery = '';
       ui.refundQuery = '';
       ui.refundTrackQuery = '';
-      ui.refundStatus = 'all';
+      ui.refundStatus = [];
       renderSamples(rootEl);
     });
 
-    container.querySelectorAll('[data-rf-st]').forEach(b => b.addEventListener('click', () => {
-      ui.refundStatus = b.dataset.rfSt;
-      renderSamples(rootEl);
-    }));
+    bindMultiFilters(rootEl, applyRfFilters);
 
     container.querySelector('#rfCheckAll')?.addEventListener('change', e => {
       if (e.target.checked) rows.forEach(r => ui.selectedRefundIds.add(r.id));
@@ -1884,6 +2025,8 @@
       renderSamples(rootEl);
       if (res) toast(`已同步退回物流：${res.logisticsNode || '已更新为最新状态'}`);
     }));
+    bindRecordNotes(container, rootEl, allRefunds, store().updateRefundSample);
+    container.querySelectorAll('[data-inspect]').forEach(b=>b.onclick=()=>window.CrmCommerce.inspect(allRefunds.find(r=>r.id===b.dataset.inspect),()=>renderSamples(rootEl)));
     container.querySelectorAll('[data-rf-edit]').forEach(b => b.addEventListener('click', () => {
       const item = allRefunds.find(x => x.id === b.dataset.rfEdit);
       if (item) openEditRefundModal(rootEl, item);
@@ -1900,6 +2043,23 @@
   }
 
   // ==================== 2. 独立模块：【返链管理】（严格对齐飞书台账字段） ====================
+  // 数量基于其他条件过滤后的结果，允许继续勾选当前未显示的状态。
+  function statusFilter(id, label, base, selected, defaults, read = row => row.status) {
+    const names = new Map(defaults.map(v => Array.isArray(v) ? v : [v, v]));
+    const counts = new Map();
+    for (const row of base) {
+      const key = read(row);
+      if (key && !names.has(key)) names.set(key, key);
+      counts.set(key, (counts.get(key) || 0) + 1);
+    }
+    for (const key of selected) if (!names.has(key)) names.set(key, key);
+    const options = [...names].map(([key, name]) => [key, `${name} (${counts.get(key) || 0})`]);
+    return {
+      rows: selected.length ? base.filter(row => selected.includes(read(row))) : base,
+      statusControl: multiFilter(id, label, `全部状态 (${base.length})`, options, selected)
+    };
+  }
+
   // Each field is a union of its selected options. Empty means unrestricted.
   function multiFilter(id, label, placeholder, options, selected) {
     const choices = options.map(item => typeof item === 'string' ? [item,item] : item);
@@ -1958,8 +2118,8 @@
     const allCollabs = store().getAllCollabs();
     const projMap = new Map(store().getProjects().map(p => [p.id, p]));
     const subMap = new Map(store().getSubProjects().map(s => [s.id, s]));
-    const contentTypes = [...new Set(['种草-视频', '种草-图文', '带货-视频', '带货-直播', ...allCollabs.map(r => (r.contentType || '').trim()).filter(Boolean)])];
-    const owners = [...new Set(allCollabs.map(r => (r.sender || '').trim()).filter(Boolean))];
+    const contentTypes = [...new Set(['种草-视频', '种草-图文', '带货-视频', '带货-直播','带货-图文', ...allCollabs.flatMap(r => splitFormats(r.contentType))])];
+    const owners = [...new Set(allCollabs.flatMap(r => [r.sender,r.goalSaleOwner]).filter(Boolean))];
     const categories = [...new Set(allCollabs.map(r => (r.category || '').trim()).filter(Boolean))];
 
     ui.blCategory = ui.blCategory.filter(v => categories.includes(v));
@@ -1972,8 +2132,8 @@
         const cq = ui.blCreatorQuery.trim().toLowerCase();
         if (!`${r.creatorName || ''} ${r.creatorUid || ''}`.toLowerCase().includes(cq)) return false;
       }
-      if (ui.blContentType.length && !ui.blContentType.includes((r.contentType || '').trim())) return false;
-      if (ui.blOwner && (r.sender || '').trim() !== ui.blOwner) return false;
+      if (ui.blContentType.length && !splitFormats(r.contentType).some(v => ui.blContentType.includes(v))) return false;
+      if (ui.blOwner && ![r.sender,r.goalSaleOwner].includes(ui.blOwner)) return false;
       if (ui.blCategory.length && !ui.blCategory.includes((r.category || '').trim())) return false;
       if (ui.blProductQuery.trim()) {
         const pq = ui.blProductQuery.trim().toLowerCase();
@@ -1983,24 +2143,13 @@
     };
 
     const baseRows = allCollabs.filter(matchesBlFilters);
-    const linkState = r => !r.workUrl?.trim() ? 'pending' :
+    const liveOnly = r => r.contentType === '带货-直播' && !r.workUrl?.trim();
+    const linkState = r => liveOnly(r) ? 'live' : !r.workUrl?.trim() ? 'pending' :
       (r.linkStatus === 'invalid' || r.linkStatus === 'zero' || num(r.totalInteractions) <= 0 ? 'anomaly' : 'ok');
-    const pendingLinks = baseRows.filter(r => linkState(r) === 'pending');
-    const anomalyLinks = baseRows.filter(r => linkState(r) === 'anomaly');
-    const okLinks = baseRows.filter(r => linkState(r) === 'ok');
-    const statusOptions = [
-      ['pending', `待填返链 (${pendingLinks.length})`],
-      ['ok', `已返链正常 (${okLinks.length})`],
-      ['anomaly', `404/0互动异常 (${anomalyLinks.length})`]
-    ];
-    const shown = baseRows.filter(r => !ui.blStatus.length || ui.blStatus.includes(linkState(r)));
+    const { rows: shown, statusControl } = statusFilter('fBlStatus', '返链状态', baseRows, ui.blStatus,
+      [['pending', '待填返链'], ['ok', '已返链正常'], ['anomaly', '404/0互动异常'], ['live', '直播无需返链']], linkState);
 
-    const ctTone = ct => {
-      if (ct.includes('图文')) return 'crmv4-t-purple';
-      if (ct.includes('直播')) return 'crmi-t-amber';
-      if (ct.includes('带货')) return 'crmv4-t-cyan';
-      return 'crmi-t-brand';
-    };
+
 
     // 清理不在当前可见列表中的勾选 ID
     const shownIdSet = new Set(shown.map(r => r.id));
@@ -2009,6 +2158,7 @@
     const allChecked = shown.length > 0 && shown.every(r => ui.blSelectedIds.has(r.id));
 
     // 构建分组渲染结构（支持按达人 UID / 子项目 / 商务姓名 / 品类 / 不分组）
+    const monthlyPlan=window.GoalModel.get(window.GoalModel.current()).live;
     const renderBacklinkRow = r => {
       const st = store().deriveRowStatus(r);
       const hasWork = !!(r.workUrl && r.workUrl.trim());
@@ -2030,14 +2180,14 @@
               <div style="font-size:11px;color:#8B95A5;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:155px" title="${esc(pObj?.name || '')}">${esc(pObj ? `【${pObj.brand}】${pObj.name}` : '')}</div>
             ` : `<span style="font-size:11.5px;color:#9CA3AF">独立返链</span>`}
           </td>
-          <td style="text-align:center"><span class="crmi-tag ${ctTone(r.contentType || '')}">${esc(r.contentType || '种草-视频')}</span></td>
-          <td style="text-align:center"><span class="crmi-owner-pill">${esc(r.sender || '—')}</span></td>
+          <td style="text-align:center">${formatTags(r.contentType)}</td>
+          <td style="text-align:center"><span class="crmi-owner-pill">${esc(r.sender || '—')}</span>${r.goalSaleOwner&&r.goalSaleOwner!==r.sender?`<small style="display:block">带货 · ${esc(r.goalSaleOwner)}</small>`:''}</td>
           <td style="font-size:12px;color:#374151">${esc(r.category || '—')}</td>
           <td style="font-size:11.5px;color:#4B5563;font-family:ui-monospace,SFMono-Regular,Menlo,monospace">${esc(r.mallProductId || '—')}</td>
-          <td style="font-size:12.5px;font-weight:500;color:#111827" title="${esc(r.sku || '')}">${esc(r.productShortName || r.sku || '—')}</td>
+          <td style="font-size:12.5px;font-weight:500;color:#111827" title="${esc(r.sku || '')}">${esc(r.productShortName || r.sku || '—')}${r.goalId?`<small style="display:block;color:#5655d8">${esc([monthlyPlan.items.some(x=>window.GoalModel.matchId(x,r.goalId))?'本月重点品':'重点品',r.goalDir].filter(Boolean).join(' · '))}</small>`:''}${r.workUrl?`<small style="display:block;color:#687895">发布 ${esc(r.publishedAt||'待补充')}</small>`:''}</td>
           <td style="font-size:11.5px;color:#6B7280;max-width:124px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(r.note || '')}">${esc(r.note || '—')}</td>
           <td>
-            ${(!hasWork || isEdLink) ? `
+            ${liveOnly(r) ? '<span class="crmv6-muted">直播无需返链</span>' : (!hasWork || isEdLink) ? `
               <div class="crmv4-inline-editor">
                 <input type="url" class="crmv4-inline-input" data-bl-input="${esc(r.id)}" value="${esc(r.workUrl || '')}" placeholder="粘贴抖音返链回车…" />
                 <button type="button" class="crmv4-inline-ok is-brand" data-bl-save="${esc(r.id)}">填入</button>
@@ -2073,7 +2223,8 @@
           </td>
           <td style="font-size:11.5px;color:#64748B;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;white-space:nowrap">${esc(r.createdAt || '—')}</td>
           <td style="text-align:center">
-            <div style="display:inline-flex;align-items:center;gap:10px">
+            <div class="g-return-actions">
+              ${!r.contentType?.includes('带货')?`<button type="button" class="crmv4-op-a" data-add-trade="${esc(r.id)}">追加带货</button>`:window.GoalModel.manager()?`<button type="button" class="crmv4-op-a" data-sale-report="${esc(r.id)}">录入销售</button>`:''}
               <button type="button" class="crmv4-op-a" data-bl-edit-row="${esc(r.id)}">编辑</button>
               <button type="button" class="crmv4-op-a" data-bl-bear="${esc(r.id)}">AI分析</button>
             </div>
@@ -2082,50 +2233,20 @@
       `;
     };
 
-    let tbodyHtml = '';
-    let groupCount = 0;
-    if (!shown.length) {
-      tbodyHtml = '<tr><td colspan="16" style="text-align:center;color:#9CA3AF;padding:42px">暂无匹配的返链记录</td></tr>';
-    } else if (ui.blGroupBy === 'none') {
-      tbodyHtml = shown.map(renderBacklinkRow).join('');
-    } else {
-      const groupMap = new Map();
-      shown.forEach(r => {
-        const key = ui.blGroupBy === 'uid'
-          ? (r.creatorUid || r.creatorName || '未知UID')
-          : (ui.blGroupBy === 'subproject'
-            ? (subMap.get(r.subProjectId)?.name || '独立返链（未关联子项目）')
-            : (ui.blGroupBy === 'owner' ? (r.sender || '未分配商务') : (r.category || '未分类')));
-        if (!groupMap.has(key)) groupMap.set(key, []);
-        groupMap.get(key).push(r);
-      });
-      groupCount = groupMap.size;
-      const parts = [];
-      groupMap.forEach((items, key) => {
-        const collapsed = ui.blCollapsedGroups.has(key);
-        const totalInter = items.reduce((s, x) => s + (x.linkStatus === 'invalid' ? 0 : num(x.totalInteractions)), 0);
-        const validCnt = items.filter(x => x.workUrl && x.linkStatus !== 'invalid').length;
-        const groupTitle = ui.blGroupBy === 'uid'
-          ? `<span class="crmv6-grp-uid">UID ${esc(key)}</span><span class="crmv6-grp-name">${esc(items[0]?.creatorName || '')}</span>`
-          : `<span class="crmv6-grp-name">${esc(key)}</span>`;
-        parts.push(`
-          <tr class="crmv6-group-row ${collapsed ? 'is-collapsed' : ''}" data-bl-gtoggle="${esc(key)}">
-            <td colspan="16">
-              <div class="crmv6-group-bar">
-                <span class="crmv6-grp-caret">${collapsed ? '▸' : '▾'}</span>
-                ${groupTitle}
-                <span class="crmv6-grp-stat">${items.length} 条记录</span>
-                <span class="crmv6-grp-meta">已返链 ${validCnt}/${items.length} · 累计互动 <b>${fmt(totalInter)}</b></span>
-              </div>
-            </td>
-          </tr>
-        `);
-        if (!collapsed) {
-          parts.push(items.map(renderBacklinkRow).join(''));
-        }
-      });
-      tbodyHtml = parts.join('');
-    }
+    const grouping = groupTable('Bl', shown, 16, items => {
+      const total = items.reduce((sum, x) => sum + (x.linkStatus === 'invalid' ? 0 : num(x.totalInteractions)), 0);
+      const required = items.filter(x=>!liveOnly(x));
+      const valid = required.filter(x => x.workUrl && x.linkStatus !== 'invalid').length;
+      if(!required.length)return '直播无需返链';
+      return `已返链 ${valid}/${required.length} · 累计互动 <b>${fmt(total)}</b>`;
+    }, {
+      uid: ['达人 UID', r => r.creatorUid || r.creatorName || '未知UID'],
+      subproject: ['所属子项目', r => subMap.get(r.subProjectId)?.name || '独立返链（未关联子项目）'],
+      owner: ['商务姓名', r => r.sender || '未分配商务'],
+      category: ['品类', r => r.category || '未分类']
+    });
+    const tbodyHtml = grouping.render(renderBacklinkRow) ||
+      '<tr><td colspan="16" style="text-align:center;color:#9CA3AF;padding:42px">暂无匹配的返链记录</td></tr>';
 
     el.innerHTML = `
       <div class="crmi-head">
@@ -2169,7 +2290,6 @@
             <span>商品/ID</span>
             <input type="text" id="fBlProduct" value="${esc(ui.blProductQuery)}" placeholder="输入商城商品ID或产品简写" />
           </label>
-          ${multiFilter('fBlStatus', '返链状态', `全部状态 (${baseRows.length})`, statusOptions, ui.blStatus)}
           <div class="crmv6-factions">
             <button type="button" class="crmi-btn crmi-btn-primary" id="fBlSearchBtn">搜索</button>
             <button type="button" class="crmi-btn" id="fBlResetBtn">重置</button>
@@ -2180,27 +2300,8 @@
       <!-- 返链管理主表（支持按达人 UID 分组） -->
       <div class="crmi-card">
         <div class="crmv6-bl-topbar">
-          <div class="crmv4-status-pills">
-            ${[
-              ['all', `全部 (${baseRows.length})`],
-              ['pending', `待填返链 (${pendingLinks.length})`],
-              ['ok', `已返链正常 (${okLinks.length})`],
-              ['anomaly', `⚠ 404/0互动异常 (${anomalyLinks.length})`]
-            ].map(([k, label]) => `
-              <button type="button" class="crmv4-spill ${(k === 'all' ? !ui.blStatus.length : ui.blStatus.includes(k)) ? 'active' : ''} ${k === 'anomaly' && anomalyLinks.length ? 'has-warn' : ''}" data-blst="${k}">${label}</button>
-            `).join('')}
-          </div>
-          <div class="crmv6-bl-group-ctrl">
-            <span class="crmv6-bl-glabel">分组</span>
-            <select id="fBlGroupBy" class="crmv6-group-select" aria-label="分组方式">
-              <option value="uid" ${ui.blGroupBy === 'uid' ? 'selected' : ''}>达人 UID</option>
-              <option value="subproject" ${ui.blGroupBy === 'subproject' ? 'selected' : ''}>所属子项目</option>
-              <option value="owner" ${ui.blGroupBy === 'owner' ? 'selected' : ''}>商务姓名</option>
-              <option value="category" ${ui.blGroupBy === 'category' ? 'selected' : ''}>品类</option>
-              <option value="none" ${ui.blGroupBy === 'none' ? 'selected' : ''}>不分组</option>
-            </select>
-            <span class="crmv6-bl-gcount">${ui.blGroupBy === 'none' ? `共 ${shown.length} 条记录` : `${groupCount} 组 · ${shown.length} 条记录`}</span>
-          </div>
+          ${statusControl}
+          ${grouping.controls}
         </div>
 
         <div class="crmi-table-wrap crmv4-table-wrap">
@@ -2222,7 +2323,7 @@
                 <th style="width:114px;text-align:center">互动数据</th>
                 <th style="width:86px;text-align:center">是否授权</th>
                 <th style="width:128px">创建时间</th>
-                <th style="width:104px;text-align:center">操作</th>
+                <th style="width:122px;text-align:center">操作</th>
               </tr>
             </thead>
             <tbody>
@@ -2286,26 +2387,14 @@
         if (e.key === 'Enter') { e.preventDefault(); applyBlFilters(); }
       });
     });
-    el.querySelectorAll('[data-blst]').forEach(b => b.addEventListener('click', () => { const key = b.dataset.blst;
-      ui.blStatus = key === 'all' ? [] : ui.blStatus.includes(key) ? ui.blStatus.filter(v=>v!==key) : [...ui.blStatus,key];
-      renderBacklinks(el); }));
-    el.querySelector('#fBlGroupBy')?.addEventListener('change', e => {
-      ui.blGroupBy = e.target.value;
-      ui.blCollapsedGroups.clear();
-      renderBacklinks(el);
-    });
-    el.querySelectorAll('[data-bl-gtoggle]').forEach(tr => tr.addEventListener('click', () => {
-      const k = tr.dataset.blGtoggle;
-      if (ui.blCollapsedGroups.has(k)) ui.blCollapsedGroups.delete(k);
-      else ui.blCollapsedGroups.add(k);
-      renderBacklinks(el);
-    }));
+    grouping.bind(el, () => renderBacklinks(el));
 
     const saveLink = rowId => {
       const inp = el.querySelector(`[data-bl-input="${CSS.escape(rowId)}"]`);
       if (!inp) return;
       const val = inp.value.trim();
       if (!val && ui.editingLinkRowId !== rowId) { toast('请先粘贴抖音作品链接'); inp.focus(); return; }
+      if(val&&!window.GoalModel.linkKey(val))return toast('请填写有效作品链接');
       const updated = store().fillRowBacklink(rowId, val);
       ui.editingLinkRowId = null;
       renderBacklinks(el);
@@ -2336,6 +2425,14 @@
       try { await navigator.clipboard.writeText(b.dataset.blCopy); } catch {}
       toast('作品链接已复制');
     }));
+    el.querySelectorAll('[data-sale-report]').forEach(b => b.onclick = () => {
+      const row = allCollabs.find(r => r.id === b.dataset.saleReport);
+      if (row) window.CrmGoals.recordSale(row);
+    });
+    el.querySelectorAll('[data-add-trade]').forEach(b=>b.onclick=()=>{
+      const row=allCollabs.find(r=>r.id===b.dataset.addTrade);
+      if(row)window.CrmGoals.appendSale(row,()=>renderBacklinks(el));
+    });
     el.querySelectorAll('[data-bl-edit-row]').forEach(b => b.addEventListener('click', () => {
       const row = allCollabs.find(x => x.id === b.dataset.blEditRow);
       if (row) openBacklinkRecordModal(el, row);
@@ -2349,17 +2446,17 @@
     }));
   }
 
-  function openBacklinkRecordModal(rootEl, row) {
+  function openBacklinkRecordModal(rootEl, row, preset={}) {
     const isEdit = Boolean(row);
     const projects = store().getProjects();
-    const r = row || {
+    const r = row ? {...row} : {
       projectId: projects[0]?.id || '',
       subProjectId: projects[0] ? (store().getSubProjectsByProject(projects[0].id)[0]?.id || '') : '',
       coopDate: store().todayIso(),
       creatorName: '', creatorUid: '',
       contentType: '种草-视频', sender: '李娅',
       category: '迪士尼-种草', mallProductId: '',
-      productShortName: '', workUrl: '', note: ''
+      productShortName: '', workUrl: '', note: '', ...preset
     };
     let selProjId = r.projectId || '';
     let selSubId = r.subProjectId || '';
@@ -2391,13 +2488,10 @@
             <label><span>达人姓名 *</span><input name="creatorName" value="${esc(r.creatorName)}" required placeholder="达人昵称" /></label>
             <label><span>达人 uid</span><input name="creatorUid" value="${esc(r.creatorUid || '')}" placeholder="抖音 UID" /></label>
           </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
-            <label><span>内容形式</span>
-              <select name="contentType">
-                ${['种草-视频', '种草-图文', '带货-视频', '带货-直播'].map(ct => `<option value="${ct}" ${r.contentType === ct ? 'selected' : ''}>${ct}</option>`).join('')}
-              </select>
-            </label>
-            <label><span>商务姓名 *</span><input name="sender" value="${esc(r.sender || '')}" required placeholder="如：李娅" /></label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <div style="grid-column:1/-1"><span style="display:block;margin-bottom:6px">内容形式（多选）</span>${formatPicker(r.contentType)}</div>
+            <label><span>种草商务 *</span><input name="sender" value="${esc(r.sender || '')}" required placeholder="请选择商务" /></label>
+            <label><span>带货商务 *</span><select name="goalSaleOwner" required></select></label>
             <label><span>品类</span><input name="category" value="${esc(r.category || '')}" placeholder="如：迪士尼-种草" /></label>
           </div>
           <div style="display:grid;grid-template-columns:1fr 1.2fr;gap:10px">
@@ -2405,6 +2499,8 @@
             <label><span>寄样产品名称（简写）*</span><input name="productShortName" value="${esc(r.productShortName || r.sku || '')}" required placeholder="如：草莓熊围巾挂件" /></label>
           </div>
           <div style="display:grid;grid-template-columns:1fr 0.45fr;gap:10px">
+            <label><span>主归属重点品</span><select name="goalId"></select></label>
+            <label><span>发布日期</span><input type="date" name="publishedAt" max="${store().todayIso()}" value="${esc((r.publishedAt||store().todayIso()).slice(0,10))}"></label>
             <label><span>作品返链</span><input type="url" name="workUrl" value="${esc(r.workUrl || '')}" placeholder="https://www.douyin.com/video/..." /></label>
             <label><span>是否授权</span>
               <select name="authorized">
@@ -2424,15 +2520,30 @@
         </form>
       `;
       body.querySelector('#blFormProj')?.addEventListener('change', e => {
+        Object.assign(r,Object.fromEntries(new FormData(e.target.form)));
         selProjId = e.target.value;
         selSubId = selProjId ? (store().getSubProjectsByProject(selProjId)[0]?.id || '') : '';
         draw();
       });
       body.querySelector('#blFormSub')?.addEventListener('change', e => { selSubId = e.target.value; });
       body.querySelector('[data-cancel]')?.addEventListener('click', close);
+      bindFormatPicker(body);
+      window.CrmGoals.linkFields(body.querySelector('#crmv6BlForm'),r);
       body.querySelector('#crmv6BlForm')?.addEventListener('submit', e => {
         e.preventDefault();
         const fd = Object.fromEntries(new FormData(e.target).entries());
+        if(!fd.sender)fd.sender=fd.goalSaleOwner;
+        if(!fd.goalSaleOwner)fd.goalSaleOwner='';
+        if(fd.contentType.includes('带货')){
+          if(!fd.mallProductId.trim()||!fd.creatorUid.trim())return toast('带货合作需填写商城商品 ID 和达人 UID');
+          const focus=window.GoalModel.get((fd.publishedAt||fd.coopDate).slice(0,7)).live.items.find(p=>p.id===fd.goalId);
+          if(focus?.trade?.status==='停止合作'&&!isEdit)return toast('该商品已停止带货合作');
+          if(focus?.noLive&&fd.contentType.includes('直播'))return toast('该商品禁止直播');
+          if(focus?.mall&&focus.mall!==fd.mallProductId.trim())return toast('请使用该重点品的商城商品 ID');
+        }
+        if(isEdit&&fd.contentType.includes('带货')&&!row.contentType?.includes('带货'))fd.tradeSince=store().todayIso();
+        if(fd.workUrl&&!fd.publishedAt)return toast('请填写实际发布日期');
+        if(fd.workUrl&&!window.GoalModel.linkKey(fd.workUrl))return toast('请填写有效作品链接');
         fd.projectId = selProjId;
         fd.subProjectId = selSubId;
         if (isEdit) {
@@ -2456,13 +2567,13 @@
     if (!rows.length) { toast('当前列表没有可导出的返链记录'); return; }
     const projMap = new Map(store().getProjects().map(p => [p.id, p]));
     const subMap = new Map(store().getSubProjects().map(s => [s.id, s]));
-    const header = ['合作时间', '达人姓名', '达人uid', '所属项目', '所属子项目', '内容形式', '商务姓名', '品类', '商城商品ID', '寄样产品名称（简写）', '备注', '作品返链', '总互动', '是否授权', '创建时间'];
+    const header = ['合作时间', '达人姓名', '达人uid', '所属项目', '所属子项目', '内容形式', '商务姓名', '带货商务', '品类', '商城商品ID', '寄样产品名称（简写）', '备注', '作品返链', '总互动', '是否授权', '创建时间'];
     const lines = [
       header.join(','),
       ...rows.map(r => [
         String(r.coopDate || '').slice(0, 10), r.creatorName, r.creatorUid || '',
         projMap.get(r.projectId)?.name || '', subMap.get(r.subProjectId)?.name || '',
-        r.contentType || '', r.sender || '', r.category || '',
+        r.contentType || '', r.sender || '', r.goalSaleOwner||'', r.category || '',
         r.mallProductId || '', r.productShortName || r.sku || '',
         r.note || '', r.workUrl || '', r.totalInteractions || 0, r.authorized === '是' ? '已授权' : '未授权', r.createdAt || ''
       ].map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','))
@@ -2484,9 +2595,9 @@
     if (!draft.subProjectId) { toast('请先选择所属子项目'); return; }
     const sub = store().getSubProjectById(draft.subProjectId);
     const subRows = store().getCollabsBySubProject(draft.subProjectId) || [];
-    const existingNames = new Set((draft.targets || []).map(t => t.creatorName));
+    const chosen = new Set(draft.targets.map(t => t.collabId || t.creatorRecordId || t.creatorUid || t.creatorName));
     const items = subRows.map(r => {
-      const added = existingNames.has(r.creatorName);
+      const added = chosen.has(r.id || r.creatorRecordId || r.creatorUid || r.creatorName);
       const addrTxt = r.recipientAddress ? `${r.recipientName || ''} ${r.recipientPhone || ''} · ${r.recipientAddress}` : '暂无收货地址，选入后补充';
       return {
         id: r.id,
@@ -2514,6 +2625,7 @@
           if (!r) return;
           draft.targets.push({
             creatorRecordId: r.creatorRecordId || '',
+            creatorUid: r.creatorUid, collabId: r.id,
             creatorName: r.creatorName,
             track: r.track || '泛好物',
             profileUrl: r.profileUrl || '',
@@ -2531,10 +2643,9 @@
 
   function openPickPoolForSampleModal(draft, onDone) {
     const poolList = store().getCreatorPoolList ? store().getCreatorPoolList() : [];
-    const existingNames = new Set((draft.targets || []).map(t => t.creatorName));
-    const allCollabs = store().getAllCollabs();
+    const existingUids = new Set(draft.targets.map(t => t.creatorUid));
     const items = poolList.map(p => {
-      const added = existingNames.has(p.creatorName);
+      const added = existingUids.has(p.uid);
       const isBlack = p.contactStatus === '黑名单';
       return {
         id: p.id,
@@ -2560,15 +2671,14 @@
       onConfirm: ({ items: picked, close }) => {
         picked.forEach(({ raw: p }) => {
           if (!p) return;
-          const prev = allCollabs.find(c => c.creatorName === p.creatorName && c.recipientAddress);
+          if (draft.targets.some(t => t.creatorUid === p.uid)) return;
           draft.targets.push({
-            creatorRecordId: p.id,
-            creatorName: p.creatorName,
-            track: (p.tags && p.tags[0]) || '泛好物',
+            creatorRecordId: p.id, creatorUid: p.uid,
+            creatorName: p.creatorName, track: p.track,
             profileUrl: p.profileUrl || '',
-            recipientName: prev?.recipientName || p.creatorName,
-            recipientPhone: p.phone || prev?.recipientPhone || '',
-            recipientAddress: p.address || prev?.recipientAddress || ''
+            recipientName: p.recipientName || p.creatorName,
+            recipientPhone: p.phone || '',
+            recipientAddress: p.address || ''
           });
         });
         close();
@@ -2650,6 +2760,7 @@
             </select>
           </label>
         </div>
+        ${noteField()}
         <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px">
           <button type="button" class="crmi-btn" data-cancel>取消</button>
           <button type="submit" class="crmi-btn crmi-btn-primary">创建退样单</button>
@@ -2695,6 +2806,7 @@
           </label>
         </div>
         <label><span>退样原因</span><textarea name="reason" rows="2" placeholder="填写退样原因">${esc(refund.reason || '')}</textarea></label>
+        ${noteField(refund.note)}
         <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px">
           <button type="button" class="crmi-btn" data-cancel>取消</button>
           <button type="submit" class="crmi-btn crmi-btn-primary">保存修改</button>
@@ -2714,12 +2826,12 @@
 
   function exportRefundsCsv(rows) {
     if (!rows.length) { toast('当前列表没有可导出的退样记录'); return; }
-    const header = ['退样编号', '退样达人', '退样商品', '物流公司', '退回单号', '创建人', '退样原因', '关联申样单号', '状态', '创建时间'];
+    const header = ['退样编号', '退样达人', '退样商品', '物流公司', '退回单号', '创建人', '退样原因', '关联申样单号', '状态', '创建时间', '备注'];
     const lines = [
       header.join(','),
       ...rows.map(r => [
         r.id, r.creatorName, r.itemsText, r.carrier || '', r.trackingNo || '',
-        r.sender || '', r.reason || '', r.sampleOrderId || '', r.status || '', r.createdAt || ''
+        r.sender || '', r.reason || '', r.sampleOrderId || '', r.status || '', r.createdAt || '', r.note || ''
       ].map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','))
     ];
     const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
@@ -2861,8 +2973,12 @@
       return true;
     });
 
-    const cnt = st => st === 'all' ? baseFiltered.length : baseFiltered.filter(c => c.contactStatus === st).length;
-    const rows = ui.cpStatus === 'all' ? baseFiltered : baseFiltered.filter(c => c.contactStatus === ui.cpStatus);
+    const { rows, statusControl } = statusFilter('fCpStatus', '建联状态', baseFiltered, ui.cpStatus,
+      ['未建联', '建联中', '已建联', '暂不合作', '黑名单'], c => c.contactStatus);
+
+    const grouping = groupTable('Cp', rows, 10, items =>
+      `已建联 <b>${items.filter(c => c.contactStatus === '已建联').length}/${items.length}</b>`,
+      { owner: ['跟进人', c => c.sender || '未分配'] });
 
     const statusCls = st => ({
       '已建联': 'crmi-t-green',
@@ -2891,9 +3007,6 @@
         <div>
           <h1>达人库</h1>
         </div>
-        <div class="crmi-actions">
-          <button type="button" class="crmi-btn crmi-btn-primary" id="crmCpAddBtn">+ 新增达人</button>
-        </div>
       </div>
 
       <!-- 规整 4 列栅格筛选卡 -->
@@ -2914,17 +3027,9 @@
 
       <!-- 达人库 10 列私域资产表 -->
       <div class="crmi-card">
-        <div class="crmv4-status-pills" style="margin-bottom:14px">
-          ${[
-            ['all', `全部 (${cnt('all')})`],
-            ['未建联', `未建联 (${cnt('未建联')})`],
-            ['建联中', `建联中 (${cnt('建联中')})`],
-            ['已建联', `已建联 (${cnt('已建联')})`],
-            ['暂不合作', `暂不合作 (${cnt('暂不合作')})`],
-            ['黑名单', `黑名单 (${cnt('黑名单')})`]
-          ].map(([k, label]) => `
-            <button type="button" class="crmv4-spill ${ui.cpStatus === k ? 'active' : ''}" data-cp-st="${k}">${label}</button>
-          `).join('')}
+        <div class="crmv6-bl-topbar">
+          ${statusControl}
+          ${grouping.controls}
         </div>
 
         <div class="crmi-table-wrap crmv4-table-wrap">
@@ -2944,7 +3049,7 @@
               </tr>
             </thead>
             <tbody>
-              ${rows.map(c => {
+              ${grouping.render(c => {
                 const ai = c.aiAnalysis || {};
                 const fu = c.latestFollowup;
                 const isConnected = c.contactStatus === '已建联';
@@ -3018,15 +3123,16 @@
                     </td>
                   </tr>
                 `;
-              }).join('') || '<tr><td colspan="10" style="text-align:center;color:#9CA3AF;padding:42px">暂无符合条件的达人</td></tr>'}
+              }) || '<tr><td colspan="10" style="text-align:center;color:#9CA3AF;padding:42px">暂无符合条件的达人</td></tr>'}
             </tbody>
           </table>
         </div>
       </div>
     `;
 
-    el.querySelector('#crmCpAddBtn')?.addEventListener('click', () => openCreatorEditModal(el, null));
+    grouping.bind(el, () => renderCreatorPool(el));
     const applyCpFilters = () => {
+      ui.cpStatus = checkedValues(el, 'fCpStatus');
       ui.cpQuery = el.querySelector('#fCpQuery')?.value || '';
       ui.cpOwner = checkedValues(el, 'fCpOwner');
       ui.cpTag = checkedValues(el, 'fCpTag');
@@ -3034,12 +3140,11 @@
     };
     el.querySelector('#fCpSearchBtn')?.addEventListener('click', applyCpFilters);
     el.querySelector('#fCpResetBtn')?.addEventListener('click', () => {
-      ui.cpQuery = ''; ui.cpOwner = []; ui.cpTag = []; ui.cpStatus = 'all';
+      ui.cpQuery = ''; ui.cpOwner = []; ui.cpTag = []; ui.cpStatus = [];
       renderCreatorPool(el);
     });
     bindMultiFilters(el, applyCpFilters);
     el.querySelector('#fCpQuery')?.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); applyCpFilters(); } });
-    el.querySelectorAll('[data-cp-st]').forEach(b => b.addEventListener('click', () => { ui.cpStatus = b.dataset.cpSt; renderCreatorPool(el); }));
 
     el.querySelectorAll('[data-cp-copy]').forEach(b => b.addEventListener('click', async e => {
       e.stopPropagation();
@@ -3214,25 +3319,23 @@
     draw();
   }
 
-  function openCreatorEditModal(rootEl, creator) {
-    const isEdit = Boolean(creator);
-    const c = creator || {
-      creatorName: '', douyinNo: '', uid: '', profileUrl: '',
-      sender: '李娅', tags: [], phone: '', address: '', contactStatus: '未建联'
-    };
-    const { body, close } = openModal(isEdit ? `编辑达人 · ${c.creatorName}` : '新增达人', `
-      <form id="crmv6CpForm" class="crmv3-gift-form">
-        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
-          <label><span>达人昵称 *</span><input name="creatorName" value="${esc(c.creatorName)}" required placeholder="输入达人昵称" /></label>
+  function contactOptions(value) {
+    return ['未建联', '建联中', '已建联', '暂不合作', '黑名单'].map(s => `<option${value === s ? ' selected' : ''}>${s}</option>`).join('');
+  }
+
+  function creatorFields(c) {
+    return `
+        <div class="uid-fields">
+          <label><span>达人昵称 *</span><input name="creatorName" value="${esc(c.creatorName || '')}" required placeholder="输入达人昵称" /></label>
           <label><span>抖音号</span><input name="douyinNo" value="${esc(c.douyinNo || '')}" placeholder="如：30044018278" /></label>
-          <label><span>UID</span><input name="uid" value="${esc(c.uid || '')}" placeholder="抖音 UID" /></label>
+          <label><span>UID *</span><input required name="uid" value="${esc(c.uid)}"></label>
         </div>
-        <label><span>主页链接</span><input type="url" name="profileUrl" value="${esc(c.profileUrl || '')}" placeholder="https://www.douyin.com/user/..." /></label>
-        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+        <label><span>主页链接</span><input type="url" name="profileUrl" value="${esc(c.profileUrl || '')}" placeholder="https://www.douyin.com/user/..."></label>
+        <div class="uid-fields">
           <label><span>跟进人 *</span><input data-person="sender" name="sender" value="${esc(c.sender || '李娅')}" required /></label>
           <label><span>建联状态</span>
             <select name="contactStatus">
-              ${['未建联', '建联中', '已建联', '暂不合作', '黑名单'].map(s => `<option value="${s}" ${c.contactStatus === s ? 'selected' : ''}>${s}</option>`).join('')}
+              ${contactOptions(c.contactStatus)}
             </select>
           </label>
           <label><span>达人手机号</span><input name="phone" value="${esc(c.phone || '')}" placeholder="11位手机号" /></label>
@@ -3245,101 +3348,496 @@
           <strong data-address-title>常驻收货地址</strong>
           <div data-address></div>
         </section>
-        <section class="cp-approval">
-          <label class="cp-toggle"><input type="checkbox" data-apply>同时提交样品审批</label>
-          <small data-hint></small>
-          <fieldset hidden disabled>
-            <label><span>收件人</span><input name="recipient" placeholder="默认使用达人昵称"></label>
-            <div data-lines></div>
-            <button type="button" class="crmv6-add-link" data-add>+ 添加样品</button>
-          </fieldset>
-        </section>
-        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px">
+    `;
+  }
+
+  function openCreatorEditModal(rootEl, c) {
+    const {body,close} = openModal(`编辑达人 · ${c.creatorName}`, `
+      <form id="crmv6CpForm" class="crmv3-gift-form">
+        ${creatorFields(c)}
+        <div class="uid-actions">
           <button type="button" class="crmi-btn" data-cancel>取消</button>
-          <button type="submit" class="crmi-btn crmi-btn-primary">${isEdit ? '保存修改' : '确认新增'}</button>
+          <button type="submit" class="crmi-btn crmi-btn-primary">保存修改</button>
         </div>
-      </form>
-    `, 820);
-    const form = body.querySelector('#crmv6CpForm');
-    const address = window.CreatorAddress.mount(form.querySelector('[data-address]'), {
-      value: c.address, parts: c.addressParts, autoDetect: true
-    });
-    const fields = form.querySelector('fieldset');
-    const lines = form.querySelector('[data-lines]');
-    const add = form.querySelector('[data-add]');
-    const submit = form.querySelector('[type=submit]');
-    const hint = form.querySelector('[data-hint]');
-    const toggle = form.querySelector('[data-apply]');
-    function refreshLines() {
-      add.disabled = lines.children.length >= 10;
-      lines.querySelectorAll('button').forEach(btn => btn.disabled = lines.children.length === 1);
-      submit.textContent = fields.disabled ? (isEdit ? '保存修改' : '确认新增') : `保存并提交 ${lines.children.length} 条审批`;
-    }
-    function addLine() {
-      const row = document.createElement('div');
-      row.className = 'cp-sample';
-      row.innerHTML = `
-        <label>样品名称 *<input required pattern=".*\\S.*" placeholder="商品名称 / SKU" data-key="sku"></label>
-        <label>规格<input placeholder="默认规格" data-key="spec"></label>
-        <label>数量 *<input required type="number" min="1" step="1" value="1" data-key="qty"></label>
-        <label>样品跟进人 *<input required pattern=".*\\S.*" data-person="sender" data-key="sender" placeholder="输入姓名搜索"></label>
-        <label>审批人 *<input required pattern=".*\\S.*" data-person="approver" data-key="approver" placeholder="输入姓名搜索"></label>
-        <button type="button" class="crmv4-op-a is-del">移除</button>`;
-      row.querySelector('button').onclick = () => { row.remove(); refreshLines(); };
-      lines.append(row);
-      refreshLines();
-    }
-    function toggleApproval() {
-      const apply = toggle.checked;
-      fields.hidden = fields.disabled = !apply;
-      form.elements.phone.required = form.elements.address.required = apply;
-      form.elements.phone.closest('label').querySelector('span').textContent = apply ? '达人手机号 *' : '达人手机号';
-      form.querySelector('[data-address-title]').textContent = apply ? '常驻收货地址 *' : '常驻收货地址';
-      hint.textContent = apply ? '每行样品可分别指定跟进人和审批人，收货信息沿用上方资料。' : '无需寄样时，直接保存达人资料即可。';
-      if (apply && !lines.children.length) addLine();
-      refreshLines();
-    }
-    add.onclick = () => { addLine(); lines.lastElementChild.querySelector('input').focus(); };
-    toggle.onchange = toggleApproval;
-    toggleApproval();
-    body.querySelector('[data-cancel]').onclick = close;
-    form.addEventListener('submit', e => {
+      </form>`, 820);
+    const form = body.querySelector('form');
+    const address = mountAddress(form, c);
+    form.querySelector('[data-cancel]').onclick = close;
+    form.onsubmit = e => {
       e.preventDefault();
-      const fd = Object.fromEntries(new FormData(form));
-      for (const key of Object.keys(fd)) fd[key] = fd[key].trim();
-      if (!fd.creatorName || !fd.sender) return toast('请填写达人昵称和跟进人');
-      const result = address.read();
-      if (!result.ok) { result.focus.focus(); return toast(result.message); }
-      if (!fields.disabled && (!fd.phone || !fd.address)) return toast('请填写手机号与详细收货地址');
-      fd.address = result.address;
-      fd.addressParts = result.addressParts;
-      const items = fields.disabled ? [] : [...lines.children].map(row =>
-        Object.fromEntries([...row.querySelectorAll('[data-key]')].flatMap(input => [
-          [input.dataset.key, input.value.trim()], ...(input.dataset.person ? [[input.dataset.key + 'Id', input.dataset.accountId]] : [])
-        ])));
-      const id = store().upsertCreatorPoolRecord(c.id || null, fd);
-      if (!id) return toast('达人资料未保存，请检查本地存储');
-      if (items.length) {
-        const saved = store().getCreatorPoolList().find(r => r.id === id);
-        store().createSampleOrdersBatch({
-          projectId: '', subProjectId: '', approvalMode: 'approve', splitItems: true, items,
-          targets: [{ creatorRecordId: id, creatorName: fd.creatorName, creatorUid: saved.uid,
-            track: saved.track, profileUrl: fd.profileUrl, recipientName: fd.recipient || fd.creatorName,
-            recipientPhone: fd.phone, recipientAddress: fd.address }]
-        });
-        ui.apprTab = 'mine';
-      }
+      const fd = readCreator(form, address);
+      if (!fd) return;
+      if (store().getCreatorPoolList().some(r => r.uid === fd.uid && r.id !== c.id && c.uid !== fd.uid))
+        return toast('该 UID 已有达人档案，请核对');
+      if (!store().upsertCreatorPoolRecord(c.id,fd)) return toast('保存失败，请核对 UID 和本地存储');
       close();
       renderCreatorPool(rootEl);
-      toast(`${fd.creatorName} 已保存 · ${items.length ? '已提交 ' + items.length + ' 条样品审批，可在「我发起的」查看' : '资料已更新'}`);
+      toast('达人资料已更新');
+    };
+  }
+
+  function mountAddress(form, c) {
+    return window.CreatorAddress.mount(form.querySelector('[data-address]'), {
+      value: c.address || '', parts: c.addressParts, autoDetect: true, compact:form.classList.contains('uid-apply')
     });
   }
 
+  function readCreator(form, address, shipping) {
+    const fd = Object.fromEntries(new FormData(form));
+    for (const key of Object.keys(fd)) fd[key] = fd[key].trim();
+    if (!fd.uid || !fd.creatorName || !fd.sender) {
+      toast('请填写 UID、达人昵称和跟进人');
+      return null;
+    }
+    const result = address.read();
+    if (!result.ok) { result.focus.focus(); toast(result.message); return null; }
+    if (shipping && (!fd.phone || !fd.address)) {
+      toast('寄样时请填写手机号和详细地址');
+      return null;
+    }
+    return { ...fd, address:result.address, addressParts:result.addressParts };
+  }
+
+  function bindApplyTags(field, pool) {
+    const available = new Set(pool.flatMap(c=>c.tags || []));
+    const selected = new Set();
+    const menu = field.querySelector('details');
+    const summary = menu.querySelector('summary span');
+    const list = field.querySelector('[data-options]');
+    const search = field.querySelector('input');
+    const add = field.querySelector('[data-create]');
+    const norm = v => v.trim().toLowerCase();
+    function render() {
+      const key = norm(search.value);
+      const matches = [...available].filter(t=>norm(t).includes(key));
+      summary.textContent = [...selected].join('、') || '请选择标签';
+      summary.title = [...selected].join('、');
+      menu.classList.toggle('has-tags',selected.size > 0);
+      list.innerHTML = matches.map(t=>`<button type="button" role="checkbox" aria-checked="${selected.has(t)}" data-value="${esc(t)}">${esc(t)}</button>`).join('') || '<small>暂无匹配标签</small>';
+      add.disabled = !key || matches.some(t=>norm(t)===key);
+    }
+    list.onclick = e => {
+      const option = e.target.closest('[data-value]');
+      if (!option) return;
+      const tag = option.dataset.value;
+      if (selected.has(tag)) selected.delete(tag);
+      else selected.add(tag);
+      option.setAttribute('aria-checked',String(selected.has(tag)));
+      summary.textContent = [...selected].join('、') || '请选择标签';
+      summary.title = [...selected].join('、');
+      menu.classList.toggle('has-tags',selected.size > 0);
+    };
+    add.onclick = () => {
+      const tag = search.value.trim();
+      if (!tag || add.disabled) return;
+      if (/[,，、]/.test(tag)) return toast('请一次新增一个标签');
+      available.add(tag);
+      selected.add(tag);
+      search.value = '';
+      render();
+      search.focus();
+    };
+    search.oninput = render;
+    search.onkeydown = e => {
+      if (e.key==='Enter' && !e.isComposing) e.preventDefault();
+    };
+    menu.ontoggle = () => {
+      if (menu.open) {
+        search.value = '';
+        render();
+        search.focus();
+      }
+    };
+    menu.onkeydown = e => {
+      if (e.key==='Escape') { menu.open=false; menu.querySelector('summary').focus(); }
+    };
+    field.querySelector('[data-done]').onclick = () => { menu.open=false; };
+    field.querySelector('[data-clear-tags]').onclick = () => { selected.clear(); render(); };
+    return {
+      set(tags) {
+        menu.open = false;
+        selected.clear();
+        tags.forEach(t=>{available.add(t); selected.add(t);});
+        render();
+      },
+      get: () => [...selected]
+    };
+  }
+
+
+  function renderUidApply(container,rootEl) {
+    const pool = store().getCreatorPoolList();
+    const icon = path => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`;
+    const search = icon('M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0 M15 15l6 6');
+    const lookupField = (name, title, placeholder) => `
+      <div class="apply-lookup">
+        <label><span>${title}${name==='douyinNo'?'':'<i>*</i>'}</span>
+          <span class="apply-query">${search}<input name="${name}" ${name==='douyinNo'?'':'required'} autocomplete="off" placeholder="${placeholder}"
+            role="combobox" aria-autocomplete="list" aria-controls="matches-${name}" aria-expanded="false"></span>
+        </label>
+        <div class="apply-options" role="listbox" id="matches-${name}" aria-label="${title}匹配结果" hidden></div>
+      </div>`;
+    const options = rows => rows.map(r=>`<option value="${esc(r.id)}">${esc(r.name)}</option>`).join('');
+    container.innerHTML = `
+      <form class="crmv3-gift-form uid-apply" id="crmv6CpForm">
+        <section class="crmi-card apply-profile">
+          <div class="uid-head">
+            <h2><b>01</b>达人信息</h2>
+            <div data-apply-mode role="radiogroup" aria-label="是否寄样">
+              <label><input type="radio" name="shipping" value="yes" data-ship checked><span>寄样</span></label>
+              <label><input type="radio" name="shipping" value="no"><span>不寄样</span></label>
+            </div>
+            <span class="uid-feedback" role="status"></span>
+            <button type="button" class="crmv6-add-link" data-reset hidden>清空达人信息</button>
+          </div>
+          <div class="apply-details">
+            ${lookupField('creatorName','达人昵称','输入昵称，自动匹配达人库')}
+            ${lookupField('uid','达人 UID','输入或粘贴 UID')}
+            <label><span>达人跟进人<i>*</i></span><input name="sender" required data-person="sender" placeholder="输入姓名搜索"></label>
+                ${lookupField('douyinNo','抖音号','填写抖音号')}
+                <label>建联状态<select name="contactStatus">${contactOptions()}</select></label>
+                <label>主页链接<input type="url" name="profileUrl" placeholder="粘贴主页链接"></label>
+                <div class="apply-tags">标签
+                  <details class="crm-multi">
+                    <summary aria-label="选择达人标签"><span>请选择标签</span></summary>
+                    <div class="crm-multi-menu">
+                      <div class="tag-tools"><input type="search" maxlength="40" aria-label="搜索或新增标签" placeholder="搜索或输入新标签"><button type="button" data-create class="crmv6-add-link">＋ 新增</button></div>
+                      <div class="crm-multi-list" data-options></div>
+                      <div class="crm-multi-head"><button type="button" data-clear-tags>清空</button><button type="button" data-done>完成</button></div>
+                    </div>
+                  </details>
+                </div>
+                <label>分组${markInput({},'group')}</label>
+                <label>备注<textarea name="note" maxlength="300" placeholder="填写达人备注"></textarea></label>
+          </div>
+        </section>
+        <section class="crmi-card apply-coop">
+          <div class="uid-head"><h2><b>02</b>合作信息</h2>
+          </div>
+          <div class="apply-details">
+            <label>所属项目<select name="projectId"><option value="">不关联项目</option>${options(store().getProjects())}</select></label>
+            <label>所属子项目<select name="subProjectId"></select></label>
+            <div class="apply-formats"><span>内容形式（可多选）</span>${formatPicker(ui.applyDraft?.contentType)}</div>
+            <label>寄样方式<select name="sampleMode"><option>赠样</option><option>借样</option></select></label>
+            <label hidden>应还日期<input type="date" name="loanDue" min="${store().todayIso()}"></label>
+          </div>
+        </section>
+        <section class="crmi-card uid-shipment" hidden>
+          <div class="uid-head"><h2><b>03</b>样品明细</h2><span>每件样品单独审批</span></div>
+          <fieldset data-samples>
+            <div data-lines></div>
+            <button type="button" class="crmv6-add-link" data-add>＋ 添加样品</button>
+            <label>申样备注<input name="sampleNote" placeholder="填写合作要求或寄样说明"></label>
+          </fieldset>
+        </section>
+        <section class="crmi-card cp-address">
+          <div class="uid-head"><h2><b>04</b>收货信息</h2><button type="button" class="crmv6-add-link" data-edit-address hidden>修改</button></div>
+          <div data-address-summary></div>
+          <div data-edit-fields>
+            <div class="apply-contact">
+              <label>收件人<input name="recipient" placeholder="默认使用达人名称"></label>
+              <label data-phone><span>手机号<i>*</i></span><input name="phone" type="tel" placeholder="填写收件手机号"></label>
+            </div>
+            <div data-address></div>
+          </div>
+        </section>
+        <div class="uid-actions">
+          <span data-save-hint></span>
+          <button type="button" class="crmi-btn" data-cancel>取消</button>
+          <button type="submit" class="crmi-btn crmi-btn-primary"></button>
+        </div>
+      </form>`;
+    const mode = container.querySelector('[data-apply-mode]');
+
+    const form = container.querySelector('form');
+    bindFormatPicker(form);
+    const uid = form.elements.uid;
+    const name = form.elements.creatorName;
+    const tags = bindApplyTags(form.querySelector('.apply-tags'),pool);
+    const reset = form.querySelector('[data-reset]');
+    const feedback = form.querySelector('.uid-feedback');
+    const fields = form.querySelector('[data-samples]');
+    const lines = form.querySelector('[data-lines]');
+    const add = form.querySelector('[data-add]');
+    const submit = form.querySelector('[type=submit]');
+    const toggle = mode.querySelector('[data-ship]');
+    const isBlocked = c => c && (c.contactStatus === '黑名单' || store().checkCreatorRisk(c.rawRecord).level === 'block');
+    let selected = null, address;
+    function refreshLines() {
+      add.disabled = lines.children.length >= 10;
+      lines.querySelectorAll('.apply-remove').forEach((btn,i) => {
+        btn.disabled = lines.children.length === 1;
+        btn.previousElementSibling.disabled = add.disabled;
+        btn.setAttribute('aria-label','移除第' + (i+1) + '件样品');
+      });
+      submit.textContent = toggle.checked ? `提交审批（${lines.children.length}）` : '仅保存达人资料';
+      submit.disabled = conflict || (toggle.checked && isBlocked(selected));
+      form.querySelector('[data-save-hint]').textContent = toggle.checked
+        ? `共 ${lines.children.length} 行样品，${[...lines.querySelectorAll('[data-key=qty]')].reduce((sum,n)=>sum+Number(n.value),0)} 件，将发起 ${lines.children.length} 条审批`
+        : '只保存达人资料，不生成申样单';
+    }
+    function addLine(item = {}) {
+      const row = document.createElement('div');
+      row.className = 'cp-sample';
+      row.innerHTML = `
+        <label><span>样品名称<i>*</i></span><input required pattern=".*\\S.*" placeholder="商品名称 / SKU" data-key="sku"></label>
+        <label><span>规格</span><input placeholder="默认规格" data-key="spec"></label>
+        <label><span>数量<i>*</i></span><input required type="number" min="1" step="1" value="1" data-key="qty"></label>
+        <label><span>品类</span><input data-key="category" placeholder="商品品类"></label>
+        <label><span>69 码</span><input data-key="barcode69" placeholder="商品条码"></label>
+        <label><span>样品跟进人<i>*</i></span><input required pattern=".*\\S.*" data-person="sender" data-key="sender" placeholder="输入姓名搜索"></label>
+        <label><span>审批人<i>*</i></span><input required pattern=".*\\S.*" data-person="approver" data-key="approver" placeholder="输入姓名搜索"></label>
+        <button type="button" class="crmv6-add-link" data-copy>复制</button>
+        <button type="button" class="apply-remove" title="移除样品">${icon('M3 6h18 M9 6V3h6v3 M5 6l1 15h12l1-15 M10 10v7 M14 10v7')}</button>`;
+      row.querySelectorAll('[data-key]').forEach(n=>{
+        const key=n.dataset.key;
+        if (item[key] != null) n.value=item[key];
+        if (item[key+'Id']) n.dataset.accountId=item[key+'Id'];
+      });
+      row.querySelector('[data-copy]').onclick = () => addLine(readLines()[[...lines.children].indexOf(row)]);
+      row.querySelector('.apply-remove').onclick = () => { row.remove(); refreshLines(); };
+      lines.append(row);
+      window.CrmCommerce.bindStock(row,item);
+      refreshLines();
+    }
+    function syncShipping() {
+      const ship = toggle.checked;
+      form.classList.toggle('no-shipment', !ship);
+      form.querySelector('.apply-coop').hidden = !ship;
+      form.elements.projectId.disabled = form.elements.contentType.disabled = !ship;
+      form.elements.subProjectId.disabled = !ship || !form.elements.projectId.value;
+      fields.disabled = !ship;
+      el.loanDue.required=ship&&el.sampleMode.value==='借样';
+      form.querySelector('.uid-shipment').hidden = !ship;
+      form.querySelector('.cp-address h2 b').textContent = ship ? '04' : '02';
+      form.elements.phone.required = form.elements.address.required = ship;
+      form.querySelector('[data-phone] i').hidden = !ship;
+      if (!ship) editAddress();
+      refreshLines();
+    }
+
+    const q = s => form.querySelector(s);
+    const el = form.elements;
+    let conflict = false;
+    const norm = v => String(v || '').trim().toLowerCase();
+    let active = -1, results = [], current = null;
+    const menuFor = input => form.querySelector('#matches-' + input.name);
+    function dismiss() {
+      if (!current) return;
+      current.setAttribute('aria-expanded','false');
+      current.removeAttribute('aria-activedescendant');
+      menuFor(current).hidden = true;
+      current = null;
+      active = -1;
+      results = [];
+    }
+    function status(message, state = '') {
+      feedback.textContent = message;
+      feedback.dataset.state = state;
+      reset.hidden = !name.value && !uid.value;
+      uid.title = uid.value;
+      uid.classList.toggle('long-uid', uid.value.length > 14);
+      name.title = name.value;
+      refreshLines();
+    }
+    form.addEventListener('invalid', e => {
+      if (e.target.closest('[data-edit-fields]')) editAddress();
+    },true);
+    function editAddress() {
+      q('[data-edit-fields]').hidden = false;
+      q('[data-address-summary]').hidden = q('[data-edit-address]').hidden = true;
+    }
+    q('[data-edit-address]').onclick = editAddress;
+    function loadCreator(c, keep = null) {
+      dismiss();
+      selected = c;
+      conflict = false;
+      const values = c || {sender:store().getCurrentAccount().name,contactStatus:'未建联'};
+      for (const key of ['creatorName','uid','douyinNo','sender','contactStatus','profileUrl','phone','group','note']) {
+        const input = form.elements[key];
+        if (input !== keep) input.value = values[key] || '';
+      }
+      delete form.elements.sender.dataset.accountId;
+      tags.set(values.tags || []);
+      form.elements.recipient.value = values.recipientName || '';
+      address = mountAddress(form,values);
+      editAddress();
+      if (c?.phone && c.address && el.address.value.trim()) {
+        q('[data-edit-fields]').hidden = true;
+        q('[data-address-summary]').hidden = q('[data-edit-address]').hidden = false;
+        q('[data-address-summary]').textContent = [c.recipientName || c.creatorName,c.phone.replace(/^(\d{3})\d{4}/,'$1****'),c.address].join('　');
+      }
+      syncShipping();
+      if (isBlocked(c)) status('黑名单达人，无法寄样','error');
+      else status(c ? '已回填 · 修改将同步至达人库' : '', c ? 'found' : '');
+    }
+    function pick(c) {
+      if (pool.filter(r => r.uid === c.uid).length > 1) {
+        dismiss();
+        conflict = true;
+        status('UID 重复，请在达人库核对','error');
+        return;
+      }
+      loadCreator(c);
+    }
+    function suggest(input, rows) {
+      dismiss();
+      if (!rows.length) return;
+      current = input;
+      results = rows;
+      const menu = menuFor(input);
+      menu.innerHTML = rows.map((r,i) => `<div role="option" id="${menu.id}-${i}" aria-selected="false" data-index="${i}">
+        <b>${esc(r.creatorName)}</b><span>UID ${esc(r.uid)}</span>
+        <small>抖音号 ${esc(r.douyinNo || '—')} · ${esc(r.sender || '未分配')}</small>
+      </div>`).join('');
+      menu.hidden = false;
+      input.setAttribute('aria-expanded','true');
+    }
+    function lookup(input) {
+      const key = norm(input.value);
+      dismiss();
+      if (selected && (input === el.douyinNo || selected[input.name] === input.value.trim())) return;
+      if (selected) {
+        loadCreator(null, input);
+      }
+      conflict = false;
+      const candidates = pool.filter(c => norm(c[input.name]).includes(key));
+      const exact = candidates.filter(c => norm(c[input.name]) === key);
+      // 新 UID 已填写时，保留同名新达人的建档意图。
+      const hasNewUid = input !== uid && uid.value.trim() && !pool.some(c => norm(c.uid) === norm(uid.value));
+      if (key && exact.length === 1 && !hasNewUid) return pick(exact[0]);
+      if (key && exact.length > 1 && input === uid) {
+        conflict = true;
+        return status('UID 重复，请在达人库核对','error');
+      }
+      if (key && exact.length && input !== uid) {
+        status(hasNewUid ? '同名新 UID' : '有同名达人，请核对 UID','warn');
+      } else status(key && !candidates.length ? '新达人' : '');
+      if (key) suggest(input, exact.length ? exact : candidates);
+    }
+    for (const input of [name,uid,el.douyinNo]) {
+      const menu = menuFor(input);
+      input.oninput = e => { if (!e.isComposing) lookup(input); };
+      input.oncompositionend = () => lookup(input);
+      input.onfocus = () => {
+        if(input.readOnly)return;
+        if (!selected && input.value.trim()) lookup(input);
+      };
+      input.onblur = dismiss;
+      menu.onmousedown = e => e.preventDefault();
+      menu.onclick = e => {
+        const option = e.target.closest('[data-index]');
+        if (option) pick(results[option.dataset.index]);
+      };
+      input.onkeydown = e => {
+        if (e.isComposing || e.keyCode === 229) return;
+        if (e.key === 'Escape') { dismiss(); return; }
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          if (active >= 0) pick(results[active]);
+          else if (results.length === 1 && !(input !== uid && uid.value.trim())) pick(results[0]);
+          else if (!results.length) (selected ? el.sender : input === name ? uid : name).focus();
+          return;
+        }
+        if (!['ArrowDown','ArrowUp'].includes(e.key)) return;
+        e.preventDefault();
+        if (!current) suggest(input,pool.filter(c => norm(c[input.name]).includes(norm(input.value))));
+        if (!results.length) return;
+        if (active >= 0) menu.children[active].setAttribute('aria-selected','false');
+        active = e.key === 'ArrowDown' ? (active + 1) % results.length : (active <= 0 ? results.length : active) - 1;
+        const option = menu.children[active];
+        option.setAttribute('aria-selected','true');
+        input.setAttribute('aria-activedescendant',option.id);
+        option.scrollIntoView({block:'nearest'});
+      };
+    }
+    reset.onclick = () => { loadCreator(null); name.focus(); };
+    mode.onchange = syncShipping;
+    el.sampleMode.onchange=()=>{
+      const loan=el.sampleMode.value==='借样';
+      el.loanDue.parentElement.hidden=!loan;
+      el.loanDue.required=loan&&toggle.checked;
+    };
+    el.projectId.onchange = () => {
+      const id = el.projectId.value;
+      el.subProjectId.disabled = !id;
+      el.subProjectId.required = !!id;
+      el.subProjectId.innerHTML = '<option value="">请选择子项目</option>' + (id ? options(store().getSubProjectsByProject(id)) : '');
+    };
+    el.projectId.onchange();
+    add.onclick = () => { addLine(); lines.lastElementChild.querySelector('input').focus(); };
+    q('[data-cancel]').onclick = () => rootEl.querySelector('#crmv6BackOrders').click();
+    lines.oninput = refreshLines;
+    addLine({...ui.applyDraft?.preset});
+    loadCreator(null);
+    const readLines = () => [...lines.children].map(row =>
+      ({...Object.fromEntries([...row.querySelectorAll('[data-key]')].flatMap(input => [
+        [input.dataset.key, input.value.trim()], ...(input.dataset.person ? [[input.dataset.key + 'Id', input.dataset.accountId]] : [])
+      ])),...window.CrmCommerce.itemFromRow(row)}));
+    form.onsubmit = e => {
+      e.preventDefault();
+      const fd = readCreator(form,address,toggle.checked);
+      if (!fd) return;
+      fd.tags = tags.get();
+      const matches = store().getCreatorPoolList().filter(c => c.uid === fd.uid);
+      if (matches.length > 1 || matches[0]?.id !== selected?.id) {
+        toast('达人档案已变化，请重新选择达人后核对资料');
+        return;
+      }
+      if (toggle.checked && (isBlocked(matches[0]) || fd.contactStatus === '黑名单'))
+        return toast('黑名单达人无法提交寄样');
+      const items = fields.disabled ? [] : readLines();
+      if(items.length){
+        const problem=window.CrmCommerce.validate(items,1,undefined,fd.contentType);
+        if(problem)return toast(problem);
+      }
+      const id = store().upsertCreatorPoolRecord(selected?.id || null, fd);
+      if (!id) return toast('保存失败，请检查 UID 和本地存储');
+      if (items.length) {
+        const created = store().createSampleOrdersBatch({
+          projectId:fd.projectId, subProjectId:fd.subProjectId||'',
+          loanDue:fd.sampleMode==='借样'?fd.loanDue:'', approvalMode:'approve', splitItems:true, items,
+          contentType:fd.contentType, note:fd.sampleNote,
+          coopMode: cooperationModes(fd.contentType),
+          targets:[{creatorRecordId:id,creatorName:fd.creatorName,creatorUid:fd.uid,
+            track:selected?.track,profileUrl:fd.profileUrl,recipientName:fd.recipient || fd.creatorName,
+            recipientPhone:fd.phone,recipientAddress:fd.address}]
+        });
+        if (!created.length) {
+          selected = store().getCreatorPoolList().find(r => r.id === id);
+          if (selected && !pool.some(r => r.id === id)) pool.push(selected);
+          refreshLines();
+          return toast('达人已保存，申样失败，请检查本地存储');
+        }
+        ui.apprTab = 'mine';
+        ui.apprApprover = ui.apprStateFilter = ui.apprKeyword = ui.apprDateStart = ui.apprDateEnd = '';
+      } else {
+        ui.cpOwner = []; ui.cpTag = []; ui.cpStatus = []; ui.cpQuery = fd.uid;
+      }
+      ui.applyDraft = null;
+      window.__crmSwitchExtView(items.length ? 'sample-approve' : 'creators');
+      toast(items.length ? `已保存达人并提交 ${items.length} 条样品审批` : '达人资料已保存，未生成申样单');
+    };
+  }
+
   window.__crmOps = {
+    editRecordNote, noteField,
     renderSamples,
     renderBacklinks,
     renderCreatorPool,
     openNewSampleApply,
+    goalOrder(id){
+      Object.assign(ui,{ordIdQuery:id,ordCreatorQuery:'',ordGoodsQuery:'',ordAuditStatus:'',ordLogisticsStatus:'',ordTrackQuery:'',ordDateStart:'',ordDateEnd:'',orderStatus:[]});
+      window.__crmSwitchExtView('samples');
+    },
+    goalLinks(uid,preset,collabId){
+      Object.assign(ui,{blCreatorQuery:uid,blStatus:[],blContentType:[],blOwner:'',blCategory:[],blDateStart:'',blDateEnd:'',blProductQuery:''});
+      window.__crmSwitchExtView('backlinks');
+      const linked=collabId&&store().getAllCollabs().find(w=>w.id===collabId);
+      if(linked)openBacklinkRecordModal(document.getElementById('crmi-ext-page'),linked);
+      if(preset)openBacklinkRecordModal(document.getElementById('crmi-ext-page'),null,{projectId:'',subProjectId:'',...preset});
+    },
+    newReturn:o=>openNewRefundModal(document.getElementById('crmi-ext-page'),o),
     setProjectFilter: (projId, subId) => {
       ui.projFilter = projId || '';
       ui.subFilter = subId || '';

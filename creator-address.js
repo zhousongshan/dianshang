@@ -27,7 +27,7 @@
     return {codes,detail:cleanPrefix(remaining)};
   }
 
-  function mount(container,{value='',parts=null,autoDetect=false}={}){
+  function mount(container,{value='',parts=null,autoDetect=false,compact=false}={}){
     const original=text(value),savedCodes=levels.map(level=>text(parts?.[`${level.key}Code`]));
     let restored=null,siblings=provinces;
     if(savedCodes[0]){
@@ -48,7 +48,7 @@
     const grid=document.createElement('div');grid.className='crm-creator-address-grid';
     const selects=levels.map(level=>{
       const label=document.createElement('label');label.className='crm-creator-region-field';
-      const caption=document.createElement('span');caption.textContent=level.label;
+      const caption=document.createElement('span');caption.textContent=compact&&level.key==='province'?'省份':level.label;
       const select=document.createElement('select');select.id=`crmCreatorAddress-${level.key}`;select.setAttribute('aria-label',level.label);
       label.append(caption,select);grid.append(label);return select;
     });
@@ -66,7 +66,7 @@
     function sync(codes){
       let nodes=provinces,parentSelected=true;
       selects.forEach((select,index)=>{
-        const options=[new Option(levels[index].placeholder,'')];
+        const options=[new Option(compact?'请选择':levels[index].placeholder,'')];
         nodes.forEach(node=>options.push(new Option(node.label||node.name,node.code)));
         if(index===3&&parentSelected)options.push(new Option('手动填写乡镇 / 街道',manualCode));
         select.replaceChildren(...options);

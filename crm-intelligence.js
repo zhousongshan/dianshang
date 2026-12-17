@@ -19,13 +19,15 @@
   };
 
   const EXT_VIEW_STORAGE_KEY = 'chaoren-crm-ext-view-v1';
-  const VALID_EXT_VIEWS = new Set(['datacenter', 'campaigns', 'creators', 'samples', 'sample-approve', 'sample-refund', 'backlinks']);
-  const SAMPLE_SUB_VIEWS = new Set(['samples', 'sample-approve', 'sample-refund']);
+  const VALID_EXT_VIEWS = new Set(['datacenter', 'goals', 'campaigns', 'creators', 'samples', 'sample-approve', 'sample-refund', 'backlinks', 'inventory']);
+  const SAMPLE_SUB_VIEWS = new Set(['samples', 'sample-approve', 'sample-refund', 'inventory']);
   let sampleMenuOpen = true;
   let activeExtView = (() => {
     try {
       const saved = localStorage.getItem(EXT_VIEW_STORAGE_KEY);
-      return saved && VALID_EXT_VIEWS.has(saved) ? saved : null;
+      if (saved === 'deals') return 'backlinks';
+      if (saved && !VALID_EXT_VIEWS.has(saved)) return 'datacenter';
+      return saved;
     } catch { return null; }
   })();
   function persistExtView(view) {
@@ -65,15 +67,6 @@
     if (!crmNav || !crmPreview) return;
 
     const oldCustomers = crmNav.querySelector('[data-crm-view="customers"]');
-    const oldTags = crmNav.querySelector('[data-crm-view="tags"]');
-    if (oldCustomers) {
-      const sp = oldCustomers.querySelector('span');
-      if (sp) sp.textContent = '达人库';
-      oldCustomers.removeAttribute('data-crm-view');
-      oldCustomers.classList.remove('active');
-      oldCustomers.dataset.crmiExt = 'creators';
-    }
-
     const mkNav = (key, svg, text) => {
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'crm-nav-button'; b.dataset.crmiExt = key;
@@ -84,7 +77,6 @@
     const svgCamp = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h6M7 13h10M7 17h4"/></svg>';
     const svgBox = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.3 7 12 12l8.7-5M12 22V12"/></svg>';
     const svgLink = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
-    const svgVideo = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="14" height="14" rx="2"/><path d="m17 10 4-2v8l-4-2"/></svg>';
 
     const btnDc = mkNav('datacenter', svgChart, '数据中心');
     const btnCamp = mkNav('campaigns', svgCamp, '项目管理');
@@ -105,18 +97,16 @@
           <span>样品审批</span>
           <span class="crmv6-badge-dot" id="crmiNavApproveBadge" style="display:none">0</span>
         </button>
+        <button type="button" class="crmi-subnav-btn" data-crmi-ext="inventory">库存管理</button>
         <button type="button" class="crmi-subnav-btn" data-crmi-ext="sample-refund"><span>退样管理</span></button>
       </div>
     `;
 
-    const btnBacklinks = mkNav('backlinks', svgLink, '返链管理');
-
-    if (oldCustomers) {
-      oldCustomers.before(btnDc, btnCamp);
-      oldCustomers.after(sampleGroup, btnBacklinks);
-    } else {
-      crmNav.prepend(btnDc, btnCamp, sampleGroup, btnBacklinks);
-    }
+    const people = mkNav('creators',oldCustomers?.querySelector('svg')?.outerHTML || svgLink,'达人库');
+    const backlinks = mkNav('backlinks',svgLink,'返链管理');
+    oldCustomers?.remove();
+    const targets=mkNav('goals','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="1.4"/></svg>','商务目标');
+    crmNav.prepend(btnDc,targets,btnCamp,people,backlinks,sampleGroup);
 
     // 与右上角原生「演示身份」菜单联动（普通员工 ↔ 普通商务 / 运营主管 ↔ 审核主管 / 管理员 ↔ 管理员）
     const identityToCrmAccount = {
@@ -191,7 +181,7 @@
         if (dcEnd && dcEnd < today) dcEnd = today;
       }
       if (activeExtView === 'datacenter') renderExt();
-      if (reason === 'setCurrentAccount' && SAMPLE_SUB_VIEWS.has(activeExtView)) renderExt();
+      if (reason === 'setCurrentAccount' && (activeExtView==='goals'||SAMPLE_SUB_VIEWS.has(activeExtView))) renderExt();
     });
 
     const ext = document.createElement('section');
@@ -328,6 +318,16 @@
     document.querySelectorAll('[data-crmi-ext]').forEach(b => {
       b.classList.toggle('crmi-ext-on', showExt && b.dataset.crmiExt === activeExtView);
     });
+    document.querySelectorAll('.crm-nav .crmi-nav-group').forEach(group => {
+      const on = !!group.querySelector('.crmi-ext-on');
+      const parent = group.querySelector('.crmi-nav-parent');
+      parent.classList.toggle('is-parent-active',on);
+      if (on) {
+        group.classList.add('is-open');
+        parent.setAttribute('aria-expanded','true');
+        if (parent.id === 'crmiSampleNavToggle') sampleMenuOpen = true;
+      }
+    });
     const sampleParent = document.getElementById('crmiSampleNavToggle');
     if (sampleParent) {
       sampleParent.classList.toggle('is-parent-active', showExt && SAMPLE_SUB_VIEWS.has(activeExtView));
@@ -341,7 +341,9 @@
   function renderExt() {
     const el = document.getElementById('crmi-ext-page');
     if (!el || !activeExtView) return;
+    el.querySelector('.biz-page')?.remove();
     if (activeExtView === 'datacenter') renderDataCenter(el);
+    else if (activeExtView === 'goals') window.CrmGoals.render(el);
     else if (activeExtView === 'campaigns') window.__crmV3?.renderCampaigns(el);
     else if (activeExtView === 'creators') window.__crmOps?.renderCreatorPool(el);
     else if (activeExtView === 'samples') window.__crmOps?.renderSamples(el, 'orders');
@@ -349,6 +351,7 @@
     else if (activeExtView === 'sample-refund') window.__crmOps?.renderSamples(el, 'refund');
     else if (activeExtView === 'backlinks') window.__crmOps?.renderBacklinks(el);
     else if (activeExtView === 'assets') window.__crmV3?.renderAssets(el);
+    else if (activeExtView === 'inventory') window.CrmCommerce.render(el);
   }
 
   // ==================== 模块 1：行业标杆级数据中心（100% 聚合单一事实源：达人库作品 + 在途项目寄样单） ====================

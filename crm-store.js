@@ -802,6 +802,8 @@
     saveJson(KEY_SAMPLE_REQS, sampleRequests);
   }
 
+  let creatorMetaMap = loadJson(KEY_CREATOR_CRM_META, {});
+  if (!creatorMetaMap || typeof creatorMetaMap !== 'object') creatorMetaMap = {};
   let collabs = loadJson(KEY_COLLABS, null);
   if (!Array.isArray(collabs) || !collabs.length) {
     collabs = defaultActiveCollabs();
@@ -901,9 +903,10 @@
 
   function seedBackedCollabs() {
     const creators = bridge()?.getCreators() || [];
-    const overrides = new Map(collabs.filter(c => c.creatorRecordId).map(c => [c.creatorRecordId, c]));
+    // 独立申样是新合作，不能覆盖达人原有项目的历史记录。
+    const overrides = new Set(collabs.filter(c => c.creatorRecordId && c.subProjectId).map(c => c.creatorRecordId));
     return creators
-      .filter(r => !overrides.has(r.id))
+      .filter(r => !overrides.has(r.id) && !r.poolOnly)
       .map((r, idx) => {
         const subId = mapCreatorToSubProject(r);
         const addrText = r.address || (r.addressParts ? [r.addressParts.provinceName, r.addressParts.cityName, r.addressParts.districtName, r.addressParts.detail].filter(Boolean).join('') : '');
@@ -914,9 +917,11 @@
         return {
           id: 'col_seed_' + r.id,
           isSeedBacked: true,
+          createdAt: r.createdAt || r.date || '',
           projectId: 'proj_miniso_oct',
           subProjectId: subId,
           creatorRecordId: r.id,
+          creatorUid: creatorMetaMap[r.id]?.uid || r.uid,
           creatorName: r.name || '未命名达人',
           profileUrl: r.profileUrl || '',
           track: r.track || '泛好物分享',
@@ -969,20 +974,20 @@
     if (/^\d{2}-\d{2}/.test(s)) return `${todayIso().slice(0, 4)}-${s.slice(0, 5)}`;
     return todayIso();
   }
-  function deriveCreatedAt(r, idx) {
-    if (r.createdAt && /^\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}/.test(String(r.createdAt))) return String(r.createdAt).slice(0, 16);
-    const d = normalizeIsoDate(r.coopDate || r.publishedAt || r.shippedAt || r.updatedAt);
-    const hh = String(9 + ((idx * 3) % 11)).padStart(2, '0');
-    const mm = String(10 + ((idx * 13) % 49)).padStart(2, '0');
-    return `${d} ${hh}:${mm}`;
+  function deriveCreatedAt(r) {
+    // 历史记录只有日期时保留原精度，避免用列表序号推算分钟。
+    const stamp = String(r.createdAt || '').replace('T', ' ');
+    if (/^\d{4}-\d{2}-\d{2}/.test(stamp)) return stamp.slice(0, 16);
+    const date = r.coopDate || r.publishedAt || r.shippedAt;
+    return date ? normalizeIsoDate(date) : '';
   }
   function enrichCollabRow(r, idx) {
     return {
       ...r,
       coopDate: normalizeIsoDate(r.coopDate || r.publishedAt || r.shippedAt || r.updatedAt),
-      createdAt: deriveCreatedAt(r, idx),
-      creatorUid: r.creatorUid || DEFAULT_UID_MAP[r.creatorName] || makePseudoUid(r.creatorName),
-      mallProductId: r.mallProductId || deriveMallId(r.sku, idx),
+      createdAt: deriveCreatedAt(r),
+      creatorUid: r.creatorUid || creatorMetaMap[r.creatorRecordId]?.uid || DEFAULT_UID_MAP[r.creatorName] || makePseudoUid(r.creatorName),
+      mallProductId: r.mallProductId || (r.goalId?'':deriveMallId(r.sku, idx)),
       productShortName: r.productShortName || deriveShortSku(r.sku)
     };
   }
@@ -993,6 +998,7 @@
 
   // ==================== 状态自动推导 ====================
   function deriveRowStatus(row) {
+    if (row.contentType==='带货-直播' && !row.workUrl && row.signedAt) return {key:'signed',label:'已签收',sub:'直播合作',tone:'blue',signedDays:0};
     const hasWork = !!(row.workUrl && String(row.workUrl).trim());
     if (hasWork) {
       if (row.linkStatus === 'invalid') {
@@ -1096,7 +1102,7 @@
       : creators.find(x => norm(x.name) === norm(creatorOrName));
 
     if (rec) {
-      const isBlack = rec.incident === '爽约' || rec.incident === '发布后拒交反链'
+      const isBlack = creatorMetaMap[rec.id]?.contactStatus === '黑名单' || rec.incident === '爽约' || rec.incident === '发布后拒交反链'
         || (rec.mark?.tags || []).some(t => t.includes('黑名单') || t.includes('吞样'));
       if (isBlack) {
         return { level: 'block', tag: '黑名单预警', reason: `历史异常（${rec.incident || '黑名单'}），禁止寄样` };
@@ -1111,9 +1117,11 @@
     const nameKey = norm(rec ? rec.name : creatorOrName);
     if (nameKey) {
       const all = getAllCollabs();
-      const sameSub = all.find(c => c.subProjectId === targetSubId && norm(c.creatorName) === nameKey);
+      const sameCreator = c => rec?.id && c.creatorRecordId
+        ? rec.id === c.creatorRecordId : norm(c.creatorName) === nameKey;
+      const sameSub = all.find(c => c.subProjectId === targetSubId && sameCreator(c));
       if (sameSub) return { level: 'dup', tag: '已在子项目中', reason: `已在当前子项目名单中（商务：${sameSub.sender}）` };
-      const sameBrand = all.find(c => c.subProjectId !== targetSubId && proj && c.brand === proj.brand && norm(c.creatorName) === nameKey && !c.workUrl);
+      const sameBrand = all.find(c => c.subProjectId !== targetSubId && proj && c.brand === proj.brand && sameCreator(c) && !c.workUrl);
       if (sameBrand) {
         const otherSub = getSubProjectById(sameBrand.subProjectId);
         return { level: 'warn', tag: '防撞单提醒', reason: `${sameBrand.sender} 正在「${otherSub?.name || sameBrand.brand}」跟进该达人` };
@@ -1433,6 +1441,7 @@
         projectId: proj.id,
         subProjectId: sub.id,
         creatorRecordId: rec.id,
+        creatorUid: creatorMetaMap[rec.id]?.uid || rec.uid,
         creatorName: rec.name,
         profileUrl: rec.profileUrl || '',
         track: rec.track || '泛好物分享',
@@ -1454,6 +1463,7 @@
         authorized: '否', scraped: '否',
         riskHint: risk.reason || '',
         note: '',
+        createdAt: `${todayIso()} ${nowStamp().slice(6)}`,
         updatedAt: nowStamp()
       };
       collabs.unshift(row);
@@ -1494,6 +1504,7 @@
         libList.unshift({
           id: recordId,
           date: todayIso(),
+          createdAt: `${todayIso()} ${nowStamp().slice(6)}`,
           name,
           sender: bd,
           workUrl: '',
@@ -1539,6 +1550,7 @@
         authorized: '否', scraped: '否',
         riskHint: risk.reason || '',
         note: '',
+        createdAt: `${todayIso()} ${nowStamp().slice(6)}`,
         updatedAt: nowStamp()
       };
       collabs.unshift(row);
@@ -1695,6 +1707,11 @@
     if (patch.creatorUid !== undefined) row.creatorUid = String(patch.creatorUid).trim();
     if (patch.contentType !== undefined) row.contentType = String(patch.contentType).trim();
     if (patch.category !== undefined) row.category = String(patch.category).trim();
+    for(const field of ['goalSaleOwner','tradeSince','tradeUrl'])if(patch[field]!==undefined)row[field]=String(patch[field]).trim();
+    if (patch.goalId !== undefined) row.goalId=patch.goalId;
+    if (patch.goalDir !== undefined) row.goalDir=patch.goalDir;
+    if (patch.extraGoals !== undefined) row.extraGoals=patch.extraGoals;
+    if (patch.publishedAt && (patch.workUrl||row.workUrl)) row.publishedAt=patch.publishedAt;
     if (patch.mallProductId !== undefined) row.mallProductId = String(patch.mallProductId).trim();
     if (patch.productShortName !== undefined) row.productShortName = String(patch.productShortName).trim();
     if (patch.sku !== undefined) row.sku = String(patch.sku).trim() || row.sku;
@@ -1712,9 +1729,9 @@
     const workUrl = String(payload.workUrl || '').trim();
     const row = {
       id: 'col_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5),
-      projectId: payload.projectId || projects[0]?.id || '',
-      subProjectId: payload.subProjectId || subProjects[0]?.id || '',
-      creatorRecordId: '',
+      projectId: payload.projectId ?? projects[0]?.id ?? '',
+      subProjectId: payload.subProjectId ?? subProjects[0]?.id ?? '',
+      creatorRecordId: payload.creatorRecordId || '',
       creatorName: String(payload.creatorName || '').trim() || '未填达人',
       creatorUid: String(payload.creatorUid || '').trim() || makePseudoUid(payload.creatorName),
       profileUrl: '',
@@ -1722,9 +1739,10 @@
       brand: '名创优品',
       coopDate: String(payload.coopDate || todayIso()).trim(),
       category: String(payload.category || '名创-种草').trim(),
-      bizMode: '种草',
+      bizMode:payload.contentType?.includes('带货')?'带货':'种草',
       contentType: String(payload.contentType || '种草-视频').trim(),
       sender: String(payload.sender || '李娅').trim(),
+      goalSaleOwner:payload.goalSaleOwner||'',tradeUrl:payload.tradeUrl||'',tradeSince:payload.tradeSince||'',goalId: payload.goalId||'',goalDir:payload.goalDir||'',extraGoals:payload.extraGoals||[],
       mallProductId: String(payload.mallProductId || '').trim(),
       productShortName: String(payload.productShortName || '').trim(),
       sku: String(payload.productShortName || '寄样单品').trim(),
@@ -1740,7 +1758,7 @@
     };
     collabs.unshift(row);
     saveJson(KEY_COLLABS, collabs);
-    if (workUrl) fillRowBacklink(row.id, workUrl);
+    if (workUrl) {row.publishedAt=payload.publishedAt||todayIso();fillRowBacklink(row.id, workUrl);}
     else emit('createBacklinkRecord');
     return row;
   }
@@ -1820,8 +1838,11 @@
     const creators = bridge()?.getCreators() || [];
     const rec = creators.find(r => r.id === recordIdOrName) || creators.find(r => norm(r.name) === norm(recordIdOrName));
     const targetName = rec ? rec.name : String(recordIdOrName || '');
-    const historyCollabs = getAllCollabs().filter(c => (rec && c.creatorRecordId === rec.id) || norm(c.creatorName) === norm(targetName));
-    const sameNameRecords = creators.filter(r => norm(r.name) === norm(targetName));
+    const sameNameRecords = creators.filter(r => norm(r.name) === norm(targetName) &&
+      (!rec || r.id === rec.id || (!rec.poolOnly && !r.poolOnly && (!rec.uid || !r.uid || rec.uid === r.uid))));
+    const ids = new Set(sameNameRecords.map(r => r.id));
+    const historyCollabs = getAllCollabs().filter(c => rec && c.creatorRecordId
+      ? ids.has(c.creatorRecordId) : !rec?.poolOnly && norm(c.creatorName) === norm(targetName));
     const validWorks = historyCollabs.filter(c => c.workUrl && c.linkStatus !== 'invalid');
     const interactions = validWorks.map(c => totalOf(c));
     const totalSum = interactions.reduce((a, b) => a + b, 0);
@@ -1830,7 +1851,7 @@
       sameNameRecords,
       historyCollabs,
       stats: {
-        coopCount: Math.max(sameNameRecords.length, historyCollabs.length, 1),
+        coopCount: Math.max(sameNameRecords.filter(r => !r.poolOnly).length, historyCollabs.length),
         validWorkCount: validWorks.length,
         avgInter: validWorks.length ? Math.round(totalSum / validWorks.length) : 0,
         maxInter: interactions.length ? Math.max(...interactions) : 0,
@@ -2168,7 +2189,7 @@
   }
 
   let sampleOrders = loadJson(KEY_SAMPLE_ORDERS, null);
-  if (!Array.isArray(sampleOrders) || !sampleOrders.length) {
+  if (!Array.isArray(sampleOrders)) {
     sampleOrders = defaultSampleOrders();
   }
   const DEFAULT_APPROVER_BY_ORDER = {
@@ -2209,7 +2230,7 @@
   saveJson(KEY_SAMPLE_ORDERS, sampleOrders);
 
   let refundSamples = loadJson(KEY_REFUND_SAMPLES, null);
-  if (!Array.isArray(refundSamples) || !refundSamples.length) {
+  if (!Array.isArray(refundSamples)) {
     refundSamples = defaultRefundSamples();
     saveJson(KEY_REFUND_SAMPLES, refundSamples);
   }
@@ -2219,7 +2240,8 @@
     const all = getAllCollabs();
     if (order.collabId) return all.find(c => c.id === order.collabId) || null;
     if (!order.subProjectId) return null;
-    return all.find(c => c.subProjectId === order.subProjectId && norm(c.creatorName) === norm(order.creatorName)) || null;
+    return all.find(c => c.subProjectId === order.subProjectId &&
+      (order.creatorRecordId && c.creatorRecordId ? order.creatorRecordId === c.creatorRecordId : norm(c.creatorName) === norm(order.creatorName))) || null;
   }
 
   function syncSampleOrderToCollab(order) {
@@ -2231,8 +2253,9 @@
     const recInfo = [order.recipientName, order.recipientPhone, order.recipientAddress].filter(Boolean).join(' · ');
 
     let row = order.collabId ? collabs.find(c => c.id === order.collabId) : null;
-    if (!row && order.subProjectId) {
-      row = collabs.find(c => c.subProjectId === order.subProjectId && norm(c.creatorName) === norm(order.creatorName));
+    if (!row && order.subProjectId && !order.independentSample) {
+      row = collabs.find(c => c.subProjectId === order.subProjectId &&
+        (order.creatorRecordId && c.creatorRecordId ? order.creatorRecordId === c.creatorRecordId : norm(c.creatorName) === norm(order.creatorName)));
     }
     if (!row) {
       row = {
@@ -2240,13 +2263,14 @@
         projectId: order.projectId,
         subProjectId: order.subProjectId,
         creatorRecordId: order.creatorRecordId || '',
+        creatorUid: order.creatorUid,
         creatorName: order.creatorName,
         profileUrl: order.profileUrl || '',
         track: order.track || '泛好物分享',
         brand: proj?.brand || '名创优品',
-        category: `${proj?.brand || 'miniso'}-${sub?.monthPlan?.bizMode || '种草'}`,
-        bizMode: sub?.monthPlan?.bizMode || '种草',
-        contentType: order.coopMode === '图文' ? '种草-图文' : (order.coopMode === '直播' ? '带货-直播' : '种草-视频'),
+        category: order.category || `${proj?.brand || 'miniso'}-${sub?.monthPlan?.bizMode || '种草'}`,
+        bizMode: order.contentType?.split('-')[0] || sub?.monthPlan?.bizMode || '种草',
+        contentType: order.contentType || (order.coopMode === '图文' ? '种草-图文' : (order.coopMode === '直播' ? '带货-直播' : '种草-视频')),
         sender: order.sender || '李娅',
         sku: skuSummary,
         qty: totalQty,
@@ -2262,6 +2286,7 @@
         likes: '0', comments: '0', shares: '0', collects: '0', totalInteractions: '0',
         linkStatus: 'pending', authorized: '否', scraped: '否',
         note: order.note || '',
+        createdAt: `${todayIso()} ${nowStamp().slice(6)}`,
         updatedAt: nowStamp()
       };
       collabs.unshift(row);
@@ -2280,6 +2305,20 @@
       if (order.signedAt) row.signedAt = order.signedAt;
       row.updatedAt = nowStamp();
     }
+    if (order.contentType?.includes('带货')) {
+      row.goalSaleOwner ||= order.items[0]?.goalSaleOwner || order.sender;
+      row.tradeSince ||= order.createdAt?.slice(0,10) || todayIso();
+    }
+    if (!row.workUrl && order.items[0]?.goalOwner) row.sender = order.items[0].goalOwner;
+    if(order.items[0]?.goalId){
+      const it=order.items[0];
+      const product=window.GoalModel.get(it.goalMonth||window.GoalModel.current()).live.items.find(t=>window.GoalModel.matchId(t,it.goalId));
+      if(!row.workUrl){
+        row.goalId=it.goalId;row.goalDir=it.goalDir;row.sender=order.contentType?.includes('种草')?it.goalOwner||order.sender:row.goalSaleOwner||order.sender;
+        row.productShortName=product?.name||it.sku;row.mallProductId=product?.mall||row.mallProductId||'';
+        row.category=product?.cat||order.category;
+      }
+    }
     order.collabId = row.id;
     saveJson(KEY_COLLABS, collabs);
   }
@@ -2289,6 +2328,8 @@
     const targets = Array.isArray(payload.targets) ? payload.targets : [];
     const items = (Array.isArray(payload.items) ? payload.items : []).filter(it => String(it.sku || '').trim());
     const created = [];
+    const problem = window.CrmCommerce.validate(items,targets.length,undefined,payload.contentType);
+    if (problem) return [];
     const usedIds = new Set(sampleOrders.map(o => o.id));
     const prefix = 'SY' + todayIso().replace(/-/g, '');
     let serial = sampleOrders.length + 21;
@@ -2312,7 +2353,9 @@
           id,
           projectId: payload.projectId,
           subProjectId: payload.subProjectId,
-          collabId: t.collabId || '',
+          loanDue: payload.loanDue || '',
+          independentSample: Boolean(payload.splitItems),
+          collabId: batch[0]?.goalId ? '' : t.collabId || '',
           creatorRecordId: t.creatorRecordId || '',
           creatorName: t.creatorName,
           creatorUid: t.creatorUid || DEFAULT_UID_MAP[t.creatorName] || makePseudoUid(t.creatorName),
@@ -2322,6 +2365,8 @@
           recipientPhone: t.recipientPhone || '',
           recipientAddress: t.recipientAddress || '',
           items: batch.map(it => ({
+            stockId:it.stockId, warehouse:it.warehouse, goalId:it.goalId||'',
+            goalSaleOwner:payload.contentType?.includes('带货')?it.goalSaleOwner||sender:'',goalMonth:it.goalMonth||'',goalOwner:it.goalOwner||'',goalDir:it.goalDir||'',goalDue:it.goalDue||'',goalType:payload.contentType||'',
             sku: String(it.sku).trim(),
             spec: String(it.spec || '默认规格').trim(),
             qty: Math.max(1, num(it.qty) || 1),
@@ -2331,8 +2376,8 @@
           totalAmount,
           coopMode: payload.coopMode || '短视频',
           contentType: payload.contentType || (payload.coopMode === '图文' ? '种草-图文' : (payload.coopMode === '直播' ? '带货-直播' : '种草-视频')),
-          category: String(payload.category || DEFAULT_CAT_MAP[payload.projectId] || 'miniso-毛绒').trim(),
-          barcode69: String(payload.barcode69 || makeMockBarcode(batch[0]?.sku)).trim(),
+          category: String(batch[0]?.category || payload.category || DEFAULT_CAT_MAP[payload.projectId] || 'miniso-毛绒').trim(),
+          barcode69: String(batch[0]?.barcode69 || payload.barcode69 || makeMockBarcode(batch[0]?.sku)).trim(),
           feedbackText: '',
           feedbackImages: [],
           feeCost,
@@ -2362,12 +2407,18 @@
               ]
         };
         sampleOrders.unshift(order);
-        if (!isDraft) syncSampleOrderToCollab(order);
         created.push(order);
       });
 
     }
-    saveJson(KEY_SAMPLE_ORDERS, sampleOrders);
+    if (!saveJson(KEY_SAMPLE_ORDERS, sampleOrders)) {
+      sampleOrders.splice(0, created.length);
+      return [];
+    }
+    if (!payload.isDraft) {
+      created.forEach(syncSampleOrderToCollab);
+      saveJson(KEY_SAMPLE_ORDERS, sampleOrders);
+    }
     emit('createSampleOrder');
     return created;
   }
@@ -2441,6 +2492,7 @@
     const o = sampleOrders.find(x => x.id === orderId);
     if (!o || !['已驳回', '已撤回', '草稿'].includes(o.status)) return false;
     const nowStr = `${todayIso()} ${nowStamp().slice(6)}`;
+    if (window.CrmCommerce.validate(o.items,1,o.id)) return false;
     if (approverOverride) o.approver = String(approverOverride).trim();
     o.approverId = resolvePerson(o.approver, approverId || o.approverId, true);
     o.status = '待审核';
@@ -2460,6 +2512,7 @@
   function submitDraftSampleOrder(orderId) {
     const o = sampleOrders.find(x => x.id === orderId);
     if (!o || !['草稿', '已驳回'].includes(o.status)) return false;
+    if (window.CrmCommerce.validate(o.items,1,o.id)) return false;
     const needApproval = o.feeCost > 0 || o.totalAmount >= 150;
     o.status = needApproval ? '待审核' : '待发货';
     o.rejectReason = '';
@@ -2473,16 +2526,13 @@
     const o = sampleOrders.find(x => x.id === orderId);
     if (!o) return null;
     const code = String(trackingNo || '').trim();
+    if (!['待发货','已发货','已签收'].includes(o.status) || !code) return null;
+    if (!o.shippedAt) o.stockOutAt = new Date().toISOString();
     o.trackingNo = code;
-    if (code) {
-      o.carrier = detectCarrier(code);
-      if (!o.shippedAt) o.shippedAt = todayIso();
-      if (!o.signedAt) o.status = '已发货';
-      o.logisticsNode = o.signedAt ? `已签收 (${o.signedAt.slice(5)})` : '已揽收 · 物流接口自动同步中';
-    } else {
-      o.carrier = ''; o.shippedAt = ''; o.signedAt = ''; o.logisticsNode = '';
-      o.status = '待发货';
-    }
+    o.carrier = detectCarrier(code);
+    if (!o.shippedAt) o.shippedAt = todayIso();
+    if (!o.signedAt) o.status = '已发货';
+    o.logisticsNode = o.signedAt ? `已签收 (${o.signedAt.slice(5)})` : '已揽收 · 物流接口自动同步中';
     syncSampleOrderToCollab(o);
     saveJson(KEY_SAMPLE_ORDERS, sampleOrders);
     emit('fillSampleTracking');
@@ -2519,7 +2569,7 @@
       const target = sampleOrders.find(o =>
         norm(o.id) === norm(keyToken) || norm(o.creatorName) === norm(keyToken) || o.recipientPhone === keyToken
       );
-      if (target) { fillSampleOrderTracking(target.id, trackNo); matched++; }
+      if (target && fillSampleOrderTracking(target.id, trackNo)) matched++;
       else unmatched.push(line);
     });
     return { matched, unmatched };
@@ -2543,13 +2593,14 @@
 
   function createRefundSample(payload) {
     const r = {
-      id: `TY${todayIso().replace(/-/g, '')}${String((refundSamples.length + 11) % 90 + 10)}`,
+      id: `TY${todayIso().replace(/-/g, '')}${Date.now().toString().slice(-7)}`,
       sampleOrderId: payload.sampleOrderId || '',
       projectId: payload.projectId || '',
       subProjectId: payload.subProjectId || '',
       creatorName: String(payload.creatorName || '').trim() || '未填达人',
       itemsText: String(payload.itemsText || '').trim() || '样品退回',
       reason: String(payload.reason || '').trim() || '协商退样',
+      note: String(payload.note || '').trim(),
       status: payload.trackingNo ? '退样中' : '待退样',
       carrier: payload.trackingNo ? detectCarrier(payload.trackingNo) : '',
       trackingNo: String(payload.trackingNo || '').trim(),
@@ -2566,6 +2617,11 @@
   function updateSampleOrder(orderId, patch) {
     const o = sampleOrders.find(x => x.id === orderId);
     if (!o) return null;
+    if (patch.sku !== undefined && o.items?.length) {
+      const first = o.items[0];
+      if (patch.sku !== first.sku || patch.spec !== first.spec || (o.shippedAt && +patch.qty !== +first.qty)) return null;
+      if (['待审核','待发货'].includes(o.status) && window.CrmCommerce.validate([{...first,qty:patch.qty},...o.items.slice(1)],1,o.id,patch.contentType||o.contentType)) return null;
+    }
     if (patch.creatorName !== undefined) o.creatorName = String(patch.creatorName).trim() || o.creatorName;
     if (patch.creatorUid !== undefined) o.creatorUid = String(patch.creatorUid).trim();
     if (patch.recipientName !== undefined) o.recipientName = String(patch.recipientName).trim();
@@ -2587,10 +2643,8 @@
       if (patch.qty !== undefined) o.items[0].qty = Math.max(1, num(patch.qty) || 1);
       o.totalAmount = Number(o.items.reduce((s, it) => s + (num(it.qty) || 1) * (num(it.unitPrice) || 0), 0).toFixed(2));
     }
-    if (patch.status && ['草稿', '待审核', '待发货', '已发货', '已签收', '已驳回'].includes(patch.status)) {
-      o.status = patch.status;
-    }
-    if (o.status !== '草稿') syncSampleOrderToCollab(o);
+
+    if (o.status !== '草稿' && Object.keys(patch).some(k => k !== 'note')) syncSampleOrderToCollab(o);
     saveJson(KEY_SAMPLE_ORDERS, sampleOrders);
     emit('updateSampleOrder');
     return o;
@@ -2598,7 +2652,7 @@
 
   function deleteSampleOrder(orderId) {
     const idx = sampleOrders.findIndex(x => x.id === orderId);
-    if (idx === -1) return false;
+    if (idx === -1 || sampleOrders[idx].shippedAt) return false;
     sampleOrders.splice(idx, 1);
     saveJson(KEY_SAMPLE_ORDERS, sampleOrders);
     emit('deleteSampleOrder');
@@ -2649,9 +2703,9 @@
     if (r.status === '退样中') {
       r.status = '已退样';
       r.receivedAt = todayIso();
-      r.logisticsNode = `${todayIso().slice(5)} 仓库已签收入库（第三方物流自动同步）`;
+      r.logisticsNode = `${todayIso().slice(5)} 仓库已签收，待验收（第三方物流自动同步）`;
     } else if (r.status === '已退样') {
-      r.logisticsNode = `${(r.receivedAt || todayIso()).slice(5)} 仓库已签收入库（第三方物流已核验）`;
+      r.logisticsNode = `${(r.receivedAt || todayIso()).slice(5)} 仓库已签收，待验收（第三方物流已核验）`;
     }
     saveJson(KEY_REFUND_SAMPLES, refundSamples);
     emit('updateRefundSample');
@@ -2666,6 +2720,7 @@
     if (patch.sampleOrderId !== undefined) r.sampleOrderId = String(patch.sampleOrderId).trim();
     if (patch.sender !== undefined) r.sender = String(patch.sender).trim() || r.sender;
     if (patch.reason !== undefined) r.reason = String(patch.reason).trim();
+    if (patch.note !== undefined) r.note = String(patch.note).trim();
     if (patch.trackingNo !== undefined) {
       r.trackingNo = String(patch.trackingNo).trim();
       r.carrier = r.trackingNo ? detectCarrier(r.trackingNo) : '';
@@ -2690,8 +2745,6 @@
   }
 
   // ==================== 达人库私域资产扩展（建联状态 / 抖音号 / UID / 手机号 / 收货地址 / 跟进记录） ====================
-  let creatorMetaMap = loadJson(KEY_CREATOR_CRM_META, {});
-  if (!creatorMetaMap || typeof creatorMetaMap !== 'object') creatorMetaMap = {};
 
   function makeDouyinNo(name, idx) {
     let h = 3004400000;
@@ -2729,20 +2782,27 @@
       '达人要求带150元车马费，已同步给主管评估'
     ];
 
-    const summaries = new Map((bridge()?.getProfiles?.() || []).map(profile =>
-      [window.CreatorManagement.key(profile.name), profile.summary]));
+    const profiles = new Map();
+    for (const record of raw) {
+      const key = record.poolOnly ? record.id : window.CreatorManagement.key(record.name);
+      if (!profiles.has(key)) profiles.set(key, []);
+      profiles.get(key).push(record);
+    }
+    const summaries = new Map([...profiles].map(([key,records]) =>
+      [key, window.CreatorManagement.summarize(records, todayIso()).summary]));
     return raw.map((r, idx) => {
       const id = String(r.id || `cr_${idx}`);
       const name = r.creatorName || r.name || '未命名达人';
       const meta = creatorMetaMap[id] || {};
-      const matchedCollab = allCollabs.find(c => norm(c.creatorName) === norm(name));
+      const matchedCollab = allCollabs.find(c => c.creatorRecordId === id)
+        || (!r.poolOnly && allCollabs.find(c => !c.creatorRecordId && norm(c.creatorName) === norm(name)));
       const parsedAddr = parseWechatAddress(r.recipientInfo || '');
-      const phone = meta.phone !== undefined ? meta.phone : (matchedCollab?.recipientPhone || parsedAddr.phone || makeMockPhone(name, idx));
-      const rawAddr = matchedCollab?.recipientAddress || parsedAddr.address || '';
+      const phone = meta.phone !== undefined ? meta.phone : (r.phone || matchedCollab?.recipientPhone || parsedAddr.phone || makeMockPhone(name, idx));
+      const rawAddr = r.address || matchedCollab?.recipientAddress || parsedAddr.address || '';
       const cleanAddr = (rawAddr && !rawAddr.includes('已归档')) ? rawAddr : defaultAddrs[idx % defaultAddrs.length];
       const address = (meta.address !== undefined && !String(meta.address).includes('已归档')) ? meta.address : cleanAddr;
-      const douyinNo = meta.douyinNo || r.douyinNo || makeDouyinNo(name, idx);
-      const uid = meta.uid || r.uid || DEFAULT_UID_MAP[name] || makePseudoUid(name);
+      const douyinNo = meta.douyinNo ?? (r.douyinNo || makeDouyinNo(name, idx));
+      const uid = String(meta.uid || r.uid || DEFAULT_UID_MAP[name] || makePseudoUid(name)).trim();
       const contactStatus = meta.contactStatus || defaultStatuses[idx % defaultStatuses.length];
       const followups = Array.isArray(meta.followups) ? meta.followups : (
         contactStatus === '未建联' ? [] : [{
@@ -2755,10 +2815,11 @@
       );
       const inter = totalOf(r);
       const tags = Array.isArray(meta.tags) ? meta.tags : (r.mark?.tags || []);
-      const summary = summaries.get(window.CreatorManagement?.key(name)) || '';
+      const summary = summaries.get(r.poolOnly ? id : window.CreatorManagement.key(name)) || '';
 
       return {
         id,
+        createdAt: r.createdAt || r.date || '',
         creatorName: name,
         douyinNo,
         uid,
@@ -2771,7 +2832,8 @@
         track: r.track || tags[0] || '泛好物分享',
         phone,
         address,
-        addressParts: meta.addressParts || null,
+        addressParts: meta.addressParts || r.addressParts || null,
+        recipientName: meta.recipientName || r.recipientName || matchedCollab?.recipientName || name,
         contactStatus,
         followups,
         latestFollowup: followups[0] || null,
@@ -2840,6 +2902,7 @@
   }
 
   function parseMarkTags(value) {
+    if (Array.isArray(value)) return [...new Set(value.map(t=>t.trim()).filter(Boolean))];
     return [...new Set(String(value || '').split(/[,，、\s]+/).filter(Boolean))];
   }
 
@@ -2863,11 +2926,21 @@
   function upsertCreatorPoolRecord(id, payload) {
     const b = window.__crmBridge;
     const list = (b?.getRecords?.() || b?.getCreators?.() || []).slice();
+    const uid = String(payload.uid || '').trim();
+    // Reject a stale match instead of creating a second profile or overwriting another UID.
+    const pool = getCreatorPoolList();
+    if (!uid || (!pool.some(r => r.id === id && r.uid === uid) && pool.some(r => r.uid === uid))) return null;
     const tags = parseMarkTags(payload.tags);
     const targetId = id || ('cr_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5));
     const idx = list.findIndex(r => String(r.id) === String(targetId));
 
+    if (id && idx < 0) return null;
     const basePatch = {
+      uid,
+      phone: payload.phone || '',
+      address: payload.address || '',
+      addressParts: payload.addressParts || null,
+      recipientName: payload.recipient || list[idx]?.recipientName || '',
       creatorName: String(payload.creatorName || '').trim() || '未命名达人',
       name: String(payload.creatorName || '').trim() || '未命名达人',
       profileUrl: String(payload.profileUrl || '').trim(),
@@ -2883,8 +2956,10 @@
     if (idx !== -1) {
       list[idx] = { ...list[idx], ...basePatch };
     } else {
-      list.unshift({
+      list.push({
         id: targetId,
+        poolOnly: true,
+        createdAt: `${todayIso()} ${nowStamp().slice(6)}`,
         ...basePatch,
         date: todayIso(),
         totalInteractions: '0',
@@ -2892,11 +2967,14 @@
         authorized: '否', scraped: '否'
       });
     }
+    const previous = b?.getCreators?.();
+    const previousMeta = creatorMetaMap[targetId];
     if (!b?.updateCreators?.(list)) return null;
 
-    const meta = ensureCreatorMeta(targetId);
-    meta.douyinNo = String(payload.douyinNo || meta.douyinNo || makeDouyinNo(basePatch.creatorName, 0)).trim();
-    meta.uid = String(payload.uid || meta.uid || makePseudoUid(basePatch.creatorName)).trim();
+    const meta = idx < 0 ? (creatorMetaMap[targetId] = {followups: []}) : (creatorMetaMap[targetId] = {...ensureCreatorMeta(targetId)});
+    meta.douyinNo = String(payload.douyinNo || '').trim();
+    meta.uid = uid;
+    meta.recipientName = basePatch.recipientName;
     meta.phone = String(payload.phone || '').trim();
     meta.address = String(payload.address || '').trim();
     meta.addressParts = payload.addressParts || null;
@@ -2904,7 +2982,12 @@
     meta.profileUrl = basePatch.profileUrl;
     if (payload.contactStatus) meta.contactStatus = payload.contactStatus;
     meta.tags = tags;
-    saveJson(KEY_CREATOR_CRM_META, creatorMetaMap);
+    if (!saveJson(KEY_CREATOR_CRM_META, creatorMetaMap)) {
+      if (previousMeta) creatorMetaMap[targetId] = previousMeta;
+      else delete creatorMetaMap[targetId];
+      b.updateCreators(previous);
+      return null;
+    }
     emit('upsertCreatorPoolRecord');
     return targetId;
   }

@@ -1028,6 +1028,7 @@
 
     const rowMap = new Map(rows.map(r => [r.id, r]));
     const toTarget = r => ({
+      creatorUid: r.creatorUid, collabId: r.id,
       creatorRecordId: r.creatorRecordId || '',
       creatorName: r.creatorName,
       track: r.track || '泛好物',
@@ -1703,6 +1704,7 @@
             <div><span>篇均互动</span><strong style="color:var(--ci-brand)">${fmt(st.avgInter)}</strong></div>
             <div><span>单篇最高</span><strong>${fmt(st.maxInter)}</strong></div>
           </div>
+          ${window.CrmGoals.profile(r,prof.historyCollabs)}
           <div class="crmv3-dcard is-ai">
             <div class="crmv3-dcard-title">
               <span>✨ 小熊 AI 选品与复投诊断</span>
