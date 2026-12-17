@@ -903,10 +903,13 @@
 
   function seedBackedCollabs() {
     const creators = bridge()?.getCreators() || [];
-    // 独立申样是新合作，不能覆盖达人原有项目的历史记录。
-    const overrides = new Set(collabs.filter(c => c.creatorRecordId && c.subProjectId).map(c => c.creatorRecordId));
+    // 返链同步到达人库后，不能把同一作品再推导成一条项目合作。兼容未记录来源的旧数据。
+    const works = new Map(creators.map(r => [r.id, r.workUrl]));
+    const overrides = new Set(collabs
+      .filter(c => c.creatorRecordId && (c.subProjectId || (c.workUrl && works.get(c.creatorRecordId) === c.workUrl)))
+      .map(c => c.creatorRecordId));
     return creators
-      .filter(r => !overrides.has(r.id) && !r.poolOnly)
+      .filter(r => !overrides.has(r.id) && !r.poolOnly && !r.sourceCollabId)
       .map((r, idx) => {
         const subId = mapCreatorToSubProject(r);
         const addrText = r.address || (r.addressParts ? [r.addressParts.provinceName, r.addressParts.cityName, r.addressParts.districtName, r.addressParts.detail].filter(Boolean).join('') : '');
@@ -997,8 +1000,12 @@
   }
 
   // ==================== 状态自动推导 ====================
+  function backlinkState(row) {
+    if (row.workUrl?.trim()) return 'done';
+    return row.contentType === '带货-直播' ? 'live' : 'pending';
+  }
   function deriveRowStatus(row) {
-    if (row.contentType==='带货-直播' && !row.workUrl && row.signedAt) return {key:'signed',label:'已签收',sub:'直播合作',tone:'blue',signedDays:0};
+    if (backlinkState(row) === 'live' && row.signedAt) return {key:'signed',label:'已签收',sub:'直播合作',tone:'blue',signedDays:0};
     const hasWork = !!(row.workUrl && String(row.workUrl).trim());
     if (hasWork) {
       if (row.linkStatus === 'invalid') {
@@ -1631,6 +1638,7 @@
   function fillRowBacklink(rowId, workUrl) {
     const row = ensureMutableRow(rowId);
     if (!row) return null;
+    const previousUrl = row.workUrl;
     const cleanUrl = String(workUrl || '').trim();
     row.workUrl = cleanUrl;
     if (!cleanUrl) {
@@ -1657,7 +1665,7 @@
       }
     }
     row.updatedAt = nowStamp();
-    syncRowToCreatorLibrary(row, true);
+    syncRowToCreatorLibrary(row, true, previousUrl);
     saveJson(KEY_COLLABS, collabs);
     emit('submitPublishedWork');
     return row;
@@ -1751,7 +1759,7 @@
       carrier: '', trackingNo: '', shippedAt: '', signedAt: '',
       workUrl: '', publishedAt: '',
       likes: '0', comments: '0', shares: '0', collects: '0', totalInteractions: '0',
-      linkStatus: 'pending', authorized: '否', scraped: '否',
+      linkStatus: 'pending', authorized: payload.authorized === '是' ? '是' : '否', scraped: '否',
       note: String(payload.note || '').trim(),
       createdAt: `${todayIso()} ${nowStamp().slice(6)}`,
       updatedAt: nowStamp()
@@ -1774,34 +1782,36 @@
     return false;
   }
 
-  function syncRowToCreatorLibrary(row, createIfMissing = false) {
+  function syncRowToCreatorLibrary(row, createIfMissing = false, previousUrl = '') {
     const b = bridge();
     if (!b) return;
     const list = [...b.getCreators()];
     const idx = list.findIndex(r =>
       (row.creatorRecordId && r.id === row.creatorRecordId)
       || (row.workUrl && r.workUrl === row.workUrl)
-      || (norm(r.name) === norm(row.creatorName) && (!r.workUrl || r.productName === row.sku))
+      || (!r.workUrl && norm(r.name) === norm(row.creatorName) && (!r.uid || !row.creatorUid || r.uid === row.creatorUid))
     );
     if (idx !== -1) {
       const cur = list[idx];
       row.creatorRecordId = cur.id;
+      const syncWork = !!row.workUrl || cur.sourceCollabId === row.id || (!!previousUrl && previousUrl === cur.workUrl);
       list[idx] = {
         ...cur,
+        ...(syncWork ? { sourceCollabId: row.id, uid: row.creatorUid || cur.uid, contentType: row.contentType } : {}),
         sender: row.sender || cur.sender,
         productName: row.sku || cur.productName,
         category: row.category || cur.category,
         track: row.track || cur.track,
         stage: (row.trackingNo || row.workUrl) ? '已寄样' : (row.recipientAddress ? '待寄样' : cur.stage),
-        workUrl: row.workUrl || cur.workUrl,
-        publishedAt: row.publishedAt || cur.publishedAt,
-        likes: row.workUrl ? row.likes : cur.likes,
-        comments: row.workUrl ? row.comments : cur.comments,
-        shares: row.workUrl ? row.shares : cur.shares,
-        collects: row.workUrl ? row.collects : cur.collects,
-        totalInteractions: row.workUrl ? row.totalInteractions : cur.totalInteractions,
-        linkStatus: row.workUrl ? row.linkStatus : cur.linkStatus,
-        linkStatusNote: row.workUrl ? (row.linkStatusNote || '') : cur.linkStatusNote,
+        workUrl: syncWork ? row.workUrl : cur.workUrl,
+        publishedAt: syncWork ? row.publishedAt : cur.publishedAt,
+        likes: syncWork ? row.likes : cur.likes,
+        comments: syncWork ? row.comments : cur.comments,
+        shares: syncWork ? row.shares : cur.shares,
+        collects: syncWork ? row.collects : cur.collects,
+        totalInteractions: syncWork ? row.totalInteractions : cur.totalInteractions,
+        linkStatus: syncWork ? row.linkStatus : cur.linkStatus,
+        linkStatusNote: syncWork ? (row.linkStatusNote || '') : cur.linkStatusNote,
         authorized: row.authorized || cur.authorized,
         scraped: row.scraped || cur.scraped
       };
@@ -1811,6 +1821,8 @@
       row.creatorRecordId = newId;
       list.unshift({
         id: newId,
+        sourceCollabId: row.id,
+        uid: row.creatorUid,
         date: row.shippedAt || todayIso(),
         name: row.creatorName,
         sender: row.sender,
@@ -2802,7 +2814,8 @@
       const cleanAddr = (rawAddr && !rawAddr.includes('已归档')) ? rawAddr : defaultAddrs[idx % defaultAddrs.length];
       const address = (meta.address !== undefined && !String(meta.address).includes('已归档')) ? meta.address : cleanAddr;
       const douyinNo = meta.douyinNo ?? (r.douyinNo || makeDouyinNo(name, idx));
-      const uid = String(meta.uid || r.uid || DEFAULT_UID_MAP[name] || makePseudoUid(name)).trim();
+      const linkedUid = matchedCollab?.creatorRecordId === id && matchedCollab.creatorUid;
+      const uid = String(meta.uid || r.uid || linkedUid || DEFAULT_UID_MAP[name] || makePseudoUid(name)).trim();
       const contactStatus = meta.contactStatus || defaultStatuses[idx % defaultStatuses.length];
       const followups = Array.isArray(meta.followups) ? meta.followups : (
         contactStatus === '未建联' ? [] : [{
@@ -3011,6 +3024,7 @@
     detectCarrier,
     parseWechatAddress,
     deriveRowStatus,
+    backlinkState,
     subscribe: fn => { listeners.add(fn); return () => listeners.delete(fn); },
     // 三级项目与合作规划
     getProjects: () => projects,

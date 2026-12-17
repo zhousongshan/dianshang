@@ -1365,3 +1365,60 @@ body:has(.g-page) #crmAiLauncher img {
 .g-dialog.g-drawer:has(.gs-block) {
   width: min(590px, 100vw);
 }
+
+/* 每月重点品与返链管理共用的合作登记表 */
+#crmv6BlForm [hidden] {
+  display: none;
+}
+#crmv6BlForm .coop-grid {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+#crmv6BlForm .coop-work {
+  grid-template-columns: minmax(0, 1fr) 146px 105px;
+}
+#crmv6BlForm .coop-product {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 12px;
+  background: #f5f7ff;
+  border-radius: 8px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+#crmv6BlForm .coop-product span {
+  color: #58698a;
+  font-size: 12px;
+}
+#crmv6BlForm .coop-heading, #crmv6BlForm summary {
+  font-size: 13px;
+  font-weight: 600;
+  color: #334155;
+}
+#crmv6BlForm .coop-heading {
+  margin-bottom: 8px;
+}
+#crmv6BlForm summary {
+  cursor: pointer;
+}
+#crmv6BlForm .coop-project[open] summary {
+  margin-bottom: 10px;
+}
+#crmv6BlForm .coop-hint {
+  color: #58698a;
+  font-size: 12px;
+  margin-top: 7px;
+}
+#crmv6BlForm button:disabled {
+  cursor: not-allowed;
+  opacity: .5;
+}
+@media (max-width: 600px) {
+  #crmv6BlForm .coop-grid {
+    grid-auto-flow: row;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

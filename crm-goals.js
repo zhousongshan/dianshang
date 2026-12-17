@@ -551,28 +551,30 @@
       );
     });
   }
-  function link(t, o) {
-    if (month > current() || t.status === '停止合作' || !t.forms.length) return '';
-    return btn(
-      o ? '填返链' : t.lane === 'sale' ? '登记带货' : '登记返链',
-      () => {
-        close();
-        if (o) return window.__crmOps.goalLinks(o.creatorUid || o.creatorName, null, o.collabId);
-        const day = month === current() ? S.todayIso() : month + '-01';
-        window.__crmOps.goalLinks('', {
-          goalId: t.id,
-          productShortName: t.name,
-          mallProductId: t.mall || '',
-          goalSaleOwner: t.lane === 'sale' ? (t.owners.includes(user()) ? user() : t.owners[0] || user()) : '',
-          sender: t.owners.includes(user()) ? user() : t.owners[0] || user(),
-          category: t.cat,
-          coopDate: day,
-          contentType: t.forms[0],
-          publishedAt: day,
-        });
-      },
-      o ? 'link' : 'btn',
-    );
+  function register(t) {
+    const product = plan.live.items.find((p) => p.id === t.id);
+    if (month > current() || !product) return '';
+    const allowed = M.registrationForms(product);
+    if (!allowed.length || (t.lane && !allowed.some((f) => f.startsWith(labels[t.lane])))) return '';
+    return btn('登记合作', () => {
+      close();
+      const day = month === current() ? S.todayIso() : month + '-01';
+      const owner = (l) => {
+        const names = M.view(product, plan.live.cats, l).owners;
+        return names.includes(user()) ? user() : names[0] || user();
+      };
+      window.__crmOps.registerCooperation({
+        goalId: product.id,
+        productShortName: product.name,
+        mallProductId: product.mall || '',
+        category: product.cat,
+        sender: owner('seed'),
+        goalSaleOwner: owner('sale'),
+        coopDate: day,
+        publishedAt: day,
+        contentType: allowed.length === 1 ? allowed[0] : '',
+      }, paint);
+    }, 'btn');
   }
   const achieved = (k, v, n) =>
     (money(k) ? stat(k, v) : fmt(v)) + (n ? ' / ' + fmt(n) : '') + (money(k) ? '' : ' ' + unit(k));
@@ -626,7 +628,7 @@
           stockButton(t) + (hint ? '<small>' + esc(hint) + '</small>' : ''),
           '<div class="g-actions">' +
             ship(available) +
-            variants.map((x) => link(x)).join('') +
+            register(t) +
             btn('详情', () => productDetails(t)) +
             '</div>',
         );
@@ -721,7 +723,6 @@
               '<div class="g-heading">' +
               btn('查看' + labels[l] + '明细', () => detail({ ...v, stats, open: l === 'sale' ? null : v.open })) +
               ship(v, true) +
-              link(v) +
               '</div>'
             );
           })
@@ -736,7 +737,7 @@
           .filter((a) => a[1])
           .map(([a, b]) => '<dt>' + a + '</dt><dd>' + esc(b) + '</dd>')
           .join('') +
-        '</dl>',
+        '</dl><div class="g-sticky">' + register(t) + '</div>',
       null,
       '',
       true,
@@ -772,12 +773,10 @@
                   ? '—'
                   : e.returned
                     ? tag('已返链', 'ok')
-                    : t
-                      ? link(t, o)
-                      : btn('查看', () => {
-                          close();
-                          window.__crmOps.goalLinks(o.creatorUid || o.creatorName);
-                        }),
+                    : btn(t ? '填返链' : '查看', () => {
+                        close();
+                        window.__crmOps.goalLinks(o.creatorUid || o.creatorName, t && o.collabId);
+                      }),
               ]);
             })
             .join(''),
@@ -900,7 +899,7 @@
             )
           : ''
       }
-      ${recordTables(a, null, t)}<div class="g-sticky">${t.lane === 'sale' && manager() && month <= current() ? btn('录入销售', () => saleForm(null, { product: t.name, code: t.mall || s?.code || t.code, shop: t.shops?.length === 1 ? t.shops[0].shop : '' })) : ''}${link(t)}${ship(t)}</div>`,
+      ${recordTables(a, null, t)}<div class="g-sticky">${t.lane === 'sale' && manager() && month <= current() ? btn('录入销售', () => saleForm(null, { product: t.name, code: t.mall || s?.code || t.code, shop: t.shops?.length === 1 ? t.shops[0].shop : '' })) : ''}${register(t)}${ship(t)}</div>`,
       null,
       '',
       true,
@@ -2144,12 +2143,22 @@
       '确认追加',
     );
   }
-  function linkFields(form, r) {
-    const { publishedAt: day, goalId: field } = form.elements;
+  function linkFields(form, r, goalMonth) {
+    const { publishedAt: day, goalId: field, coopDate, mallProductId: mall, workUrl } = form.elements;
+    const planMonth = () => {
+      const date = form.elements.contentType.value === '带货-直播' && !r.workUrl ? coopDate.value : day.value;
+      return goalMonth || (date || coopDate.value || S.todayIso()).slice(0, 7);
+    };
+    const work = form.querySelector('[data-coop-work]');
+    const hint = form.querySelector('[data-coop-hint]');
     let selected = r.goalId;
     const creator = form.elements.creatorName,
       uid = form.elements.creatorUid;
-    const pool = S.getCreatorPoolList();
+    const byUid = new Map();
+    for (const { creatorName, uid } of S.getCreatorPoolList()) {
+      if (uid && !byUid.has(uid)) byUid.set(uid, { name: creatorName, uid });
+    }
+    const pool = [...byUid.values()];
     function suggest(n, key) {
       const dl = document.createElement('datalist');
       dl.id = 'g-' + key;
@@ -2188,17 +2197,31 @@
     category.after(categoryList);
     category.setAttribute('list', categoryList.id);
     function updateStaff(force = false) {
-      const { cats, items } = M.get((day.value || S.todayIso()).slice(0, 7)).live;
+      const { cats, items } = M.get(planMonth()).live;
       categoryList.innerHTML = options(cats.map((c) => c.name));
       const t = items.find((p) => p.id === field.value),
         a = owners(t, 'seed', cats),
         b = owners(t, 'sale', cats);
-      const seed = M.seeded(types.value),
-        sale = types.value.includes('带货');
-      seller.closest('label').style.display = sale ? '' : 'none';
-      seller.disabled = !sale;
-      sender.closest('label').style.display = seed ? '' : 'none';
-      sender.disabled = !seed;
+      const seed = types.value.includes('种草'),
+        sale = types.value.includes('带货'),
+        liveOnly = types.value === '带货-直播';
+      const selected = seed || sale;
+      form.querySelector('button[type="submit"]').disabled = !selected;
+      form.querySelector('[data-coop-owners]').hidden = !selected;
+      seller.closest('label').hidden = seller.disabled = !sale;
+      sender.closest('label').hidden = sender.disabled = !seed;
+      uid.required = sale;
+      uid.closest('label').querySelector('span').textContent = sale ? '达人 UID *' : '达人 UID';
+      mall.required = sale;
+      mall.closest('label').hidden = !!goalMonth && !sale;
+      mall.closest('label').querySelector('span').textContent = sale ? '商城商品 ID *' : '商城商品 ID';
+      // 纯直播免填作品信息。编辑旧记录时保留已有链接，避免误清空。
+      work.hidden = !selected || (liveOnly && !r.workUrl);
+      for (const n of [day, workUrl, form.elements.authorized]) n.disabled = work.hidden;
+      hint.textContent = !selected ? '请选择本次合作形式。'
+        : liveOnly ? '直播无需返链，成交数据按销售报表统计。'
+        : seed && sale ? '同一作品只填一次返链，种草和带货分别统计。'
+        : '发布后请补填作品返链，未填写时记为待返链。';
       staffList.innerHTML = options(a.length ? a : accounts().map((a) => a.name));
       if (force && a.length && !a.includes(sender.value)) sender.value = a[0];
       const people = b.length ? b : unique([user(), sender.value, ...accounts().map((a) => a.name)]);
@@ -2207,17 +2230,13 @@
         unique([...people, ...(!force && r.id && r.goalSaleOwner ? [r.goalSaleOwner] : [])]),
         preferred,
       );
-      form.elements.creatorUid.required = sale;
-      form.elements.mallProductId.required = sale;
-      form.elements.mallProductId.placeholder = sale ? '必填，用于匹配销售数据' : '抖音商城商品 ID';
     }
     types.onchange = () => updateStaff(true);
     category.onchange = () => updateStaff(true);
-    const order = S.getSampleOrders().find((o) => o.collabId === r.id),
+    const order = r.id && S.getSampleOrders().find((o) => o.collabId === r.id),
       it = order?.items[0];
     function fill() {
-      const m = (day.value || S.todayIso()).slice(0, 7),
-        items = M.get(m).live.items;
+      const items = M.get(planMonth()).live.items;
       const product = items.find((p) => M.matchId(p, selected)) || (it && M.itemFor(items, it));
       field.innerHTML = options(
         [['', '自动匹配申样或同名商品'], ...items.map((t) => [t.id, t.name + ' · ' + t.cat])],
@@ -2244,7 +2263,10 @@
       };
       apply(false);
     }
-    day.onchange = fill;
+    if (!goalMonth) {
+      day.onchange = fill;
+      coopDate.onchange = () => { if (day.disabled) fill(); };
+    }
     fill();
   }
   function openProduct(id, m = current(), business) {

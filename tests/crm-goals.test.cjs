@@ -3,14 +3,14 @@ const assert = require('node:assert/strict');
 const vm = require('node:vm');
 const fs = require('node:fs');
 const path = require('node:path');
-function env() {
+function env(bridge) {
   const data = new Map();
   class MockDate extends Date {
     constructor(...args) {
       super(...(args.length ? args : ['2026-12-16T12:00:00']));
     }
   }
-  const window = {};
+  const window = { __crmBridge: bridge };
   const ctx = vm.createContext({
     window,
     Date: MockDate,
@@ -473,4 +473,99 @@ test('69 码匹配公共图片和往期上传图，同码多仓保留可选库�
   assert.equal(catalog.get('6941856930892')[0].imageAssetId, 'pub-2');
   assert.equal(catalog.has('69418569'), false);
   assert.equal(catalog.has(''), false);
+});
+
+test('登记合作按商品业务显示选项，停用和禁播分别生效，暂停寄样仍可合作', () => {
+  const { M, get, month } = env();
+  const p = get('main:DIS-MK-45');
+  const choices = (item) => Array.from(M.registrationForms(item));
+  assert.deepEqual(choices(p), Array.from(M.formats));
+  assert.deepEqual(choices(get()), ['种草-视频', '种草-图文']);
+  assert.deepEqual(choices(M.get(month).live.items.find(x => x.id === 'online')), ['带货-视频', '带货-直播', '带货-图文']);
+  assert.deepEqual(choices({ ...p, noLive: true, seed: { status: '停止合作' } }), ['带货-视频', '带货-图文']);
+  assert.deepEqual(choices({ ...p, trade: { status: '停止合作' } }), ['种草-视频', '种草-图文']);
+  assert.deepEqual(choices({ ...p, status: '停止合作' }), []);
+});
+
+test('不申样直接登记双业务，补一次返链计一篇，成交只取销售报表', () => {
+  const { S, M, month, get } = env();
+  const p = get('main:DIS-MK-45');
+  const stats = () => get(p.stock).stats;
+  const before = S.getAllCollabs().length;
+  const row = S.createBacklinkRecord({
+    goalId: p.id, category: p.cat, productShortName: p.name, mallProductId: p.mall,
+    contentType: '种草-视频、带货-视频', creatorName: '双业务达人', creatorUid: '753001',
+    sender: '周湘', goalSaleOwner: '李娅', coopDate: S.todayIso(), authorized: '是',
+  });
+  assert.equal(S.backlinkState(row), 'pending');
+  assert.equal(stats().post, p.stats.post);
+  assert.equal(stats().salePeople, p.stats.salePeople + 1);
+  S.fillRowBacklink(row.id, 'https://www.douyin.com/video/72137273001');
+  const saved = S.getAllCollabs().find(w => w.id === row.id);
+  assert.equal(S.backlinkState(saved), 'done');
+  assert.equal(saved.authorized, '是');
+  assert.equal(S.getAllCollabs().length, before + 1);
+  assert.equal(stats().post, p.stats.post + 1);
+  assert.equal(stats().salePeople, p.stats.salePeople + 1);
+  assert.equal(stats().allPeople, p.stats.allPeople + 1);
+  assert.equal(stats().ordersCount, p.stats.ordersCount);
+  assert.equal(stats().cny, p.stats.cny);
+  assert.equal(get(p.stock).sku.available, p.sku.available);
+  M.setSales(month, [{
+    date: S.todayIso(), code: p.mall, shop: '测试', uid: '753001',
+    paid: 299, refund: 10, currency: 'CNY', count: 3,
+  }], true);
+  const owned = name => M.summarize(M.forStaff(stats().events, owner => owner === name));
+  assert.equal(owned('周湘').works.find(w => w.raw.id === row.id).post, 1);
+  assert.equal(owned('李娅').cny, 289);
+  assert.equal(owned('李娅').ordersCount, 3);
+  assert.equal(owned('李娅').post, 0);
+});
+
+test('只有纯直播免返链，混合图文或视频仍须补链，直播不产生作品和销售', () => {
+  const { S, get } = env();
+  const p = get('main:DIS-MK-45');
+  const live = S.createBacklinkRecord({
+    goalId: p.id, mallProductId: p.mall, productShortName: p.name, contentType: '带货-直播',
+    creatorUid: '996633', creatorName: '直播达人', goalSaleOwner: '李娅', sender: '李娅',
+  });
+  const after = get(p.stock).stats;
+  assert.equal(S.backlinkState(live), 'live');
+  assert.equal(S.deriveRowStatus({ ...live, signedAt: '2026-12-01' }).key, 'signed');
+  assert.equal(after.salePeople, p.stats.salePeople + 1);
+  for (const k of ['post', 'waiting', 'ordersCount', 'cny']) assert.equal(after[k], p.stats[k]);
+  for (const type of ['种草-图文', '带货-图文', '带货-视频', '带货-直播、带货-图文', '种草-视频、带货-直播']) {
+    assert.equal(S.backlinkState({ contentType: type }), 'pending');
+  }
+});
+
+test('达人库同步不产生第二条合作，保留同名达人的历史作品，清空返链后不再计篇', () => {
+  let creators = [{
+    id: 'previous', name: '重复合作达人', uid: '9622301', productName: '米奇冬日毛绒抱枕',
+    contentType: '种草-视频', workUrl: 'https://www.douyin.com/video/7123000', publishedAt: '2026-11-26',
+  }];
+  const { S, get } = env({
+    getCreators: () => creators,
+    updateCreators: rows => { creators = rows; return true; },
+  });
+  const p = get('main:DIS-MK-45');
+  const before = S.getAllCollabs().length;
+  const row = S.createBacklinkRecord({
+    projectId: '', subProjectId: '', goalId: p.id, mallProductId: p.mall, productShortName: p.name,
+    contentType: '种草-视频、带货-视频', creatorName: '重复合作达人', creatorUid: '9622301',
+    sender: '周湘', goalSaleOwner: '李娅', workUrl: 'https://www.douyin.com/video/7123001',
+  });
+  assert.equal(creators.length, 2);
+  assert.equal(creators[0].uid, row.creatorUid);
+  assert.equal(creators[1].workUrl, 'https://www.douyin.com/video/7123000');
+  assert.equal(S.getAllCollabs().length, before + 1);
+  assert.equal(get(p.stock).stats.salePeople, p.stats.salePeople + 1);
+  assert.equal(get(p.stock).stats.post, p.stats.post + 1);
+  assert.equal(S.getAllCollabs().filter(c => c.workUrl === row.workUrl).length, 1);
+  delete creators[0].sourceCollabId;
+  assert.equal(S.getAllCollabs().length, before + 1);
+  S.fillRowBacklink(row.id, '');
+  assert.equal(creators[0].workUrl, '');
+  assert.equal(S.getAllCollabs().length, before + 1);
+  assert.equal(get(p.stock).stats.post, p.stats.post);
 });

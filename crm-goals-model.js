@@ -100,6 +100,14 @@
 
   const lanes = { seed: ['post', 'ship'], sale: ['cny', 'usd', 'ordersCount', 'salePeople'] };
   const hasLane = (p, l) => p.forms.some((f) => f.startsWith(l === 'sale' ? '带货' : '种草'));
+  // 登记合作按商品开启的业务选择形式，暂停寄样不影响登记。
+  function registrationForms(p) {
+    if (!p) return formats;
+    const enabled = (lane, config) => hasLane(p, lane) && (config?.status || p.status) !== '停止合作';
+    return formats.filter((type) =>
+      seeded(type) ? enabled('seed', p.seed) : enabled('sale', p.trade) && !(p.noLive && type.includes('直播')),
+    );
+  }
   const pickGoals = (g, l) => Object.fromEntries(lanes[l].filter((k) => g[k]).map((k) => [k, g[k]]));
   const staff = (c, l) =>
     c?.staff?.[l] ?? (c?.alloc || []).filter((a) => lanes[l].some((k) => a.goals[k])).map((a) => a.owner);
@@ -796,6 +804,7 @@
     staff,
     view,
     hasLane,
+    registrationForms,
     pickGoals,
     forLane,
     forStaff,

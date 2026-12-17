@@ -925,8 +925,8 @@
 
   // Tab 3：本期合作达人（极简高颜值 7 列布局 + 标准进度下拉 + 抖音原链 + 精致互动数据）
   function renderSubCreatorsList(container, rootEl, proj, sub, rows) {
-    const doneCount = rows.filter(r => !!(r.workUrl && r.workUrl.trim())).length;
-    const pendingCount = rows.length - doneCount;
+    const doneCount = rows.filter(r => store().backlinkState(r) === 'done').length;
+    const pendingCount = rows.filter(r => store().backlinkState(r) === 'pending').length;
 
     container.innerHTML = `
       <div class="crmi-card crmv6-subc-card">
@@ -966,10 +966,11 @@
               ${rows.map(r => {
                 const prog = resolveCreatorProgress(r);
                 const pTone = progressToneOf(prog);
-                const hasWork = !!(r.workUrl && r.workUrl.trim());
+                const state = store().backlinkState(r);
+                const hasWork = state === 'done';
                 const totalInter = num(r.totalInteractions);
                 return `
-                  <tr data-sc-row="${esc(r.id)}" data-sc-done="${hasWork ? '1' : '0'}" data-sc-search="${esc(`${r.creatorName} ${r.sender || ''} ${prog}`.toLowerCase())}">
+                  <tr data-sc-row="${esc(r.id)}" data-sc-state="${state}" data-sc-search="${esc(`${r.creatorName} ${r.sender || ''} ${prog}`.toLowerCase())}">
                     <td style="text-align:center"><input type="checkbox" class="crmv5-sub-chk" data-sub-chk-row="${esc(r.id)}" /></td>
                     <td>
                       <button type="button" class="crmv3-creator-link crmv6-cname" data-crmv3-profile="${esc(r.creatorRecordId || r.creatorName)}">${esc(r.creatorName)}</button>
@@ -993,7 +994,7 @@
                              <a href="${esc(r.workUrl)}" target="_blank" rel="noopener" class="crmv6-url-a is-work" title="${esc(r.workUrl)}">${esc(r.workUrl)}</a>
                              <button type="button" class="crmv6-copy-mini" data-sc-copy="${esc(r.workUrl)}" title="复制作品链接">复制</button>
                            </div>`
-                        : '<span class="crmv6-dash">—</span>'}
+                        : state === 'live' ? '直播无需返链' : '<span class="crmv6-dash">—</span>'}
                     </td>
                     <td style="text-align:center">
                       ${hasWork
@@ -1044,8 +1045,7 @@
     const applySubcFilter = () => {
       const q = (kwInp?.value || '').trim().toLowerCase();
       container.querySelectorAll('#crmv6SubcTbody tr[data-sc-row]').forEach(tr => {
-        const isDone = tr.dataset.scDone === '1';
-        const hitStatus = activeFilter === 'all' || (activeFilter === 'done' ? isDone : !isDone);
+        const hitStatus = activeFilter === 'all' || tr.dataset.scState === activeFilter;
         const hitKw = !q || (tr.dataset.scSearch || '').includes(q);
         tr.style.display = (hitStatus && hitKw) ? '' : 'none';
       });
