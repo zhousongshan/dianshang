@@ -276,7 +276,7 @@
   function stockForm(s={}){
     modal(s.id?'编辑样品资料':'新增样品',
       input('sku','样品名称',s.sku,'required',true)+input('code','SKU 编码',s.code,'required')+input('spec','规格',s.spec,'required')+
-      input('warehouse','仓库',s.warehouse||'重庆样品仓','required')+input('barcode69','商品条码',s.barcode69)+
+      input('warehouse','仓库',s.warehouse||'重庆样品仓','required')+input('barcode69','69码（商品条码）',s.barcode69)+
       input('category','品类',s.category,'list="bz-goal-cats"')+`<datalist id="bz-goal-cats">${window.GoalModel.get(window.GoalModel.current()).live.cats.map(c=>`<option value="${e(c.name)}"></option>`).join('')}</datalist>`+number('unitPrice','样品成本（元）',s.unitPrice||0,'step="0.01" required')+
       number('limit','安全库存（件）',s.limit??3)+(s.id?'':number('qty','当前库存（件）',0))+
       window.__crmOps.noteField(s.note),
@@ -355,14 +355,15 @@
       },'确认验收');
   }
   function stockTable(all){
-    const rows=all.filter(s=>match(s.sku,s.code,s.spec,s.barcode69)&&check('warehouse',s.warehouse));
+    const rows=all.filter(s=>match(s.sku,s.code,s.spec,s.barcode69,s.category)&&check('warehouse',s.warehouse));
     if(f.tab==='moves'){
       const moves=rows.flatMap(s=>s.events.map(m=>({...m,s}))).filter(m=>within(m.at)).sort((a,b)=>b.at.localeCompare(a.at));
       return table(['时间','样品 / 规格','仓库','业务','库存变化','占用数量','操作人 / 跟进人','关联单号 / 原因'],moves.map(m=>[
         e(m.at),title(m.s.sku,m.s.spec),e(m.s.warehouse),tag(m.kind),tag((m.qty>0?'+':'')+m.qty,m.qty<0?'warn':'ok'),fmt(m.held||0),e(m.actor),e(m.note||'—')]));
     }
-    return table(['样品名称','规格','当前库存','已占用','可寄数量','备注','操作'],rows.map(s=>[
+    return table(['样品名称','69码','品类','规格','当前库存','已占用','可寄数量','备注','操作'],rows.map(s=>[
       btn(s.sku,()=>stockForm(s),'stock-name')+`<small>${e(s.code)}</small>`,
+      `<span class="bz-stock-barcode">${e(s.barcode69||'-')}</span>`,e(s.category||'-'),
       title(s.spec,s.warehouse),fmt(s.physical),fmt(s.held),
       `<span class="bz-stock-count ${s.available<=0?'empty':s.state==='充足'?'enough':'low'}" title="${e(s.state)}">${fmt(s.available)} 件</span>`,
       btn(s.note||'+ 添加备注',()=>window.__crmOps.editRecordNote(s.sku,s.note,note=>{
@@ -375,7 +376,7 @@
   function stockPage(){
     const all=inventory();
     const nav=tabs('tab',[['list','库存明细'],['moves','库存记录']]);
-    const filters=keyword('样品名称 / SKU / 条码')+filter('warehouse','全部仓库',unique(all.map(s=>s.warehouse)))+(f.tab==='moves'?dates():'');
+    const filters=keyword('样品名称 / SKU / 69码 / 品类')+filter('warehouse','全部仓库',unique(all.map(s=>s.warehouse)))+(f.tab==='moves'?dates():'');
     page('库存管理',alt('发起申样',apply)+main('＋ 新增样品',()=>stockForm()),
       [['当前库存',fmt(sum(all,'physical')),all.length+' 款样品'],['已占用',fmt(sum(all,'held')),'待审核与待发货'],['可寄数量',fmt(sum(all,'available')),'当前库存 − 已占用','blue']],filters,nav,()=>stockTable(all),'申样时自动占用，撤回或驳回后释放。发货后自动扣减库存，退样验收合格后自动补回。');
   }

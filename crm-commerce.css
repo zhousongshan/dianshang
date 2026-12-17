@@ -118,6 +118,7 @@ body:has(.biz-page) #crmAiLauncher .crmi-bear-hi{display:none}
 /* 库存页优先展示可寄件数，样品名称进入资料编辑。 */
 .biz-page .bz-stock-name{color:var(--b-ink);font-weight:600;text-align:left;overflow-wrap:anywhere}
 .biz-page .bz-stock-name:hover{color:var(--b-brand);text-decoration:underline}
+.bz-stock-barcode{white-space:nowrap;font-variant-numeric:tabular-nums}
 .bz-stock-count{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;font-size:14px;font-weight:700}
 .bz-stock-count::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
 .bz-stock-count.enough{color:#087b5b}
