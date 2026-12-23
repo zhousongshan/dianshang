@@ -226,8 +226,8 @@
     </div>
     <div class="controls">
       <div class="seg-switch" role="tablist" aria-label="统计周期切换">
-        <button class="seg-btn active" data-window="w2w" onclick="switchWindow('w2w')">双周全景 (12/07–12/21)</button>
-        <button class="seg-btn" data-window="w2" onclick="switchWindow('w2')">第二周 (12/15–12/21)</button>
+        <button class="seg-btn active" data-window="w2w" onclick="switchWindow('w2w')">双周+周一 (12/07–12/21·15天)</button>
+        <button class="seg-btn" data-window="w2" onclick="switchWindow('w2')">近7天 (12/15–12/21)</button>
         <button class="seg-btn" data-window="w1" onclick="switchWindow('w1')">第一周 (12/07–12/13)</button>
         <button class="seg-btn" data-window="d30" onclick="switchWindow('d30')">近30天 (11/22–12/21)</button>
       </div>
@@ -253,8 +253,8 @@
       <div class="sec-title-wrap">
         <span class="sec-num">01</span>
         <div>
-          <h2 class="sec-title">历史累计总盘、双周增长跃升与投入产出总览</h2>
-          <p class="sec-sub">生产库官方效能监控与千川 BI 快照直出（数据截至 2026-12-21）；已剔除内部测试号与本地上传，视频按官方账单实算，图片按 ¥0.12/张 计价。</p>
+          <h2 class="sec-title">历史累计总盘、双周环比跃升与投入产出总览</h2>
+          <p class="sec-sub">口径说明：① 顶部 4 卡为上线至今历史累计（截至 12/21）；② 渐变条为严格两周 14 天环比（第一周 12/07–12/13 vs 第二周 12/14–12/20）；③ 下方 6 卡与趋势图为当前所选周期官方快照（默认 12/07–12/21 共 15 天）。</p>
         </div>
       </div>
     </div>
@@ -298,7 +298,7 @@
         <span class="sec-num">02</span>
         <div>
           <h2 class="sec-title">AI 素材 vs 非 AI（传统素材）实战效率硬核对比</h2>
-          <p class="sec-sub">全量在投池与同周期新建素材公平赛马双维度对比，直观呈现超韧 AI 单条跑量倍数、大盘占比与 ROI 优势。</p>
+          <p class="sec-sub" id="vs-sec-sub">统计周期：这两周严格 14 天（12/07–12/13 + 12/14–12/20，不含 12/21）全量千川投放数据对比，用“单条跑量能力 + 投产比 ROI + 新素材占比”直观检验 AI 战斗力。</p>
         </div>
       </div>
     </div>
@@ -527,33 +527,40 @@
 
       <div class="card">
         <div class="card-head">
-          <div class="card-title">🎯 下阶段重点工作计划</div>
-          <span class="badge b-blue">4 大核心方向</span>
+          <div class="card-title">🎯 下阶段重点工作与开发计划</div>
+          <span class="badge b-blue">5 大核心方向</span>
         </div>
         <div class="plan-list">
           <div class="plan-item">
             <span class="plan-idx">1</span>
+            <div class="plan-body">
+              <h4>智能创作新升级 &amp; 超韧工作台架构级升级（全面接入 6.3 模型）</h4>
+              <p>推进<strong>智能创作全链路新升级</strong>，提升成片可控性与爆款产出效率；同步推进<strong>超韧工作台架构级升级并全面接入 6.3 模型</strong>，大幅强化复杂任务编排、多模态理解与业务协作能力。</p>
+            </div>
+          </div>
+          <div class="plan-item">
+            <span class="plan-idx">2</span>
             <div class="plan-body">
               <h4>重点推进商品卡核心业务需求</h4>
               <p>聚焦商品卡运营组（当前第一大主力引擎，活跃率 94.7%）高频诉求，推进商品卡相关创作与投放提效功能落地。</p>
             </div>
           </div>
           <div class="plan-item">
-            <span class="plan-idx">2</span>
+            <span class="plan-idx">3</span>
             <div class="plan-body">
               <h4>跟进抖店相关需求与创作平台「爆款热点」方案</h4>
               <p>跟进抖店开放平台权限申报，推进《创作平台_爆款热点_PRD》与电商运营中台（巡店/数据/搜索与评价分析）方案评审落地。</p>
             </div>
           </div>
           <div class="plan-item">
-            <span class="plan-idx">3</span>
+            <span class="plan-idx">4</span>
             <div class="plan-body">
               <h4>测试环境新特性回归验收与生产发版</h4>
               <p>推进智能视频 Astra、批量换背景 V4、生图普通模式 V2 直通链路、商品混剪 V3、图片智能体及新比逐任务对账等已合入特性验收上线生产。</p>
             </div>
           </div>
           <div class="plan-item">
-            <span class="plan-idx">4</span>
+            <span class="plan-idx">5</span>
             <div class="plan-body">
               <h4>承接其他业务部门需求与线上稳定性护航</h4>
               <p>持续对接并推进各业务部门新增需求，落实阿里云生产运维与新域名迁移隐患整改及日常 Bug 排查。</p>
@@ -643,24 +650,24 @@ function renderCumAndWow() {
 
   document.getElementById("wow-strip").innerHTML = `
     <div class="wow-item">
-      <span class="wow-label">🔥 第一周 → 第二周：千川大盘占比跃升</span>
+      <span class="wow-label">🔥 千川大盘占比（第一周 12/07–13 → 第二周 12/14–20）</span>
       <span class="wow-val">${w.w1Share}% → ${w.w2Share}% <span class="wow-badge">+${w.shareDeltaPts}pct</span></span>
-      <span class="wow-sub">正式突破并站稳全公司三成以上大盘</span>
+      <span class="wow-sub">两周（14天）合计占比 30.13%，第二周已稳超三成</span>
     </div>
     <div class="wow-item">
-      <span class="wow-label">💰 第一周 → 第二周：纯 AI 带动成交飙升</span>
+      <span class="wow-label">💰 纯 AI 带动成交（第一周 → 第二周，严格 14 天）</span>
       <span class="wow-val">${fmtWan(w.w1Sales)} → ${fmtWan(w.w2Sales)} <span class="wow-badge">+${w.salesDeltaPct}%</span></span>
-      <span class="wow-sub">千川消耗同步增长 +${w.spendDeltaPct}%（${fmtWan(w.w1Spend)} → ${fmtWan(w.w2Spend)}）</span>
+      <span class="wow-sub">两周合计成交 ¥58.93万 · 消耗 ${fmtWan(w.w1Spend)} → ${fmtWan(w.w2Spend)}（+${w.spendDeltaPct}%）</span>
     </div>
     <div class="wow-item">
-      <span class="wow-label">🚀 视频单条跑量倍数（对比传统视频）</span>
-      <span class="wow-val">${w.w1VidMult}x → ${w.w2VidMult}x <span class="wow-badge">3倍碾压</span></span>
-      <span class="wow-sub">第二周仅占 13.7% 条数抢下 32.4% 视频消耗</span>
+      <span class="wow-label">🚀 AI 视频单条均耗 vs 传统视频（第一周 → 第二周）</span>
+      <span class="wow-val">${w.w1VidMult}倍 → ${w.w2VidMult}倍 <span class="wow-badge">3倍领先</span></span>
+      <span class="wow-sub">第二周仅用 13.7% 视频条数，抢下 32.4% 视频消耗</span>
     </div>
     <div class="wow-item">
-      <span class="wow-label">🖼️ 图片效率（ROI）持续爬坡破 4</span>
+      <span class="wow-label">🖼️ AI 图片投产比 ROI（第一周 → 第二周）</span>
       <span class="wow-val">${w.w1ImgRoi.toFixed(2)} → ${w.w2ImgRoi.toFixed(2)} <span class="wow-badge">+${(w.w2ImgRoi - w.w1ImgRoi).toFixed(2)}</span></span>
-      <span class="wow-sub">图片大盘占比同步升至 33.79%，近7天 ROI 达 4.27</span>
+      <span class="wow-sub">第二周图片消耗占全公司 33.79%，近7天 ROI 达 4.27</span>
     </div>
   `;
 }
@@ -805,27 +812,32 @@ function renderVsSection() {
   const ds = DATA[currentWindow];
   const all = ds.bi.all;
   const nw = ds.bi.new;
+  const periodDesc = currentWindow === "w1"
+    ? "第一周（12/07–12/13，7天）"
+    : (currentWindow === "w2" ? "近7天（12/15–12/21，7天）" : "这两周（12/07–12/20，严格 14 天合计）");
+  document.getElementById("vs-sec-sub").textContent =
+    `当前对比周期：${periodDesc}全量千川投放数据（超韧 AI 素材 vs 公司非 AI 传统素材），直观对比“单条跑量能力、投产比 ROI 与新素材抢量占比”。`;
 
   document.getElementById("vs-hero-grid").innerHTML = `
     <div class="vs-stat">
-      <div class="vs-stat-label">🚀 AI 视频单条跑量倍数（全量在投）</div>
+      <div class="vs-stat-label">🚀 视频单条跑量能力（超韧 AI 是传统视频的）</div>
       <div class="vs-stat-val">${all.video.avgMultiple.toFixed(2)} 倍</div>
-      <div class="vs-stat-sub">超韧 AI <strong>${fmtMoney1(all.video.crAvg)}/条</strong> vs 传统 ${fmtMoney1(all.video.nonCrAvg)}/条<br/>仅占 <strong>${all.video.crCountShare}%</strong> 条数抢下 <strong>${all.video.crSpendShare}%</strong> 消耗</div>
+      <div class="vs-stat-sub">${periodDesc}内，超韧 AI 平均每条视频消耗 <strong>${fmtMoney1(all.video.crAvg)}</strong>（传统视频仅 ${fmtMoney1(all.video.nonCrAvg)}）；仅用 <strong>${all.video.crCountShare}%</strong> 条数就抢下 <strong>${all.video.crSpendShare}%</strong> 视频消耗</div>
     </div>
     <div class="vs-stat">
-      <div class="vs-stat-label">🏆 在投视频 ROI 正面反超</div>
+      <div class="vs-stat-label">🏆 在投视频投产比 ROI（超韧 AI 反超传统）</div>
       <div class="vs-stat-val">${all.video.crRoi.toFixed(2)} vs ${all.video.nonCrRoi.toFixed(2)}</div>
-      <div class="vs-stat-sub">超韧 AI 视频 ROI 领先传统 <strong>+${(all.video.crRoi - all.video.nonCrRoi).toFixed(2)}</strong><br/>跑量更猛的同时转化效率更优</div>
+      <div class="vs-stat-sub">每投 ¥1 广告费，超韧 AI 视频卖货 <strong>¥${all.video.crRoi.toFixed(2)}</strong>，领先传统视频 <strong>+${(all.video.crRoi - all.video.nonCrRoi).toFixed(2)}</strong>，既更能跑量又更能赚钱</div>
     </div>
     <div class="vs-stat">
-      <div class="vs-stat-label">⚡ 新建素材同台赛马 · AI 占比</div>
+      <div class="vs-stat-label">⚡ 新建素材同台赛马（全公司新增消耗里 AI 占）</div>
       <div class="vs-stat-val">${nw.crSpendShare}%</div>
-      <div class="vs-stat-sub">新建图片占 <strong>${nw.image.crSpendShare}%</strong> · 新建视频占 <strong>${nw.video.crSpendShare}%</strong><br/>新建图片 ROI <strong>${nw.image.crRoi.toFixed(2)}</strong> 领先传统 ${nw.image.nonCrRoi.toFixed(2)}</div>
+      <div class="vs-stat-sub">同周期新上传素材中，超韧 AI 贡献近一半新增跑量（新图占 <strong>${nw.image.crSpendShare}%</strong>、新视频占 <strong>${nw.video.crSpendShare}%</strong>）；新图片 ROI <strong>${nw.image.crRoi.toFixed(2)}</strong> 大幅领先传统 ${nw.image.nonCrRoi.toFixed(2)}</div>
     </div>
     <div class="vs-stat">
-      <div class="vs-stat-label">🖼️ AI 图片大盘占比 &amp; 单条均耗</div>
-      <div class="vs-stat-val">${all.image.crSpendShare}% · ${all.image.avgMultiple.toFixed(2)}x</div>
-      <div class="vs-stat-sub">在投图片均耗 <strong>${fmtMoney1(all.image.crAvg)}</strong> vs 传统 ${fmtMoney1(all.image.nonCrAvg)}<br/>在投图片 ROI 达 <strong>${all.image.crRoi.toFixed(2)}</strong>，稳步突破 4.0</div>
+      <div class="vs-stat-label">🖼️ 图片大盘占比 &amp; 单条跑量对比</div>
+      <div class="vs-stat-val">占 ${all.image.crSpendShare}% · ${all.image.avgMultiple.toFixed(2)}倍</div>
+      <div class="vs-stat-sub">超韧 AI 已占全公司图片消耗约 1/3，单张均耗 <strong>${fmtMoney1(all.image.crAvg)}</strong> 高于传统图 ${fmtMoney1(all.image.nonCrAvg)}，在投图片 ROI 达 <strong>${all.image.crRoi.toFixed(2)}</strong></div>
     </div>
   `;
 
