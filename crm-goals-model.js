@@ -468,6 +468,8 @@
             p[k] = p[k].startsWith(source)
               ? m + '-' + String(Math.min(+p[k].slice(-2), +last(m).slice(-2))).padStart(2, '0')
               : '';
+    for (const item of data.items)
+      for (const config of [item.seed, item.trade]) if (config) delete config.stopReason;
     save(m, (p) => {
       validate(data, m);
       p.draft = data;
@@ -609,6 +611,122 @@
         'refund',
       ),
     };
+  }
+  // 看板、重点品和预警共用同一份进度判断。商品按推广周期比较，品类按整月比较。
+  function completion(actual, goal, elapsed) {
+    if (!goal) return { tone: 'neutral', label: '未设目标' };
+    const percent = Math.round((actual / goal) * 1000) / 10;
+    const gap = Math.round((elapsed - percent) * 10) / 10;
+    if (actual >= goal) return { percent, tone: 'good', label: '已达标' };
+    if (!elapsed) return { percent, tone: 'neutral', label: '待启动' };
+    if (gap > 0) return { percent, tone: gap > 10 ? 'danger' : 'slow', label: `落后 ${gap} 个百分点` };
+    return { percent, tone: 'good', label: '进度正常' };
+  }
+  function elapsed(start, end, today = S.todayIso()) {
+    if (today < start) return 0;
+    if (today >= end) return 100;
+    const days = (a, b) => (Date.parse(b) - Date.parse(a)) / 86400000 + 1;
+    return Math.round((1000 * days(start, today)) / days(start, end)) / 10;
+  }
+  // 多业务商品仅占一个状态。停寄和待返链分别跟踪，已确认停寄仍须跟进已寄出的样品。
+  function trackItem(item, variants, month, today = S.todayIso()) {
+    const stats = item.stats;
+    const goals = [],
+      stops = [],
+      issues = [];
+    const seed = variants.find((v) => v.lane === 'seed');
+    const waiting = stats.orders
+      .filter((e) => seed && e.ship && !e.returned)
+      .sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999'));
+    const late = waiting.filter((e) => e.due && e.due < today);
+    const dates = variants.map((v) => [v.start || month + '-01', v.end || last(month)]);
+    variants.forEach((v, i) => {
+      const [from, to] = dates[i];
+      const stopped = v.status === '暂停寄样' || v.status === '停止合作';
+      if (stopped) stops.push(v);
+      for (const k of lanes[v.lane]) {
+        if (!v.goals[k] || k === 'ship') continue;
+        const actual = stats[k],
+          target = v.goals[k];
+        goals.push({
+          k,
+          lane: v.lane,
+          actual,
+          target,
+          from,
+          to,
+          stopped,
+          ...completion(actual, target, elapsed(from, to, today)),
+        });
+      }
+    });
+    const remaining = goals.filter((g) => g.actual < g.target);
+    const reached = goals.length > 0 && !remaining.length;
+    const active = remaining.filter((g) => !g.stopped && g.from <= today);
+    const overdue = active.filter((g) => today > g.to);
+    const lagging = active.filter((g) => g.tone === 'danger' && today <= g.to);
+    const starts = dates.map((d) => d[0]).sort()[0];
+    const nextDue = [
+      waiting[0]?.due,
+      seed?.due &&
+      seed.status === '正常合作' &&
+      (seed.start || month + '-01') <= today &&
+      (seed.goals.post ? stats.post < seed.goals.post : !stats.post)
+        ? seed.due
+        : '',
+    ]
+      .filter(Boolean)
+      .sort()[0];
+    const daysLeft = nextDue ? (Date.parse(nextDue) - Date.parse(today)) / 86400000 : Infinity;
+    const soon = daysLeft >= 0 && daysLeft <= 3;
+    const expired = daysLeft < 0 || overdue.length > 0;
+    const status = stops.length
+      ? 'stopped'
+      : expired
+        ? 'overdue'
+        : soon
+          ? 'soon'
+          : reached
+            ? 'done'
+            : today < starts || !stats.events.length
+              ? 'idle'
+              : 'active';
+    // 多业务共用一张卡，但预警按出现问题的业务归属，不让种草返链遮住销售预警。
+    for (const v of variants) {
+      const issue = (type, info) => issues.push({ type, variant: v, ...info });
+      if (stops.includes(v) && !v.stopReason?.trim()) issue('stopped');
+      if (v === seed) {
+        if (late.length) issue('late', { orders: late, due: late[0].due });
+        else if (daysLeft < 0) issue('late', { due: nextDue });
+        else if (soon) issue('soon', { due: nextDue, daysLeft });
+        else if (waiting.length) issue('waiting', { orders: waiting });
+        if (daysLeft < 0 || soon) continue;
+      }
+      const unmet = overdue.filter((g) => g.lane === v.lane);
+      const behind = lagging.filter((g) => g.lane === v.lane);
+      if (unmet.length) issue('late', { goals: unmet });
+      else if (behind.length && (v !== seed || !waiting.length)) issue('behind', { goals: behind });
+    }
+    return { item, variants, status, goals, remaining, stops, issues };
+  }
+
+  // 确认原因是执行记录，不发布计划，也不覆盖正在编辑的其他合作状态。
+  function confirmStop(month, id, variants, values) {
+    save(month, (db) => {
+      for (const v of variants) {
+        const reason = values[v.lane]?.trim();
+        requireThat(reason, '请填写停寄原因');
+        const key = v.lane === 'seed' ? 'seed' : 'trade';
+        for (const data of [db.live, db.draft]) {
+          const current = data?.items.find((t) => t.id === id);
+          const same =
+            current && hasLane(current, v.lane) && (current[key]?.status || current.status) === v.status;
+          if (data === db.live)
+            requireThat(same && ['暂停寄样', '停止合作'].includes(v.status), '状态已更新，请刷新后重试');
+          if (same) current[key] = { ...current[key], status: v.status, stopReason: reason };
+        }
+      }
+    });
   }
   function capacity(item, stats) {
     const { ship, post } = item.goals;
@@ -821,6 +939,10 @@
     compute,
     summarize,
     capacity,
+    completion,
+    elapsed,
+    trackItem,
+    confirmStop,
     blocked,
     validateItems,
     itemFor,

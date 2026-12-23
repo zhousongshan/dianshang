@@ -3289,6 +3289,20 @@ body.platform-crm.crmi-ext-active #crmi-ext-page { display: block; }
   line-height: 1;
 }
 
+#crmiNavApproveBadge {
+  margin-left: auto;
+}
+@media (min-width: 641px) and (max-width: 940px) {
+  .crm-nav-button[data-crmi-ext="sample-approve"] {
+    position: relative;
+  }
+  #crmiNavApproveBadge {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+  }
+}
+
 .crmv6-sku-stack {
   display: flex;
   flex-direction: column;

@@ -22,6 +22,8 @@
     return d.toISOString().slice(0, 7);
   }
   const paths = {
+    alert: 'M10 4a2.3 2.3 0 0 1 4 0l8 14a2 2 0 0 1-2 3H4a2 2 0 0 1-2-3zM12 9v4m0 4h.01',
+    link: 'M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2',
     ship: 'M3 7 12 2l9 5v10l-9 5-9-5z M3 7l9 5 9-5M12 12v10M7.5 4.5l9 5',
     post: 'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z M10 8l6 4-6 4z',
     cny: 'M3 9h18l-2 12H5zM8 9V7a4 4 0 0 1 8 0v2 M9 14q3 4 6 0',
@@ -45,6 +47,8 @@
     lane = 'all',
     tab = 'board',
     dim = 'cat',
+    rankMetric = '',
+    flat = false,
     filters = {},
     openKeys = new Set(),
     handlers = [],
@@ -76,19 +80,10 @@
   const arrow = (expanded) => `<span class="g-chevron ${expanded ? 'down' : ''}">${icon('right')}</span>`;
   const bar = (v, total) =>
     `<span class="g-bar"><i style="width:${Math.max(0, Math.min(100, pct(v, total)))}%"></i></span>`;
-  const pace = () =>
-    month < current()
-      ? 100
-      : month > current()
-        ? 0
-        : pct(+S.todayIso().slice(-2), new Date(+month.slice(0, 4), +month.slice(-2), 0).getDate());
+  const pace = () => M.elapsed(month + '-01', M.last(month));
   function state(v, total, elapsed = pace()) {
-    if (!total) return tag('未设置');
-    if (v >= total) return tag('已达成', 'ok');
-    if (!elapsed) return tag('未开始');
-    if (month < current()) return tag('未达成', 'bad');
-    const diff = elapsed - (100 * v) / total;
-    return diff > 10 ? tag('落后', 'bad') : diff > 0 ? tag('稍慢', 'warn') : tag('正常', 'ok');
+    const d = M.completion(v, total, elapsed);
+    return tag(d.label, { good: 'ok', slow: 'warn', danger: 'bad' }[d.tone]);
   }
   const progress = (v, total, k) =>
     `<div class="g-progress ${k}">${bar(v, total)}<b>${total ? pct(v, total) + '%' : '—'}</b></div>`;
@@ -98,6 +93,7 @@
     reset();
   }
   function reset() {
+    rankMetric = '';
     filters = {};
     openKeys.clear();
     paint();
@@ -203,16 +199,7 @@
   const safeUrl = (s) => (M.linkKey(s || '') ? esc(s) : '');
   const href = (s, label) =>
     safeUrl(s) ? `<a href="${safeUrl(s)}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>` : '—';
-  const period = (t) => {
-    const from = t.start || month + '-01',
-      to = t.end || M.last(month),
-      date = S.todayIso();
-    return date < from
-      ? 0
-      : date > to
-        ? 100
-        : pct(+date.slice(-2) - +from.slice(-2) + 1, +to.slice(-2) - +from.slice(-2) + 1);
-  };
+  const period = (t) => M.elapsed(t.start || month + '-01', t.end || M.last(month));
   const modeTitle = (k) => modes[k][0] + '（' + unit(k) + '）';
   const stat = (k, n) => (money(k) ? (k === 'usd' ? '$' : '¥') + fmt(n) : fmt(n) + ' ' + unit(k));
   const split = (v) =>
@@ -232,10 +219,14 @@
     live = M.forLane(M.compute(month, plan), lane);
     const admin = manager(),
       isSetup = tab === 'setup',
-      isProduct = tab === 'products';
+      isProduct = tab === 'products',
+      isAlert = tab === 'alerts';
+    const tracked = isSetup ? [] : trackedProducts();
+    const alerts = isSetup || isProduct ? [] : alertsFor(tracked);
     const tabs = [
       ['board', '目标看板'],
       ['products', '每月重点品'],
+      ['alerts', '异常预警'],
       ['setup', '目标设置'],
     ];
     const top = `<div class="g-top"><h1>商务目标</h1><div class="g-tabs">${tabs.map(([k, l]) => `<button ${action(() => setTab(k))} aria-pressed="${k === tab}">${l}</button>`).join('')}</div>
@@ -252,14 +243,16 @@
               ? (lane === 'all' ? '' : btn('导入重点品', () => upload('product'), 'btn', 'up')) +
                 btn('新增重点品', () => editItem(), 'primary', 'plus')
               : ''
-            : btn('导出明细', exportBoard, 'btn') +
-              (admin && lane !== 'seed'
-                ? btn(
-                    '销售明细' + (live.unmatched.length ? ' · 待匹配 ' + live.unmatched.length : ''),
-                    () => salesList(),
-                    'btn',
-                  ) + btn('导入销售数据', () => upload('sale'), 'primary', 'up')
-                : '')
+            : isAlert
+              ? btn('预警说明', rules, 'btn')
+              : btn('导出明细', exportBoard, 'btn') +
+                (admin && lane !== 'seed'
+                  ? btn(
+                      '销售明细' + (live.unmatched.length ? ' · 待匹配 ' + live.unmatched.length : ''),
+                      () => salesList(),
+                      'btn',
+                    ) + btn('导入销售数据', () => upload('sale'), 'primary', 'up')
+                  : '')
       }
       </div></div>`;
     const filter = (k, l, vals) =>
@@ -323,13 +316,17 @@
               admin && plan.draft ? '待发布' : live.cats.length ? '已发布' : '未制定',
               admin && plan.draft ? 'warn' : 'ok',
             )
-          : !isProduct
-            ? `${icon('clock')} 月度时间进度 <b>${pace()}%</b>${btn('统计说明', rules)}`
-            : ''
+          : tab === 'board' ? btn('统计说明', rules) : ''
       }</div></div>`;
-    host.innerHTML = `<div class="g-ui g-page">${top}${toolbar}
-      ${isSetup ? setup() : !live.cats.length && !live.events.length ? `<div class="g-panel g-empty">${labelMonth(month)}尚未发布目标<br>${admin ? btn('前往目标设置', () => setTab('setup')) : '请联系主管制定当月目标'}</div>` : isProduct ? products() : board() + (lane === 'all' ? '' : manualPanel(plan.live))}
-    </div>`;
+    const listStart = handlers.length;
+    let content;
+    if (isSetup) content = setup();
+    else if (!live.cats.length && !live.events.length)
+      content = `<div class="g-panel g-empty">${labelMonth(month)}尚未发布目标<br>${admin ? btn('前往目标设置', () => setTab('setup')) : '请联系主管制定当月目标'}</div>`;
+    else if (isProduct) content = `<div data-product-list>${products(tracked)}</div>`;
+    else if (isAlert) content = alertList(alerts);
+    else content = board(tracked, alerts) + (lane === 'all' ? '' : manualPanel(plan.live));
+    host.innerHTML = `<div class="g-ui g-page">${top}${toolbar}${content}</div>`;
     const page = host.firstElementChild;
     page.onclick = click;
     page.querySelector('[type=month]').onchange = (e) => updateMonth(e.target.value);
@@ -337,26 +334,33 @@
       (el) =>
         (el.onchange = () => {
           filters[el.dataset.filter] = el.value;
+          rankMetric = '';
           openKeys.clear();
           paint();
         }),
     );
+    const rank = page.querySelector('[data-rank]');
+    if (rank) rank.onchange = () => chooseMetric(rank.value);
     const search = page.querySelector('[type=search]');
-    if (search)
-      search.oninput = (ev) => {
-        if (ev.isComposing) return;
-        const pos = search.selectionStart;
+    const list = page.querySelector('[data-product-list]');
+    if (search && list) {
+      // 仅刷新卡片，保留搜索框的输入法状态和光标。
+      search.oninput = search.oncompositionend = (ev) => {
+        if (ev.isComposing || filters.q === search.value) return;
         filters.q = search.value;
-        paint();
-        const next = host.querySelector('.g-search input');
-        next.focus();
-        next.setSelectionRange(pos, pos);
+        openKeys.clear();
+        handlers.length = listStart;
+        list.innerHTML = products(tracked);
       };
+    }
   }
   function rules() {
     show(
       '统计说明',
       note('月目标按品类合计，商品目标包含在品类内。商务只统计实际完成量。') +
+        '<h3>进度与预警</h3>品类按整月、重点品按推广周期比较。落后 10 个百分点以内为橙色，超过 10 个百分点为红色。单品所有已设指标完成才算达标。' +
+        '<p>约定发布日前 3 天至当天提醒，逾期或推广结束仍未完成时标记超期。种草已寄样但未收到有效作品时提醒返链。相同进度问题优先显示具体待办。</p>' +
+        '<p>暂停寄样或停止合作后，主管可填写原因。确认后取消停寄提醒，已寄样品仍需跟进。状态按商品计数，预警按待办计数。</p>' +
         '<h3>种草</h3>按实际发布日期统计有效作品，同一作品只计一次。待审和待发货只占用库存。' +
         '<h3>带货</h3>按销售报表统计订单数与净 GMV（支付减退款），人民币与美元分别汇总。带货达人取已登记合作或有销售数据的达人。' +
         '<h3>商务归属</h3>按业务记录中的实际负责人统计。种草和带货可以分人跟进。合作达人按 UID 去重。销售优先匹配达人合作，未填 UID 时按商品或品类的唯一带货负责人归属。无法确定时列为待匹配。',
@@ -413,87 +417,308 @@
       if (other.length) add('其他商品', other);
     }
     const stats = summarize(events),
-      goals = personal ? {} : totals(cats);
-    const fields = metrics().filter(
-      (k) =>
-        k !== 'usd' ||
-        stats.usd ||
-        goals.usd ||
-        rows.some((r) => r.stats.usd || r.goals.usd) ||
-        events.some((e) => e.usd != null),
-    );
+      goals = scoped() ? {} : totals(cats);
+    const fields = metrics();
     if (personal && lane === 'all') {
       fields.splice(fields.indexOf('salePeople'), 1, 'allPeople');
     }
     return { stats, goals, rows, fields, personal };
   }
   const heading = () => ({ cat: '品类', owner: '商务', stock: '商品' })[dim];
-  function board() {
-    const { stats: s, goals, rows, fields, personal } = summary();
-    const cards = fields
-      .map((k) => {
-        const v = s[k],
-          g = goals[k],
-          cls = k === 'allPeople' ? 'people' : k;
-        return `<article class="g-kpi ${cls}"><div><span class="g-symbol">${icon(k === 'ordersCount' ? 'box' : k.endsWith('e') ? 'bars' : k)}</span><b>${modes[k][0]}</b></div>
-      <div class="g-values"><strong>${fmt(v)}</strong>${unit(k)}</div>${g ? `<div class="gs-percent">目标 ${fmt(g)}<b>${pct(v, g)}%</b></div>` + bar(v, g) : personal ? '' : '<small>未设目标</small>'}</article>`;
-      })
-      .join('');
-    const hints =
-      lane === 'sale'
+  const boardKeys = () => metrics().filter((k) => ['post', 'cny', 'usd'].includes(k));
+  const statusMap = {
+    active: ['进行中', 'good'],
+    soon: ['临近发布', 'slow'],
+    stopped: ['已停寄', 'danger'],
+    overdue: ['已超期', 'danger'],
+    idle: ['待启动', 'neutral'],
+    done: ['已达标', 'blue'],
+  };
+  const issueMap = {
+    late: ['已超期', 'danger'],
+    stopped: ['停寄待确认', 'danger'],
+    soon: ['临近发布', 'slow'],
+    waiting: ['待返链', 'blue'],
+    behind: ['进度落后', 'slow'],
+    sales: ['销售待匹配', 'blue'],
+  };
+  function trackedProducts() {
+    return live.items
+      .filter((t) => okCat(t.cat) && (!scoped() || productTeam(t, live.cats).includes(filters.owner)))
+      .map((t) => {
+        const variants = productLanes(t).map((l) => M.view(t, live.cats, l));
+        const p = M.trackItem(t, variants, month);
+        if (scoped()) p.issues = p.issues.filter((a) => a.variant.owners.includes(filters.owner));
+        return p;
+      });
+  }
+  function alertsFor(products) {
+    const result = products.flatMap((p) => p.issues.map((a) => ({ ...a, p })));
+    if (manager() && !scoped() && lane !== 'seed') {
+      const rows = live.unmatched.filter((e) => okCat(e.cat));
+      if (rows.length) result.push({ type: 'sales', rows });
+    }
+    const order = Object.keys(issueMap);
+    return result.sort(
+      (a, b) => order.indexOf(a.type) - order.indexOf(b.type) || (a.due || '9999').localeCompare(b.due || '9999'),
+    );
+  }
+  function drill(tabName, extra = {}) {
+    tab = tabName;
+    filters = { cat: filters.cat, owner: filters.owner, ...extra };
+    openKeys.clear();
+    paint();
+  }
+  const compact = (k, n) => (money(k) && Math.abs(n) >= 10000 ? fmt(n / 10000) + '万' : fmt(n));
+  const fullMetric = (k, v, g) => modes[k][0] + ' ' + achieved(k, v, g);
+  const remainingText = (g) => '还差 ' + stat(g.k, Math.round((g.target - g.actual) * 100) / 100);
+  const toneTag = (name, tone) => `<span class="gb-label gb-${tone}">${esc(name)}</span>`;
+  const chevron = () => `<span class="gb-arrow">${icon('right')}</span>`;
+  function boardHeadline(cards, products) {
+    const time = pace(),
+      name = month === current() ? '本月' : +month.slice(-2) + ' 月';
+    const targets = cards.filter((d) => d.goal).sort((a, b) => a.percent - b.percent);
+    const low = targets[0],
+      stopped = products.filter((p) => p.status === 'stopped').length;
+    let title = name + '暂无发布或销售额目标';
+    let hint = '可以在下方查看各项实际完成量';
+    if (scoped()) {
+      title = filters.owner + ' · ' + name + '实际完成情况';
+      hint = '按业务记录统计个人贡献，重点品进度由负责人共享';
+    } else if (month > current()) {
+      title = name + '目标尚未开始';
+      hint = `共 ${products.length} 款重点品，${month}-01 开始统计`;
+    } else if (low) {
+      const met = targets.every((d) => d.value >= d.goal);
+      const label = modes[low.k][0].replace(' GMV', '');
+      title = met
+        ? name + '核心指标均已达标'
+        : month < current()
+          ? name + '有 ' + targets.filter((d) => d.value < d.goal).length + ' 项核心指标未达标'
+          : low.percent < time
+            ? label + '进度' + low.label
+            : name + '核心指标进度正常';
+      hint = met
+        ? '可查看各品类完成情况'
+        : label + '完成 ' + low.percent + '%，' + remainingText({ k: low.k, target: low.goal, actual: low.value });
+      if (!met && month === current() && low.percent < time) {
+        const others = targets.filter((d) => d !== low);
+        if (others.length === 2 && others.every((d) => d.tone === 'good') && low.k === 'post')
+          title += '，带货进度正常';
+        else if (others.length === 1)
+          title +=
+            '，' +
+            modes[others[0].k][0].replace(' GMV', '') +
+            ({ danger: '进度落后', slow: '稍慢', good: '进度正常' }[others[0].tone] || '');
+      }
+    }
+    if (stopped) hint += '　·　' + stopped + ' 款重点品已停寄';
+    return `<section class="gb-hero"><span>${icon(low?.tone === 'danger' && !scoped() ? 'alert' : 'bars')}</span>
+      <div><h2>${esc(title)}</h2><p>${esc(hint)}</p></div>
+      <div class="gb-calendar"><div>月度时间进度 <b>${time}%</b></div>${bar(time, 100)}</div></section>`;
+  }
+  function metricCard(d, selected) {
+    const { k, goal, value, percent, tone, label } = d;
+    const rate = percent == null ? icon(k) : (percent > 999 ? '999+' : percent) + '%';
+    const title = fullMetric(k, value, goal);
+    return `<button class="gb-tile gb-${tone}" aria-pressed="${selected}" title="${esc(title)} · 点击查看排行" ${action(() => chooseMetric(k))}>
+      <span class="gb-ring" style="--fill:${Math.max(0, Math.min(100, percent || 0))}%"><b>${rate}</b></span>
+      <span class="gb-readout"><b>${modes[k][0]}（${unit(k)}）</b>
+      <span><strong>${compact(k, value)}</strong>${goal ? ' / ' + compact(k, goal) : ''}</span>
+      <small>${scoped() ? '实际完成量' : label}</small></span></button>`;
+  }
+  function chooseMetric(k) {
+    rankMetric = k;
+    openKeys.clear();
+    paint();
+  }
+  function rowInfo(r) {
+    const related = live.items.filter(
+      (t) =>
+        okCat(t.cat) &&
+        (!scoped() || productTeam(t, live.cats).includes(filters.owner)) &&
+        (dim === 'stock'
+          ? t.id === r.t?.id
+          : dim === 'owner'
+            ? productTeam(t, live.cats).includes(r.name)
+            : t.cat === r.name),
+    );
+    const cat = live.cats.find((c) => c.name === r.name);
+    const staff =
+      dim === 'owner'
+        ? unique(related.map((x) => x.cat))
+        : dim === 'stock'
+          ? r.t
+            ? productTeam(r.t, live.cats)
+            : []
+          : unique([
+              ...visible(lanes).flatMap((l) => M.staff(cat, l)),
+              ...related.flatMap((t) => productTeam(t, live.cats)),
+            ]);
+    return { related, staff };
+  }
+  function moreStats(s, goals, fields) {
+    const hasTargets = fields.some(k => goals[k]);
+    const extra = [
+      ['合作达人', s.allPeople + ' 人'],
+      ['已寄样', s.pieces + ' 件'],
+      ...(selling()
         ? [
             ['成交达人', s.sellingCreators + ' 人'],
             ['国内支付', stat('cny', s.paidCny)],
             ['国内退款', stat('cny', s.refundCny)],
             ['跨境支付', stat('usd', s.paidUsd)],
             ['跨境退款', stat('usd', s.refundUsd)],
-            ['待匹配销售', s.events.filter((e) => e.unmatched).length + ' 条'],
           ]
         : [
-            ['合作达人', s.allPeople + ' 人'],
-            ['已寄样', s.pieces + ' 件'],
             ['已返链', s.returned + ' 单'],
             ['待返链', s.waiting + ' 单'],
             ['返链率', s.ship ? pct(s.returned, s.ship) + '%' : '—'],
             ['累计互动', fmt(s.interactions)],
-          ];
-    const body = rows
-      .map((r) =>
-        tr([
-          r.t ? productTitle(r.t) : '<b>' + esc(r.name) + '</b>',
-          ...fields.map((k) => {
-            const v = r.stats[k],
-              g = r.goals[k];
-            return g
-              ? `<div class="gs-score"><b>${fmt(v)}</b> / ${fmt(g)}<small>${pct(v, g)}%</small></div>`
-              : fmt(v);
-          }),
-          btn('查看明细', () =>
-            show(
-              r.name + ' · ' + labelMonth(month),
-              note(fields.map((k) => modes[k][0] + ' ' + stat(k, r.stats[k])).join('　')) + recordTables(r.stats),
-              null,
-              '',
-              true,
-            ),
-          ),
-        ]),
-      )
-      .join('');
-    return `<div class="g-cards gs-cards">${cards}</div><div class="g-panel g-facts">${hints.map(([n, v]) => '<div>' + n + '<strong>' + v + '</strong></div>').join('')}</div>
-    <div class="g-panel"><div class="g-heading"><h2>${personal ? '完成情况' : '目标进度'}</h2>${seg(
-      [
-        ['cat', '按品类'],
-        ['owner', '按商务'],
-        ['stock', '按商品'],
-      ],
-      dim,
-      (k) => {
-        dim = k;
-        paint();
-      },
-    )}<small class="g-end">${personal ? '实际完成量' : '已完成 / 月目标'}</small></div>${table([heading(), ...fields.map(modeTitle), '操作'], body)}</div>`;
+          ]),
+    ];
+    return (
+      note(extra.map((a) => a.join(' ')).join('　')) +
+      table(
+        hasTargets ? ['指标', '已完成', '目标', '达成率'] : ['指标', '实际完成量'],
+        fields
+          .map((k) => {
+            const cells = [modes[k][0], stat(k, s[k])];
+            if (hasTargets) cells.push(value(goals, k), goals[k] ? pct(s[k], goals[k]) + '%' : '—');
+            return tr(cells);
+          })
+          .join(''),
+      ) +
+      recordTables(s)
+    );
   }
+  function ranking(data, k, products) {
+    const { rows, fields, personal } = data;
+    const compare = (r) => (personal ? r.stats[k] : r.goals[k] ? r.stats[k] / r.goals[k] : -Infinity);
+    const unassigned = (r) => dim === 'owner' && ['团队共享', '待匹配'].includes(r.name);
+    const other = rows.filter(unassigned).filter((r) => r.stats[k]);
+    const sorted = rows
+      .filter(
+        (r) =>
+          !unassigned(r) && (personal || r.goals[k] || r.stats[k] || r.stats.events.some((e) => e[k] != null)),
+      )
+      .sort((a, b) => compare(b) - compare(a) || b.stats[k] - a.stats[k]);
+    const top = Math.max(1, ...sorted.map((r) => r.stats[k]));
+    const body = sorted
+      .map((r, i) => {
+        const g = r.goals[k],
+          v = r.stats[k],
+          { related, staff } = rowInfo(r);
+        const key = 'rank-' + i,
+          open = openKeys.has(key);
+        const done = M.completion(v, g, r.t ? period(r.t) : pace());
+        const count = products
+          .filter((p) => related.includes(p.item))
+          .reduce(
+            (n, p) => n + p.issues.filter((a) => dim !== 'owner' || a.variant.owners.includes(r.name)).length,
+            0,
+          );
+        const tone = personal ? 'blue' : done.tone;
+        const desc = staff.join('、') || (dim === 'owner' ? '实际贡献' : '未指定商务');
+        const label = personal ? stat(k, v) : g ? pct(v, g) + '%' : '未设目标';
+        const score = g ? achieved(k, v, g) : stat(k, v);
+        const alertButton = count && dim !== 'stock'
+          ? btn('查看预警', () => drill('alerts', { [dim]: r.name })) : '';
+        return `<div class="gb-rank${open ? ' is-open' : ''}"><button class="gb-row gb-${tone}" ${action(() => toggle(key))} aria-expanded="${open}">
+        <span class="gb-position">${i + 1}</span>
+        <span class="gb-name"><b>${esc(r.name)}</b><small title="${esc(desc)}">${esc(desc)}</small></span>
+        <span class="gb-score">${bar(v, personal ? top : g)}<small>${personal ? modes[k][0] : score}</small></span>
+        <strong>${label}</strong><span>${count ? toneTag(count + ' 项预警', 'slow') : ''}</span>${arrow(open)}
+        </button>
+        ${
+          open
+            ? `<div class="gb-expanded">
+          <div>${fields
+            .filter((f) => r.goals[f] || r.stats[f])
+            .map((f) => `<span>${fullMetric(f, r.stats[f], r.goals[f])}</span>`)
+            .join('')} ${btn('查看明细', () => show(r.name + ' · ' + labelMonth(month), moreStats(r.stats, r.goals, fields), null, '', true))} ${alertButton}</div>
+          ${related.length ? `<div>重点品 ${related.map((t) => btn(t.name, () => productDetails(t))).join('')}</div>` : ''}
+        </div>`
+            : ''
+        }</div>`;
+      })
+      .join('');
+    return `<section class="g-panel gb-ranks">
+      <div class="gb-heading"><h2>${icon('bars')}${personal ? '实际贡献排行' : '目标达成排行'}</h2>
+      ${seg(
+        [
+          ['cat', '按品类'],
+          ['owner', '按商务'],
+          ['stock', '按商品'],
+        ],
+        dim,
+        (d) => {
+          dim = d;
+          openKeys.clear();
+          paint();
+        },
+      )}</div>
+      <div class="gb-ranktools">${fields.length === 1 ? `<b>${modeTitle(k)}</b>` : `<select aria-label="排行指标" data-rank>${options(
+        fields.map((f) => [f, modes[f][0]]),
+        k,
+      )}</select>`}
+      <small>${personal ? '按实际完成量排序' : '按达成率排序'}　${btn('全部明细', () => show(labelMonth(month) + ' · 汇总明细', moreStats(data.stats, data.goals, fields), null, '', true))}</small></div>
+      ${body || '<div class="g-empty">该指标暂无目标或完成记录</div>'}
+      ${other.length ? `<small class="gb-unassigned">${other.map((r) => r.name + ' ' + stat(k, r.stats[k])).join('　')}，不计入个人排名</small>` : ''}</section>`;
+  }
+  function distribution(products) {
+    const groups = Object.entries(statusMap)
+      .map(([id, [name, tone]]) => ({
+        id,
+        name,
+        tone,
+        n: products.filter((p) => p.status === id).length,
+      }))
+      .filter((d) => d.id !== 'overdue' || d.n);
+    return `<section class="g-panel gb-dist"><div class="gb-heading"><h2>${icon('ship')}重点品状态</h2>
+      ${btn('共 ' + products.length + ' 款', () => drill('products'))}</div>
+      <div class="gb-stripe">${groups.map((d) => `<i class="gb-${d.tone}" style="flex:${d.n}"></i>`).join('')}</div>
+      ${groups
+        .map(
+          (
+            d,
+          ) => `<button class="gb-legend gb-${d.tone}" ${!d.n ? 'disabled' : ''} ${action(() => drill('products', { status: d.id }))}>
+        <i></i>${d.name}<b>${d.n}</b>${chevron()}</button>`,
+        )
+        .join('')}</section>`;
+  }
+  function board(products, alerts) {
+    const data = summary();
+    const cards = boardKeys().map((k) => {
+      const value = data.stats[k],
+        goal = data.goals[k];
+      return { k, value, goal, ...M.completion(value, goal, pace()) };
+    });
+    // 全部业务优先展示设置目标最多的指标，始终按同一个指标比较。
+    const coverage = (k) => data.rows.filter((r) => r.goals[k] || r.stats[k]).length;
+    if (!data.fields.includes(rankMetric))
+      rankMetric = [...boardKeys()].sort((a, b) => coverage(b) - coverage(a))[0];
+    const k = rankMetric;
+    const urgent = alerts.filter((a) => ['late', 'stopped'].includes(a.type)).length;
+    return (
+      boardHeadline(cards, products) +
+      `<div class="gb-tiles" style="--tiles:${cards.length + 1}">
+      ${cards.map((d) => metricCard(d, k === d.k)).join('')}
+      <button class="gb-tile gb-inbox" ${action(() => drill('alerts'))}>
+        <span>${icon('alert')}</span><span class="gb-readout"><b>预警待办</b>
+        <span><strong>${alerts.length}</strong> 项</span><small>${urgent ? urgent + ' 项优先处理' : alerts.length ? '查看待办' : '暂无预警'}</small></span>${chevron()}</button>
+      </div><div class="gb-layout">${ranking(data, k, products)}<aside>${distribution(products)}
+      <section class="g-panel gb-priority"><div class="gb-heading"><h2>${icon('alert')}重点预警</h2>
+      ${btn('全部预警', () => drill('alerts'))}</div>
+      ${
+        alerts
+          .slice(0, 5)
+          .map((a) => alertRow(a, true))
+          .join('') || '<div class="gb-clear">暂无待处理预警</div>'
+      }</section></aside></div>`
+    );
+  }
+
   function exportBoard() {
     const { rows, fields, personal } = summary();
     excel(titleOf() + '目标', [
@@ -518,8 +743,6 @@
       ? `<img src="${src}" alt="商品图片" loading="lazy" referrerpolicy="no-referrer">`
       : `<span class="g-symbol">${icon('box')}</span>`;
   }
-  const productTitle = (t) =>
-    `<button ${action(() => detail(t))} class="g-product">${thumb(t)}<span>${sub(t.name, t.sku?.barcode69 || t.barcode || t.sku?.code || t.mall || '未填编码')}</span></button>`;
   const stockButton = (t) =>
     t.sku
       ? btn(
@@ -594,96 +817,274 @@
     ...(lane === 'seed' ? [] : [salesGoal(g), value(g, 'ordersCount'), value(g, 'salePeople')]),
   ];
   const schedule = (t) => [(t.start || month + '-01').slice(-5), (t.end || M.last(month)).slice(-5)].join(' 至 ');
-  function itemTable(items, editing, data) {
-    const row = (p) => {
-      const t = { ...p, sku: live.stock.get(p.stock) },
-        ls = productLanes(t);
-      const variants = ls.map((l) => M.view(t, data.cats, l)),
-        first = variants[0];
-      const code = t.sku?.barcode69 || t.barcode || t.sku?.code || t.code || t.mall;
-      const title = `<button class="g-product" ${action(() => (editing && manager() ? editItem(t) : productDetails(t)))}>${thumb(t)}<span>${sub(t.name, code || '未填编码')}</span></button>`;
-      const staff = peopleText(ls, (l) => M.view(t, data.cats, l).owners);
-      const times = unique(variants.map(schedule)).join('<br>');
-      const cells = [title, t.price ? '¥' + fmt(t.price) : '—', badges(ls), staff];
-      if (editing) {
-        cells.push(...targets(t.goals), times);
+  function itemTable(items, data) {
+    const rows = items
+      .map((p) => {
+        const t = { ...p, sku: live.stock.get(p.stock) },
+          ls = productLanes(t);
+        const code = t.sku?.barcode69 || t.barcode || t.sku?.code || t.code || t.mall;
+        const title = `<button class="g-product" ${action(() => (manager() ? editItem(t) : productDetails(t)))}>${thumb(t)}<span>${sub(t.name, code || '未填编码')}</span></button>`;
+        const staff = peopleText(ls, (l) => M.view(t, data.cats, l).owners);
+        const times = unique(ls.map((l) => schedule(M.view(t, data.cats, l)))).join('<br>');
+        const cells = [title, t.price ? '¥' + fmt(t.price) : '—', badges(ls), staff, ...targets(t.goals), times];
         if (manager())
           cells.push(
             '<div class="g-actions">' + btn('编辑', () => editItem(t)) + btn('移除', () => remove(t)) + '</div>',
           );
-      } else {
-        const hint = unique(
-          variants
-            .map((x) => (M.blocked(x) ? (ls.length > 1 ? labels[x.lane] + ' · ' : '') + M.blocked(x) : ''))
-            .filter(Boolean),
-        ).join('、');
-        const target = metrics()
-          .filter((k) => t.goals[k] || t.stats[k])
-          .map((k) => '<div>' + modes[k][0] + '　' + achieved(k, t.stats[k], t.goals[k]) + '</div>')
-          .join('');
-        const available = variants.find((x) => !M.blocked(x)) || first;
-        cells.push(
-          target || '—',
-          times,
-          stockButton(t) + (hint ? '<small>' + esc(hint) + '</small>' : ''),
-          '<div class="g-actions">' +
-            ship(available) +
-            register(t) +
-            btn('详情', () => productDetails(t)) +
-            '</div>',
-        );
-      }
-      return tr(cells);
-    };
-    const headers = [
-      '商品 / 69 码',
-      '价格',
-      '业务类型',
-      '负责商务',
-      ...(editing
-        ? [...targetHeaders(), '推广时间', ...(manager() ? ['操作'] : [])]
-        : ['完成 / 目标', '推广时间', '可寄库存', '操作']),
-    ];
-    const rows = editing
-      ? items.map(row).join('')
-      : unique(items.map((t) => t.cat))
-          .map((n) => {
-            const list = items.filter((t) => t.cat === n),
-              open = !openKeys.has(n);
-            return (
-              `<tr class="gs-divider"><td colspan="${headers.length}"><button class="gs-group" ${action(() => toggle(n))} aria-expanded="${open}">${arrow(open)}${esc(n)} ${tag(list.length + ' 款')}</button></td></tr>` +
-              (open ? list.map(row).join('') : '')
-            );
-          })
-          .join('');
-    return table(headers, rows, '暂无符合条件的重点品');
+        return tr(cells);
+      })
+      .join('');
+    return table(
+      [
+        '商品 / 69 码',
+        '价格',
+        '业务类型',
+        '负责商务',
+        ...targetHeaders(),
+        '推广时间',
+        ...(manager() ? ['操作'] : []),
+      ],
+      rows,
+    );
   }
-  function products() {
-    const list = live.items.filter(
-      (t) =>
-        okCat(t.cat) &&
-        (!filters.owner || productTeam(t, live.cats).includes(filters.owner)) &&
-        (!filters.left || metrics().some((k) => t.goals[k] > t.stats[k])) &&
+  function filtersBar(entries, counts, key, tail = '') {
+    const selected = filters[key] || '';
+    const chips = [['', ['全部', 'blue']], ...Object.entries(entries)]
+      .map(([id, [name, tone]]) => {
+        const n = id ? counts.filter((x) => x[key] === id).length : counts.length;
+        if (!n && id && id !== selected && (key === 'type' || id === 'overdue')) return '';
+        return `<button class="gb-chip gb-${tone}" aria-pressed="${id === selected}" ${action(() => {
+          filters[key] = id;
+          openKeys.clear();
+          paint();
+        })}>${name} <b>${n}</b></button>`;
+      })
+      .join('');
+    return `<div class="gb-filterbar">${chips}<div class="g-end">${tail}</div></div>`;
+  }
+  const shortDate = (d) => d.slice(5).replace('-', '/');
+  const stopText = (variants) => variants.map((v) => labels[v.lane] + ' ' + v.status).join('、');
+  function confirmStop(p, variants) {
+    const fields = variants
+      .map((v) =>
+        field(
+          labels[v.lane] + ' · ' + v.status + '原因',
+          `<textarea name="${v.lane}" maxlength="240" rows="3" placeholder="填写原因，确认后移出待办" required>${esc(v.stopReason)}</textarea>`,
+        ),
+      )
+      .join('');
+    show(
+      '确认停寄 · ' + p.item.name,
+      fields,
+      (values) => {
+        M.confirmStop(month, p.item.id, variants, values);
+        return '已保存停寄原因';
+      },
+      '确认停寄',
+    );
+  }
+  function issueInfo(a) {
+    const p = a.p;
+    const details = () => productDetails(p.item);
+    const due = a.due && shortDate(a.due);
+    const gaps = a.goals?.map((g) => modes[g.k][0] + ' ' + remainingText(g)).join('，');
+    if (a.type === 'sales')
+      return [
+        '有 ' + a.rows.length + ' 条销售记录待匹配',
+        '去匹配',
+        () => wide(show('销售待匹配', salesTable(a.rows, true))),
+      ];
+    if (a.type === 'stopped')
+      return [
+        stopText([a.variant]) + '，待补原因',
+        manager() ? '补原因' : '查看详情',
+        manager() ? () => confirmStop(p, [a.variant]) : details,
+      ];
+    if (a.orders) {
+      const o = a.orders[0].raw;
+      const late = a.type === 'late';
+      return [
+        (late ? due + ' 已超期，' : '') + a.orders.length + ' 单待返链',
+        '去返链',
+        () => {
+          if (a.orders.length > 1)
+            return show(
+              '待返链 · ' + p.item.name,
+              table(
+                ['达人', '申样单', '约定发布日', '操作'],
+                a.orders
+                  .map((e) =>
+                    tr([
+                      esc(e.raw.creatorName),
+                      esc(e.raw.id),
+                      esc(e.due || '—'),
+                      btn('填返链', () => {
+                        close();
+                        window.__crmOps.goalLinks(e.raw.creatorUid || e.raw.creatorName, e.raw.collabId);
+                      }),
+                    ]),
+                  )
+                  .join(''),
+              ),
+            );
+          window.__crmOps.goalLinks(o.creatorUid || o.creatorName, o.collabId);
+        },
+      ];
+    }
+    if (a.type === 'late') return [gaps ? '推广已结束，' + gaps : due + ' 约定发布已超期', '查看详情', details];
+    if (a.type === 'soon')
+      return [due + ' 约定发布，' + (a.daysLeft ? '还剩 ' + a.daysLeft + ' 天' : '今天到期'), '查看详情', details];
+    return [gaps, '查看进度', details];
+  }
+  function alertRow(a, mini) {
+    const [text, actionLabel, fn] = issueInfo(a);
+    const t = a.p?.item,
+      [label, tone] = issueMap[a.type];
+    const owner = a.variant?.owners.join('、') || '未指定商务';
+    const name = t?.name || '销售数据';
+    return `<div class="gb-issue gb-${tone} ${mini ? 'is-mini' : ''}">
+      ${mini ? `<span class="gb-notice">${icon(a.type === 'soon' ? 'clock' : a.type === 'waiting' ? 'link' : 'alert')}</span>` : toneTag(label, tone)}
+      <button class="gb-issue-body" ${action(fn)} title="${esc(name + ' · ' + text)}"><b>${esc(name)}</b><small>${esc(text)}</small></button>
+      ${!mini && t ? `<span class="gb-issue-owner">${esc(t.cat)}<small>${esc(owner)}</small></span>` : ''}
+      ${btn(actionLabel, fn, mini ? 'link' : 'btn')}</div>`;
+  }
+  function alertList(alerts) {
+    const list = alerts.filter((a) => !filters.type || a.type === filters.type);
+    return (
+      filtersBar(issueMap, alerts, 'type') +
+      `<section class="g-panel gb-alertlist">
+      <div class="gb-heading"><h2>待处理预警 ${tag(list.length + ' 项')}</h2>${btn('返回看板', () => drill('board'))}</div>
+      ${list.map((a) => alertRow(a, false)).join('') || '<div class="g-empty">暂无待处理预警</div>'}
+      </section>`
+    );
+  }
+  function productCard(p) {
+    const { item: t, variants, goals, status, issues, stops } = p;
+    const [label, tone] = statusMap[status],
+      s = t.stats,
+      ls = variants.map((v) => v.lane);
+    const name = t.sku?.barcode69 || t.barcode || t.sku?.code || t.code || t.mall || '未填编码';
+    const seed = ls.includes('seed');
+    const flow = seed
+      ? [
+          ['合作达人', s.allPeople],
+          ['已寄样', s.sentAll],
+          ['已返链', s.returned],
+          ['种草发布', s.post],
+        ]
+      : [
+          ['带货达人', s.salePeople],
+          ['已寄样', s.sentAll],
+          ['成交达人', s.sellingCreators],
+          ['成交订单', s.ordersCount],
+        ];
+    const progressRows = goals
+      .map(
+        (g) => `<div class="gb-goal gb-${g.tone}">
+      <div><span>${modes[g.k][0]} <b>${compact(g.k, g.actual)}</b> / ${compact(g.k, g.target)} ${unit(g.k)}</span>
+      <small>${g.actual < g.target ? remainingText(g) : '已达标'} · ${g.percent}%</small></div>
+      ${bar(g.actual, g.target)}</div>`,
+      )
+      .join('');
+    const info = issues[0];
+    const reason = stops
+      .map((v) => v.stopReason)
+      .filter(Boolean)
+      .join('、');
+    const detail = () => productDetails(t);
+    const [cue, , go] =
+      info?.type === 'behind'
+        ? [labels[info.variant.lane] + '进度落后，' + shortDate(info.goals[0].to) + ' 推广结束', '', detail]
+        : info
+          ? issueInfo(info)
+          : reason
+            ? [stopText(stops) + ' · ' + reason, '', manager() ? () => confirmStop(p, stops) : detail]
+            : [unique(variants.map(schedule)).join('、') + ' 推广', '', detail];
+    const who = peopleText(ls, (l) => variants.find((v) => v.lane === l).owners);
+    const available = variants.find((v) => !M.blocked(v)) || variants[0];
+    return `<article class="gb-product gb-${tone}">
+      <div class="gb-cardhead">
+        <button class="g-product" ${action(detail)}>${thumb(t)}<span>${sub(t.name, name)}</span></button>
+        ${toneTag(stops.length && stops.length < variants.length ? labels[stops[0].lane] + '停寄' : label, tone)}
+      </div>
+      <div class="gb-meta">${flat ? tag(t.cat) : ''}${badges(ls)}<span>${t.sku ? '可寄 ' + stockButton(t) : '未关联库存'}</span></div>
+      <div class="gb-objectives">${progressRows || '<small>未设单品目标</small>'}</div>
+      <div class="gb-flow">${flow.map(([l, n]) => `<span><b>${fmt(n)}</b>${l}</span>`).join('')}</div>
+      <button class="gb-cue ${info ? 'gb-' + issueMap[info.type][1] : 'gb-neutral'}" ${action(go)} title="${esc(cue)}">
+        ${icon(info && info.type !== 'soon' ? 'alert' : 'clock')}<span>${esc(cue)}</span>${info ? chevron() : ''}</button>
+      <div class="gb-cardfoot"><div class="gb-who" title="${esc(productTeam(t, live.cats).join('、') || '未指定商务')}">${who}</div>
+        <div class="g-actions">${ship(available)}${register(t)}${btn('详情', detail)}</div>
+      </div></article>`;
+  }
+  function products(tracked) {
+    const matches = tracked.filter(
+      ({ item: t, remaining }) =>
+        (!filters.left || remaining.length) &&
         [t.name, t.code, t.barcode, t.mall, t.sku?.sku, t.sku?.code, t.sku?.barcode69]
           .join(' ')
           .toLowerCase()
           .includes((filters.q || '').trim().toLowerCase()),
     );
-    const cats = unique(list.map((t) => t.cat));
-    return (
-      '<div class="g-panel"><div class="g-heading"><h2>每月重点品</h2>' +
-      tag(list.length + ' 款') +
-      (cats.length
+    const list = matches.filter((p) => !filters.status || p.status === filters.status);
+    const cats = unique(list.map((p) => p.item.cat));
+    const cards = (items) => `<div class="gb-products">${items.map(productCard).join('')}</div>`;
+    const bar = filtersBar(
+      statusMap,
+      matches,
+      'status',
+      (!flat && cats.length > 1
         ? btn(cats.every((n) => openKeys.has(n)) ? '全部展开' : '全部收起', () => {
             openKeys = cats.every((n) => openKeys.has(n)) ? new Set() : new Set(cats);
             paint();
           })
         : '') +
-      '</div>' +
-      itemTable(list, false, plan.live) +
-      '</div>'
+        seg(
+          [
+            [false, '按品类分组'],
+            [true, '平铺'],
+          ],
+          flat,
+          (v) => {
+            flat = v;
+            paint();
+          },
+        ),
     );
+    if (!list.length)
+      return bar + '<div class="g-panel g-empty">暂无符合条件的重点品　' + btn('清除筛选', reset) + '</div>';
+    if (flat) return bar + cards(list);
+    function group(name, subset) {
+      const open = !openKeys.has(name);
+      const cat = live.cats.find((c) => c.name === name);
+      const stats = summarize(live.events.filter((e) => e.cat === name));
+      const scores = boardKeys()
+        .filter((k) => cat?.goals[k])
+        .map(
+          (k) =>
+            `<span>${modes[k][0]} <b>${compact(k, stats[k])} / ${compact(k, cat.goals[k])} ${unit(k)}</b> · ${pct(stats[k], cat.goals[k])}%</span>`,
+        );
+      return `<section class="gb-group"><button class="gb-category" ${action(() => toggle(name))} aria-expanded="${open}">
+        ${arrow(open)}<b>${esc(name)}</b>${tag(subset.length + ' 款')}
+        ${scores.length ? `<div>品类总进度 ${scores.join('')}</div>` : ''}
+        </button>${open ? cards(subset) : ''}</section>`;
+    }
+    // 相邻的单款品类共用一行，原有品类顺序和各自展开状态不变。
+    const sections = [];
+    let solo = false;
+    for (const name of cats) {
+      const items = list.filter(p => p.item.cat === name);
+      const html = group(name, items);
+      if (solo && items.length === 1) {
+        sections.push('<div class="gb-pair">' + sections.pop() + html + '</div>');
+        solo = false;
+      } else {
+        sections.push(html);
+        solo = items.length === 1;
+      }
+    }
+    return bar + sections.join('');
   }
+
   function productDetails(t) {
     const ls = productLanes(t);
     if (ls.length === 1)
@@ -712,6 +1113,7 @@
               ' · ' +
               esc(v.owners.join('、') || '未指定') +
               '</h3>' +
+              (v.status !== statuses[0] ? note([v.status, v.stopReason].filter(Boolean).join(' · ')) : '') +
               table(
                 ['指标', '完成 / 目标'],
                 targetMetrics(l)
@@ -737,7 +1139,9 @@
           .filter((a) => a[1])
           .map(([a, b]) => '<dt>' + a + '</dt><dd>' + esc(b) + '</dd>')
           .join('') +
-        '</dl><div class="g-sticky">' + register(t) + '</div>',
+        '</dl><div class="g-sticky">' +
+        register(t) +
+        '</div>',
       null,
       '',
       true,
@@ -836,6 +1240,7 @@
       ['达人类型', t.audience?.join('、')],
       ['必带话题', t.tags],
       ['约定发布日', t.due],
+      ['停寄原因', t.stopReason],
       ['发布要求', t.requirements],
       ['合作限制', [t.noLive ? '禁止直播' : '', t.restrictions].filter(Boolean).join(' · ')],
       ['补充说明', t.memo],
@@ -999,7 +1404,7 @@
         open ? 'gs-expanded' : '',
       );
       if (open)
-        body += `<tr class="gs-child"><td colspan="${headers.length}">${items.length ? itemTable(items, true, data) : '<div class="gs-empty">还没有商品　' + (admin ? btn('添加商品', () => editItem(null, c.name), 'link', 'plus') : '') + '</div>'}</td></tr>`;
+        body += `<tr class="gs-child"><td colspan="${headers.length}">${items.length ? itemTable(items, data) : '<div class="gs-empty">还没有商品　' + (admin ? btn('添加商品', () => editItem(null, c.name), 'link', 'plus') : '') + '</div>'}</td></tr>`;
     }
     if (list.length)
       body += tr(
@@ -1092,7 +1497,31 @@
         (g.usd ? number('usd', '跨境销售额（美元）') : '')
       : number('post', '发布数量（篇）');
     return `<fieldset class="gs-block" data-section="${l}"><h3>${labels[l]}目标</h3><div class="gs-numbers">${amounts}</div>${sale && !g.usd ? '<details><summary>跨境销售额</summary>' + number('usd', '销售额（美元）') + '</details>' : ''}
-    ${staffPicker(l, staff, product)}</fieldset>`;
+    ${staffPicker(l, staff, product)}
+    ${
+      product
+        ? '<details><summary>合作状态' +
+          (sale ? '' : '与发布日') +
+          '</summary>' +
+          grid(
+            select(
+              l + 'Status',
+              '合作状态',
+              statuses,
+              entry[sale ? 'trade' : 'seed']?.status || entry.status || statuses[0],
+            ) +
+              (sale
+                ? ''
+                : input(
+                    'due',
+                    '约定发布日（选填）',
+                    entry.due,
+                    'type="date" min="' + month + '-01" max="' + M.last(month) + '"',
+                  )),
+          ) +
+          '</details>'
+        : ''
+    }</fieldset>`;
   }
   function choiceRow(key, value, checked = false) {
     return `<label><input type="checkbox" name="${key}" value="${esc(value)}" ${checked ? 'checked' : ''}>${esc(value)}</label>`;
@@ -1500,8 +1929,15 @@
           start: v.start,
           end: v.end,
         };
-        for (const k of ['seed', 'trade'])
-          entry[k] = { status: p.status, ...p[k], start: v.start, end: v.end, memo: entry.memo };
+        entry.due = v.due || '';
+        check(!entry.due || (entry.due >= entry.start && entry.due <= entry.end), '约定发布日应在推广周期内');
+        for (const l of lanes) {
+          const k = l === 'seed' ? 'seed' : 'trade';
+          const status = v[l + 'Status'] || statuses[0];
+          entry[k] = { ...p[k], status, start: v.start, end: v.end, memo: entry.memo };
+          if (!active[l] || status !== (p[k]?.status || p.status)) delete entry[k].stopReason;
+        }
+        entry.status = ls.length === 1 ? v[ls[0] + 'Status'] : statuses[0];
         if (!active.seed || goals.post !== p.goals.post) entry.dirGoals = {};
         M.draft(month, (next) => {
           const c = next.cats.find((c) => c.name === entry.cat);

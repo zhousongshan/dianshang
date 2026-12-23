@@ -20,7 +20,7 @@
 
   const EXT_VIEW_STORAGE_KEY = 'chaoren-crm-ext-view-v1';
   const VALID_EXT_VIEWS = new Set(['datacenter', 'goals', 'campaigns', 'creators', 'samples', 'sample-approve', 'sample-refund', 'backlinks', 'inventory']);
-  const SAMPLE_SUB_VIEWS = new Set(['samples', 'sample-approve', 'sample-refund', 'inventory']);
+  const SAMPLE_SUB_VIEWS = new Set(['samples', 'sample-refund', 'inventory']);
   let sampleMenuOpen = true;
   let activeExtView = (() => {
     try {
@@ -81,7 +81,12 @@
     const btnDc = mkNav('datacenter', svgChart, '数据中心');
     const btnCamp = mkNav('campaigns', svgCamp, '项目管理');
 
-    // 样品管理折叠菜单组（样品管理 / 样品审批 / 退样管理）
+    const svgApprove = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1.5"/><path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2M8 13l3 3 5-6"/></svg>';
+    const approval = mkNav('sample-approve', svgApprove, '样品审批');
+    approval.title = '样品审批';
+    approval.insertAdjacentHTML('beforeend', '<span class="crmv6-badge-dot" id="crmiNavApproveBadge" style="display:none">0</span>');
+
+    // 样品管理折叠菜单组（样品管理 / 库存管理 / 退样管理）
     const sampleGroup = document.createElement('div');
     sampleGroup.className = 'crmi-nav-group is-open';
     sampleGroup.id = 'crmiSampleNavGroup';
@@ -93,10 +98,6 @@
       </button>
       <div class="crmi-subnav" id="crmiSampleSubnav">
         <button type="button" class="crmi-subnav-btn" data-crmi-ext="samples"><span>样品管理</span></button>
-        <button type="button" class="crmi-subnav-btn" data-crmi-ext="sample-approve">
-          <span>样品审批</span>
-          <span class="crmv6-badge-dot" id="crmiNavApproveBadge" style="display:none">0</span>
-        </button>
         <button type="button" class="crmi-subnav-btn" data-crmi-ext="inventory">库存管理</button>
         <button type="button" class="crmi-subnav-btn" data-crmi-ext="sample-refund"><span>退样管理</span></button>
       </div>
@@ -106,7 +107,7 @@
     const backlinks = mkNav('backlinks',svgLink,'返链管理');
     oldCustomers?.remove();
     const targets=mkNav('goals','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="1.4"/></svg>','商务目标');
-    crmNav.prepend(btnDc,targets,btnCamp,people,backlinks,sampleGroup);
+    crmNav.prepend(btnDc,targets,btnCamp,people,backlinks,approval,sampleGroup);
 
     // 与右上角原生「演示身份」菜单联动（普通员工 ↔ 普通商务 / 运营主管 ↔ 审核主管 / 管理员 ↔ 管理员）
     const identityToCrmAccount = {
@@ -149,6 +150,7 @@
       }
       badge.textContent = String(cnt);
       badge.style.display = cnt > 0 ? 'inline-flex' : 'none';
+      approval.setAttribute('aria-label', cnt > 0 ? `样品审批，${cnt} 条待审核` : '样品审批');
     };
     syncSampleBadge();
 
@@ -181,7 +183,8 @@
         if (dcEnd && dcEnd < today) dcEnd = today;
       }
       if (activeExtView === 'datacenter') renderExt();
-      if (reason === 'setCurrentAccount' && (activeExtView==='goals'||SAMPLE_SUB_VIEWS.has(activeExtView))) renderExt();
+      if (reason === 'setCurrentAccount' &&
+          (activeExtView === 'goals' || activeExtView === 'sample-approve' || SAMPLE_SUB_VIEWS.has(activeExtView))) renderExt();
     });
 
     const ext = document.createElement('section');

@@ -1,0 +1,1001 @@
+/* 创作平台「爆款热点」高密度专业榜单样式（超韧AI视觉体系 · 紧凑层级 + 真实封面 + 精细趋势图） */
+
+.promo-intel {
+  padding: 6px 0 12px;
+  color: var(--text, #111827);
+  --promo-primary: #4f46e5;
+  --promo-primary-soft: #eef2ff;
+  --promo-border: #e6eaf2;
+  --promo-surface: #ffffff;
+  --promo-muted: #667085;
+  --promo-subtle: #98a2b3;
+}
+
+/* ==================== 顶部一体化控制栏（消除多层堆叠杂乱感） ==================== */
+.promo-shell-head {
+  background: var(--promo-surface);
+  border: 1px solid var(--promo-border);
+  border-radius: 14px;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+  margin-bottom: 14px;
+  overflow: hidden;
+}
+
+.promo-rank-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 20px;
+  border-bottom: 1px solid #f0f3f8;
+  background: linear-gradient(180deg, #ffffff 0%, #fcfdff 100%);
+}
+
+.promo-rank-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.promo-rank-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 15px 12px 14px;
+  border: 0;
+  background: transparent;
+  color: #475467;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.16s ease;
+}
+
+.promo-rank-tab:hover {
+  color: var(--promo-primary);
+}
+
+.promo-rank-tab.active {
+  color: #1e1b4b;
+  font-weight: 700;
+}
+
+.promo-rank-tab.active::after {
+  content: '';
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 0;
+  height: 2.5px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #4f46e5, #7c3aed);
+}
+
+.promo-new-badge {
+  position: relative;
+  top: -5px;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: #10b981;
+  color: #ffffff;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  line-height: 1.3;
+}
+
+/* 控制栏第二层：筛选 & 子榜 */
+.promo-filter-panel {
+  padding: 13px 20px;
+  display: grid;
+  gap: 12px;
+  background: #ffffff;
+}
+
+.promo-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.promo-filter-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.promo-filter-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+/* 热点榜子榜（紧凑胶囊切换） */
+.promo-sub-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 9px;
+  background: #f2f4f8;
+}
+
+.promo-sub-pill {
+  border: 0;
+  background: transparent;
+  padding: 6px 14px;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #475467;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.promo-sub-pill:hover {
+  color: #1e1b4b;
+}
+
+.promo-sub-pill.active {
+  background: #ffffff;
+  color: var(--promo-primary);
+  font-weight: 700;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+}
+
+/* 周期切换分段器 */
+.promo-period-group {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 9px;
+  background: #f2f4f8;
+  gap: 2px;
+}
+
+.promo-period-btn {
+  padding: 5px 13px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #475467;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.promo-period-btn:hover {
+  color: #1e1b4b;
+}
+
+.promo-period-btn.active {
+  background: #ffffff;
+  color: var(--promo-primary);
+  font-weight: 700;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+}
+
+.promo-search-input {
+  height: 34px;
+  min-width: 220px;
+  padding: 0 12px;
+  border: 1px solid #dbe2ee;
+  border-radius: 8px;
+  font-size: 12.5px;
+  color: #1e293b;
+  background: #f8fafc;
+  transition: all 0.15s ease;
+}
+
+.promo-search-input:focus {
+  outline: none;
+  background: #ffffff;
+  border-color: var(--promo-primary);
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+}
+
+/* 品类标签筛选行 */
+.promo-tag-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+  padding-top: 2px;
+}
+
+.promo-row-label {
+  flex-shrink: 0;
+  color: #64748b;
+  font-weight: 600;
+  min-width: 56px;
+}
+
+.promo-tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.promo-tag-item {
+  padding: 4px 11px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: #f6f8fb;
+  color: #475467;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.promo-tag-item:hover {
+  background: #eef2ff;
+  color: var(--promo-primary);
+}
+
+.promo-tag-item.active {
+  background: var(--promo-primary);
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow: 0 2px 6px rgba(79, 70, 229, 0.25);
+}
+
+/* ==================== 榜单数据主卡片 ==================== */
+.promo-table-card {
+  background: var(--promo-surface);
+  border: 1px solid var(--promo-border);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
+}
+
+.promo-rank-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  max-height: 760px;
+  overflow-y: auto;
+}
+
+.promo-rank-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13px;
+}
+
+.promo-rank-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  padding: 12px 16px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #64748b;
+  background: #f8fafd;
+  border-bottom: 1px solid #e7ecf4;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.promo-rank-table th.is-num,
+.promo-rank-table td.is-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.promo-rank-table th.is-center,
+.promo-rank-table td.is-center {
+  text-align: center;
+}
+
+.promo-rank-table td {
+  padding: 12px 16px;
+  border-bottom: 1px solid #f1f4f9;
+  vertical-align: middle;
+  background: #ffffff;
+  transition: background 0.14s ease;
+}
+
+.promo-rank-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.promo-rank-table tbody tr:hover td {
+  background: #f7f8ff;
+}
+
+.promo-sort-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.promo-sort-btn:hover {
+  color: var(--promo-primary);
+}
+
+.promo-sort-btn.active {
+  color: var(--promo-primary);
+  font-weight: 700;
+}
+
+/* ==================== 排名徽章 & 涨跌 ==================== */
+.promo-rank-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.promo-rank-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  font-weight: 800;
+  font-size: 12.5px;
+  color: #64748b;
+  background: transparent;
+  font-variant-numeric: tabular-nums;
+}
+
+.promo-rank-num.is-top1 {
+  background: linear-gradient(135deg, #fee2e2, #fecaca);
+  color: #dc2626;
+}
+
+.promo-rank-num.is-top2 {
+  background: linear-gradient(135deg, #ffedd5, #fed7aa);
+  color: #ea580c;
+}
+
+.promo-rank-num.is-top3 {
+  background: linear-gradient(135deg, #fef3c7, #fde68a);
+  color: #b45309;
+}
+
+.promo-delta-up {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: #fef2f2;
+  font-size: 11px;
+  font-weight: 700;
+  color: #e11d48;
+}
+
+.promo-delta-down {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: #ecfdf5;
+  font-size: 11px;
+  font-weight: 700;
+  color: #059669;
+}
+
+.promo-delta-new {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  font-size: 10px;
+  font-weight: 800;
+  color: #059669;
+  letter-spacing: 0.02em;
+}
+
+.promo-delta-flat {
+  font-size: 12px;
+  color: #cbd5e1;
+  padding-left: 4px;
+}
+
+/* ==================== 抖音热点榜：标题 + 辅助信息 + 热度值 + 趋势 + Top3视频 ==================== */
+.promo-hot-title-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 280px;
+}
+
+.promo-hot-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.promo-hot-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #0f172a;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: color 0.14s ease;
+}
+
+.promo-hot-title:hover {
+  color: var(--promo-primary);
+}
+
+.promo-hot-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  color: #94a3b8;
+}
+
+.promo-hot-tag-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 4px;
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.promo-badge-hot,
+.promo-badge-new,
+.promo-badge-burst {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.promo-badge-burst {
+  background: linear-gradient(135deg, #ef4444, #f97316);
+  color: #ffffff;
+}
+
+.promo-badge-hot {
+  background: #fff1f2;
+  color: #e11d48;
+  border: 1px solid #fecdd3;
+}
+
+.promo-badge-new {
+  background: #f5f3ff;
+  color: #7c3aed;
+  border: 1px solid #ddd6fe;
+}
+
+.promo-heat-val {
+  font-size: 14px;
+  font-weight: 700;
+  color: #1e293b;
+  font-variant-numeric: tabular-nums;
+}
+
+.promo-heat-val.is-top {
+  color: #dc2626;
+}
+
+/* 迷你趋势折线图卡片 */
+.promo-spark-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: #f8fafc;
+  border: 1px solid #eef2f7;
+}
+
+.promo-sparkline {
+  display: block;
+}
+
+/* 真实图片封面缩略图（top3视频 & 种草视频榜共用） */
+.promo-top3-thumbs {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  justify-content: center;
+}
+
+.promo-top3-thumb {
+  position: relative;
+  width: 40px;
+  height: 54px;
+  padding: 0;
+  border-radius: 6px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  overflow: hidden;
+  cursor: pointer;
+  background: #eef2ff;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.promo-top3-thumb:hover {
+  transform: translateY(-2px) scale(1.06);
+  box-shadow: 0 6px 14px rgba(15, 23, 42, 0.16);
+  z-index: 2;
+}
+
+.promo-top3-thumb img,
+.promo-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* 对底部带中文说明条的本地 PNG 做顶部裁切，只展示纯净商品实拍 */
+.promo-cover-crop {
+  transform: scale(1.48);
+  transform-origin: center 12%;
+}
+
+.promo-thumb-mini-play {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: rgba(15, 23, 42, 0.58);
+  backdrop-filter: blur(2px);
+  color: #ffffff;
+  font-size: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding-left: 1px;
+}
+
+/* ==================== 种草视频榜 ==================== */
+.promo-video-cell {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 340px;
+  max-width: 520px;
+}
+
+.promo-thumb {
+  position: relative;
+  width: 50px;
+  height: 66px;
+  border-radius: 8px;
+  flex-shrink: 0;
+  overflow: hidden;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.07);
+  cursor: pointer;
+  background: #eef2ff;
+  transition: transform 0.16s ease;
+}
+
+.promo-thumb:hover {
+  transform: translateY(-1px) scale(1.03);
+}
+
+.promo-thumb-duration {
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  bottom: 3px;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: rgba(15, 23, 42, 0.62);
+  color: #ffffff;
+  font-size: 9.5px;
+  font-weight: 600;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.promo-video-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.promo-video-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #0f172a;
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.promo-video-title:hover {
+  color: var(--promo-primary);
+}
+
+.promo-video-sub {
+  margin-top: 5px;
+  font-size: 11.5px;
+  color: #94a3b8;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.promo-author-cell {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 148px;
+}
+
+.promo-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+}
+
+.promo-author-name {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #1e293b;
+  white-space: nowrap;
+}
+
+.promo-author-fans {
+  font-size: 11.5px;
+  color: #94a3b8;
+  margin-top: 2px;
+}
+
+.promo-cat-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: #f1f5f9;
+  color: #334155;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.promo-brand-text {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #334155;
+  white-space: nowrap;
+}
+
+.promo-metric-primary {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.promo-metric-muted {
+  color: #475569;
+  font-size: 13px;
+}
+
+/* ==================== 小蓝词榜 ==================== */
+.promo-blueword-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.promo-blueword-text {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #1d4ed8;
+  cursor: pointer;
+}
+
+.promo-blueword-text:hover {
+  text-decoration: underline;
+}
+
+.promo-link-num {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  border: 0;
+  background: #eef2ff;
+  padding: 3px 9px;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #4338ca;
+  cursor: pointer;
+  transition: background 0.14s ease;
+}
+
+.promo-link-num:hover {
+  background: #e0e7ff;
+}
+
+.promo-link-num.is-creator {
+  background: #f1f5f9;
+  color: #334155;
+}
+
+.promo-link-num.is-creator:hover {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+/* 小蓝词榜：Top 5 关联视频迷你封面 & Top 5 达人头像叠层 */
+.promo-top5-videos {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.promo-mini-cover {
+  position: relative;
+  width: 28px;
+  height: 38px;
+  padding: 0;
+  border-radius: 5px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  overflow: hidden;
+  cursor: pointer;
+  background: #eef2ff;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.promo-mini-cover:hover {
+  transform: translateY(-2px) scale(1.08);
+  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.16);
+  z-index: 2;
+}
+
+.promo-mini-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.promo-avatar-stack-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  padding: 2px 4px;
+  cursor: pointer;
+  border-radius: 999px;
+  transition: background 0.14s ease;
+}
+
+.promo-avatar-stack-btn:hover {
+  background: #f1f5f9;
+}
+
+.promo-stack-avatar {
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  margin-left: -8px;
+  border: 2px solid #ffffff;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+}
+
+.promo-stack-avatar:first-child {
+  margin-left: 0;
+}
+
+/* ==================== 弹窗：简洁视频详情预览 & Top 5 关联 ==================== */
+.promo-video-detail-layout {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.promo-video-stage {
+  position: relative;
+  width: 200px;
+  aspect-ratio: 3 / 4;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12);
+}
+
+.promo-video-stage img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.promo-video-stage-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.05) 55%, rgba(15, 23, 42, 0.45) 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.promo-stage-play {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: rgba(15, 23, 42, 0.56);
+  backdrop-filter: blur(4px);
+  border: 1.5px solid rgba(255, 255, 255, 0.72);
+  color: #ffffff;
+  font-size: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding-left: 3px;
+}
+
+.promo-stage-duration {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: rgba(15, 23, 42, 0.68);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.promo-video-detail-info {
+  min-width: 0;
+}
+
+.promo-detail-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.5;
+}
+
+.promo-detail-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.promo-detail-author-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid #eef2f7;
+}
+.promo-diag-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.promo-diag-cell {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #f8faff;
+  border: 1px solid #e0e7ff;
+  text-align: center;
+}
+
+.promo-diag-cell span {
+  display: block;
+  font-size: 11px;
+  color: #64748b;
+}
+
+.promo-diag-cell strong {
+  display: block;
+  margin-top: 3px;
+  font-size: 15px;
+  color: #1e1b4b;
+  font-variant-numeric: tabular-nums;
+}
+
+.promo-player-preview {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  color: #ffffff;
+  margin-bottom: 12px;
+}
+
+.promo-player-cover {
+  width: 60px;
+  height: 78px;
+  border-radius: 8px;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+.promo-player-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.promo-transcript-box {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: #334155;
+  margin-bottom: 12px;
+}
+
+@media (max-width: 1080px) {
+  .promo-video-cell {
+    min-width: 240px;
+  }
+  .promo-diag-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .promo-video-detail-layout {
+    grid-template-columns: 1fr;
+  }
+  .promo-video-stage {
+    width: 180px;
+  }
+}

@@ -53,7 +53,7 @@
   const CREATOR_AI_STORAGE_KEY='chaoren-crm-ai-conversations-v1';
   let aiHistoryLoadFailed=false,aiHistoryError='',aiScope='',aiReturnFocus=null;
   const aiDrafts=Object.create(null),aiSessions=loadCreatorAiSessions();
-  try{const saved=JSON.parse(localStorage.getItem('chaoren-platform-preview-v1')||'null');if(saved&&['creation','crm'].includes(saved.platform))state.platform=saved.platform;if(saved&&Object.hasOwn(views,saved.view))state.view=saved.view;else if(saved?.view==='followups')state.view='tags';}catch{}
+  try{const saved=JSON.parse(localStorage.getItem('chaoren-platform-preview-v1')||'null');if(saved&&['creation','crm','ops'].includes(saved.platform))state.platform=saved.platform;if(saved&&Object.hasOwn(views,saved.view))state.view=saved.view;else if(saved?.view==='followups')state.view='tags';}catch{}
   // 同一顶栏承载品牌、平台导航与账号，切换时保留原有创作节点。
   document.body.classList.add('console-shell');
   const header=q('.topbar'),sidebar=q('.sidebar');
@@ -63,17 +63,17 @@
   brandGroup.innerHTML='<button type="button" class="console-menu-toggle" aria-label="收起功能菜单" aria-expanded="true" aria-controls="consoleSidebar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="1.5"/><path d="M9 4.5v15"/></svg></button>';
   brandGroup.prepend(q('.brand'));headerLeft.append(brandGroup);
   const switcher=document.createElement('nav');switcher.className='platform-switch';switcher.setAttribute('aria-label','平台导航');
-  switcher.innerHTML='<button type="button" data-platform="creation">创作平台</button><button type="button" data-platform="crm">CRM平台</button>';
+  switcher.innerHTML='<button type="button" data-platform="creation">创作平台</button><button type="button" data-platform="crm">CRM平台</button><button type="button" data-platform="ops">运营中台</button>';
   headerLeft.append(switcher);header.firstElementChild.replaceWith(headerLeft);
   q('.app-shell').prepend(header);
   const notice=document.createElement('aside');notice.className='console-notice';notice.setAttribute('aria-label','平台通知');
-  notice.innerHTML='<div class="console-notice-inner"><span class="console-notice-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 10 14-5v14L4 14v-4ZM8 15l1 5h3l-1-4M21 9v6"/></svg>公告</span><p>创作平台与 CRM 平台，顶部一键切换。</p><button type="button" class="console-notice-details" aria-haspopup="dialog">查看详情<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div>';
+  notice.innerHTML='<div class="console-notice-inner"><span class="console-notice-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 10 14-5v14L4 14v-4ZM8 15l1 5h3l-1-4M21 9v6"/></svg>公告</span><p>创作平台、CRM 平台与运营中台，顶部一键切换。</p><button type="button" class="console-notice-details" aria-haspopup="dialog">查看详情<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div>';
   q('.main').prepend(notice);
   notice.querySelector('button').addEventListener('click',()=>{
     let detail=q('#consoleNoticeDetail');
     if(!detail){
       detail=document.createElement('dialog');detail.id='consoleNoticeDetail';detail.className='console-notice-dialog';detail.setAttribute('aria-labelledby','consoleNoticeTitle');
-      detail.innerHTML='<span class="console-notice-dialog-label">平台公告</span><h2 id="consoleNoticeTitle">平台切换使用说明</h2><p>点击顶部的“创作平台”或“CRM平台”，即可切换到对应的工作空间，左侧菜单会同步显示该平台的功能。</p><p><strong>创作平台</strong>：查看智能创作、AI 应用、审核中心与资产库。</p><p><strong>CRM平台</strong>：在达人管理中维护资料与寄样信息，通过标签管理统一维护达人标签。</p><form method="dialog"><button type="submit">我知道了</button></form>';
+      detail.innerHTML='<span class="console-notice-dialog-label">平台公告</span><h2 id="consoleNoticeTitle">平台切换使用说明</h2><p>点击顶部的“创作平台”“CRM平台”或“运营中台”，即可切换到对应的工作空间，左侧菜单会同步显示该平台的功能。</p><p><strong>创作平台</strong>：查看智能创作、爆款热点（爆款素材/种草热点/素材自动上传）、AI 应用与资产库。</p><p><strong>CRM平台</strong>：在达人管理、目标看板与审批流中维护达人合作与寄样信息。</p><p><strong>运营中台</strong>：覆盖品类线数据风控、每日巡店闭环、搜索自动化与评价分析工作台。</p><form method="dialog"><button type="submit">我知道了</button></form>';
       document.body.append(detail);
     }
     detail.showModal();
@@ -82,7 +82,7 @@
   function toggleSidebar(collapsed){document.body.classList.toggle('console-nav-collapsed',collapsed);menuToggle.setAttribute('aria-expanded',String(!collapsed));menuToggle.setAttribute('aria-label',collapsed?'展开功能菜单':'收起功能菜单');}
   menuToggle.addEventListener('click',()=>toggleSidebar(!document.body.classList.contains('console-nav-collapsed')));
   if(window.matchMedia('(max-width: 640px)').matches)toggleSidebar(true);
-  sidebar.addEventListener('click',e=>{if(window.matchMedia('(max-width: 640px)').matches&&e.target.closest('[data-page], [data-crm-view]'))toggleSidebar(true);});
+  sidebar.addEventListener('click',e=>{if(window.matchMedia('(max-width: 640px)').matches&&e.target.closest('[data-page], [data-crm-view], [data-ops-mod]'))toggleSidebar(true);});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&window.matchMedia('(max-width: 640px)').matches)toggleSidebar(true);});
   const nav=document.createElement('nav');nav.className='crm-nav';nav.setAttribute('aria-label','CRM功能导航');
   nav.innerHTML=Object.entries(views).map(([key,value])=>`<button type="button" class="crm-nav-button" data-crm-view="${key}">${icon(key)}<span>${value}</span></button>`).join('');q('.sidebar > .nav').after(nav);
@@ -527,9 +527,11 @@
     if(state.platform!=='crm')closeCreatorAnalysis();
     state.creatorMarkEdit=null;
     document.body.classList.toggle('platform-crm',state.platform==='crm');
+    document.body.classList.toggle('platform-ops',state.platform==='ops');
     if(state.platform==='crm')fitCreatorAiLauncher();
     page.classList.toggle('is-creator-page',['customers','tags'].includes(state.view));
     switcher.querySelectorAll('button').forEach(b=>{const on=b.dataset.platform===state.platform;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));});
+    window.dispatchEvent(new CustomEvent('chaoren:platform-change',{detail:{platform:state.platform}}));
     nav.querySelectorAll('button').forEach(b=>{const on=b.dataset.crmView===state.view;b.classList.toggle('active',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
     if(state.view==='customers'){page.innerHTML=creatorPageMarkup();renderCreatorRecords();return;}
     if(state.view==='tags'){page.innerHTML=creatorTagsPageMarkup();renderCreatorTagRows();}
@@ -551,6 +553,15 @@
     showToast: (msg) => showToast(msg),
     getProfiles: () => management.group(state.creators, localDate())
   };
+  window.__chaorenPlatform = {
+    getPlatform: () => state.platform,
+    setPlatform: (next) => {
+      if (!['creation', 'crm', 'ops'].includes(next)) return;
+      state.platform = next;
+      render();
+      persist();
+    }
+  };
   document.addEventListener('click',e=>{
     const aiOpen=e.target.closest('[data-crm-ai-open]');if(aiOpen){q('#crmCreatorDetails')?.close();openCreatorAnalysis(aiOpen.dataset.crmAiOpen);return;}
     if(e.target.closest('[data-crm-ai-close]')){closeCreatorAnalysis();return;}
@@ -558,7 +569,7 @@
     const aiCopy=e.target.closest('[data-crm-ai-copy]');if(aiCopy){copyCreatorAnalysisReply(Number(aiCopy.dataset.crmAiCopy));return;}
     const aiSave=e.target.closest('[data-crm-ai-save]');if(aiSave){saveCreatorAnalysisResult(Number(aiSave.dataset.crmAiSave));return;}
     const dropdown=q('#crmCreatorTagDropdown');if(dropdown?.open&&!e.target.closest('#crmCreatorTagFilter'))dropdown.open=false;
-    const platform=e.target.closest('[data-platform]');if(platform&&['creation','crm'].includes(platform.dataset.platform)){state.platform=platform.dataset.platform;render();persist();return;}
+    const platform=e.target.closest('[data-platform]');if(platform&&['creation','crm','ops'].includes(platform.dataset.platform)){state.platform=platform.dataset.platform;render();persist();return;}
     const view=e.target.closest('[data-crm-view]');if(view&&Object.hasOwn(views,view.dataset.crmView)){state.view=view.dataset.crmView;render();persist();}
     const filterTag=e.target.closest('[data-crm-filter-tag]');
     if(filterTag){
