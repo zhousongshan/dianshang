@@ -178,4 +178,86 @@ test('爆款热点各榜单均至少包含 20 条演示数据', () => {
   assert.ok(pi.blueWordRankings.length >= 20, `小蓝词榜应>=20条，实际 ${pi.blueWordRankings.length}`);
 });
 
+test('单品报告只用可追溯原文计算指标，不使用旧版固定数字', () => {
+  const report = Store.buildReviewAnalysisRecord({
+    positiveRate: '96.4%', sampledTotal: 80, items: [
+      { rating: 2, text: '以为掉齿了，原来是排气孔', sku: '便携款' },
+      { rating: 2, text: '梳柄有毛边', sku: '礼盒装' },
+      { rating: 5, text: '梳头不打结' },
+      { rating: 4, text: '好看' },
+      { text: '没有给分' }
+    ]
+  });
+  assert.equal(report.positiveRate, '50%');
+  assert.equal(report.totalReviews, 5);
+  assert.equal(report.totalBad, 2);
+  assert.equal(report.majorIssue, '暂无集中问题');
+  assert.deepEqual(report.issues.map(g => g.reason), ['商品说明不清', '做工瑕疵']);
+  assert.deepEqual(report.issues.map(g => g.action.team), ['运营', '品控']);
+  assert.ok(report.summary.includes('排气孔'));
+  for (const group of [...report.issues, ...report.strengths]) {
+    assert.equal(group.count, report.items.filter(i => i.reason === group.reason).length);
+  }
+});
+
+test('全好评、全差评及无评分不虚构结论或引用', () => {
+  const report = rating => Store.buildReviewAnalysisRecord({ items: [{ text: '商品反馈', rating }] });
+  assert.equal(report(5).positiveRate, '100%');
+  assert.deepEqual(report(5).issues, []);
+  assert.equal(report(1).positiveRate, '0%');
+  assert.deepEqual(report(1).strengths, []);
+  assert.deepEqual(Store.answerProductReviewQuestion(report(1), '卖点').citations, []);
+  assert.equal(report(null).positiveRate, '—');
+  assert.equal(report(null).totalBad, 0);
+});
+
+test('日期范围两端均包含，空范围不创建报告，刷新不会增加样本', () => {
+  const app = Store.createStore(createMemoryStorage());
+  const group = { from: '2026-12-21', to: '2026-12-22', items: [
+    { rating: 2, date: '2026/12/21', text: '包装破损' },
+    { rating: 4, date: '2026-12-22', text: '很好看' },
+    { rating: 3, date: '2026-12-23', text: '偏小' },
+    { rating: 2, text: '没有日期' }
+  ] };
+  const report = app.addImportedReviewAnalysis(group);
+  assert.equal(report.totalReviews, 2);
+  assert.equal(report.positiveRate, '50%');
+  app.askProductReviewAi(report.id, '包装');
+  app.refreshProductAnalysis(report.id);
+  assert.equal(app.getState().reviewAnalyses[0].totalReviews, 2);
+  assert.equal(app.getState().reviewAnalyses[0].qaHistory[0].citations.length, 1);
+  const n = app.getState().reviewAnalyses.length;
+  assert.throws(() => app.addImportedReviewAnalysis({ ...group, from: '2026-12-29' }), /开始日期/);
+  assert.throws(() => app.addImportedReviewAnalysis({ ...group, to: '2026-11-20', from: '' }), /没有有效评价/);
+  assert.equal(app.getState().reviewAnalyses.length, n);
+});
+
+test('多链接自动识别平台并生成独立记录，用户可手动指定平台', () => {
+  const app = Store.createStore(createMemoryStorage());
+  const rows = app.analyzeProductLinks({ linksText: 'https://item.taobao.com/item.htm?id=782940182315\nhttps://www.xiaohongshu.com/goods-detail/674a29f0000000001e021c88' });
+  assert.deepEqual(rows.map(r => r.platform), ['taobao', 'xiaohongshu']);
+  assert.notEqual(rows[0].id, rows[1].id);
+  assert.equal(rows[0].majorIssue, '包装破损');
+  assert.equal(rows[1].category, '出行个护');
+  assert.equal(app.analyzeProductLinks({linksText: '1234567890', selectedPlatform: 'jd'})[0].platform, 'jd');
+});
+
+test('旧版分析记录保留原文与追问，删除后刷新不会恢复默认商品', () => {
+  const storage = createMemoryStorage({ [Store.STORAGE_KEY]: JSON.stringify({
+    schemaVersion: Seed.SCHEMA_VERSION, reviewAnalyses: [{
+      id: 'old', vocVersion: 2, productName: '历史商品', importedAt: '今日 10:15', positiveRate: '95%',
+      items: [{ text: '毛边', rating: 2, reason: '性价比/其他落差' }], qaHistory: [{q:'包装', a:'旧回答'}]
+    }]
+  }) });
+  const app = Store.createStore(storage);
+  const r = app.getState().reviewAnalyses[0];
+  assert.equal(r.id, 'old');
+  assert.equal(r.positiveRate, '0%');
+  assert.equal(r.issues[0].reason, '做工瑕疵');
+  assert.equal(r.qaHistory[0].a, '旧回答');
+  app.deleteReviewAnalysis('old');
+  assert.deepEqual(Store.createStore(storage).getState().reviewAnalyses, []);
+});
+
+
 console.log(`All ${passed} ops-hub tests passed!`);
