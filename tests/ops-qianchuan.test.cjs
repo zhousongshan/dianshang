@@ -210,3 +210,73 @@ test('按抖音导入的商品 ID 批量匹配 100 款商品并保留顺序',()=
   assert.deepEqual(records.map(r=>r.productId),ids);
   assert.equal(Creatives.exportRows(records).length,500);
 });
+
+test('同一计划合并链接并去重，不同计划可复用商品，要求与导出互不串用',()=>{
+  const [a,b]=state.reviewAnalyses;
+  const rows=Creatives.inspectAdPlans([
+    {links:[a.productUrl,b.productUrl,'https://www.douyin.com/product/'+a.productId].join(' '),requirement:'突出生日送礼场景'},
+    {links:a.productUrl,requirement:'口语化，用问句'}
+  ],state);
+  assert.deepEqual(rows.map(row=>row.products.length),[2,1]);
+  const {records,failed}=Creatives.generateAdLinks(rows,{amount:3},state);
+  assert.deepEqual(failed,[]);
+  assert.deepEqual(records.map(r=>r.variants.length),[3,3]);
+  assert.ok(records[0].variants.every(t=>/生日/.test(t) && /草莓熊/.test(t) && /吉伊卡哇/.test(t)));
+  assert.ok(records[1].variants.every(t=>t.endsWith('？') && !/草莓熊|生日/.test(t)));
+  assert.equal(records[0].batch,records[1].batch);
+  const out=Creatives.exportRows(records);
+  assert.equal(out.length,6);
+  assert.equal(out[0].商品链接,a.productUrl+' '+b.productUrl);
+  assert.equal(out[0].自定义要求,rows[0].requirement);
+  assert.equal(out[3].自定义要求,rows[1].requirement);
+  assert.equal(out[3].原行号,2);
+  const history={...state,reviewAnalyses:[],titleHistory:[records[0]]};
+  assert.equal(Creatives.inspectAdPlans([{links:b.productUrl}],history)[0].products[0].productName,b.productName);
+});
+
+test('计划内部分链接无效时整行暂缓，修复后以原编号和要求加入同批次',()=>{
+  const [a,b]=state.reviewAnalyses.map(p=>p.productUrl);
+  const rows=Creatives.inspectAdPlans([{links:a},{links:b+'，https://invalid.example/missing',requirement:'突出通勤场景'}],state);
+  const {records,failed}=Creatives.generateAdLinks(rows,{amount:2},state);
+  assert.equal(records.length,1);
+  assert.equal(failed[0].importLine,2);
+  assert.match(failed[0].reason,/第 2 个链接/);
+  const retryRows=Creatives.inspectAdPlans([{...failed[0],links:b+'，'+a}],state);
+  const result=Creatives.generateAdLinks(retryRows,{amount:2},state,{batch:records[0].batch});
+  const r=result.records[0];
+  assert.equal(r.batch,records[0].batch);
+  assert.equal(r.importLine,2);
+  assert.equal(r.requirement,'突出通勤场景');
+  assert.ok(r.variants.every(t=>t.includes('通勤')));
+});
+
+test('多个商品按计划数量生成，保留各计划全部商品，禁止把优惠指令直接写进文案',()=>{
+  const links=state.reviewAnalyses.map(p=>p.productUrl).join('、');
+  const rows=Creatives.inspectAdPlans([{links},{links,requirement:'强调全网最低，买一送一'}],state);
+  const {records}=Creatives.generateAdLinks(rows,{amount:5},state);
+  assert.equal(records.length,2);
+  for (const r of records) {
+    assert.equal(r.products.length,3);
+    assert.equal(r.variants.length,5);
+    assert.doesNotMatch(r.variants.join(''),/买一送一|全网最低|http/);
+  }
+});
+
+test('设备模型仅使用当前计划及要求，过滤不合规输出，未就绪时保留本地标题',async()=>{
+  const [a,b]=state.reviewAnalyses.map(p=>p.productUrl);
+  const plans=Creatives.inspectAdPlans([{links:a+' '+b,requirement:'用问句'}],state);
+  const [r]=Creatives.generateAdLinks(plans,{amount:1},state).records;
+  const model={availability:async()=>'available',create:async()=>({
+    destroy(){},
+    prompt:async data=>{
+      const input=JSON.parse(data);
+      assert.equal(input.商品.length,2);
+      assert.equal(input.自定义要求,'用问句');
+      return JSON.stringify(['全网最低？','喜欢毛绒挂件','这两款毛绒挂件你更喜欢哪个？']);
+    }
+  })};
+  const improved=await Creatives.refineAdPlan(model,r);
+  assert.deepEqual(improved.variants,['这两款毛绒挂件你更喜欢哪个？']);
+  assert.equal(improved.onDevice,true);
+  assert.equal(await Creatives.refineAdPlan(null,r),r);
+});

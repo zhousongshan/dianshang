@@ -876,8 +876,8 @@
       search:'搜索视频主题或标题', columns:['视频主题','发布目的','发布标题']
     },
     ad: {
-      label:'千川创意', description:'粘贴商品链接，批量生成推广标题', action:'批量生成标题',
-      search:'搜索商品、链接或标题', columns:['推广商品','标题示例','生成数量']
+      label:'千川创意', description:'按千川计划，批量生成推广标题', action:'批量生成标题',
+      search:'搜索商品、链接、要求或标题', columns:['计划商品','标题示例','生成数量']
     }
   };
   function currentTitleFilters() {
@@ -901,7 +901,7 @@
     since.setUTCDate(since.getUTCDate() - Number(period || 1) + 1);
     const day = since.toISOString().slice(0,10);
     const result=rows.filter(r => titleKind(r)===ui.titleKind && (!period || r.at.slice(0,10) >= day) && (!batch || batch === r.batch) &&
-      [r.productName,r.productId,r.oldTitle,r.newTitle,r.subject,r.assetName,r.planName,r.accountName,...(r.kind==='ad'?[r.productUrl,Creatives.adType(r)]:[]),...(r.variants || [])]
+      [r.productName,r.productId,r.oldTitle,r.newTitle,r.subject,r.assetName,r.planName,r.accountName,...(r.kind==='ad'?[r.productUrl,r.requirement,...(r.products || []).map(p=>p.productId+' '+p.productUrl),Creatives.adType(r)]:[]),...(r.variants || [])]
         .join(' ').toLowerCase().includes(query.trim().toLowerCase()));
     if (batch && ui.titleKind==='ad') result.sort((a,b)=>a.importLine-b.importLine);
     return result;
@@ -914,11 +914,12 @@
     return `<div class="voc-scroll"><table class="voc-table ttl-table ttl-${kind}">
       <thead><tr>${titleKinds[kind].columns.map(s=>`<th>${s}</th>`).join('')}<th>${kind==='video'?'优化':'生成'}时间</th><th>操作</th></tr></thead>
       <tbody>${rows.map(r => {
-        const meta = kind==='ad' ? [Creatives.archivedLive(r)?'历史直播标题':'',r.productId?'ID '+r.productId:''].filter(Boolean).join(' · ') : kind==='video' ? r.angle : r.productId ? 'ID '+r.productId : '';
+        const meta = r.products ? '计划 '+r.importLine+' · '+r.products.length+' 款商品'
+          : kind==='video' ? r.angle : [kind==='ad' && Creatives.archivedLive(r)?'历史直播标题':'',r.productId?'ID '+r.productId:''].filter(Boolean).join(' · ');
         const result = kind==='ad' ? r.variants.length+' 条标题' : r.newTitle || Titles.analyse(r).variants[0].text;
         return `<tr data-ttl-row="${esc(r.id)}">
-        <td><div class="voc-product">${titleThumb(r)}<div><strong>${esc(titleName(r))}</strong>
-          <small>${kind==='product'?productTitleMode(r)+' · ':''}${esc([r.source,meta].filter(Boolean).join(' · '))}</small></div></div></td>
+        <td><div class="voc-product">${titleThumb(r)}<div><strong title="${esc(titleName(r))}">${esc(titleName(r))}</strong>
+          <small>${kind==='product'?productTitleMode(r)+' · ':''}${esc(r.products ? [meta,r.requirement].filter(Boolean).join(' · ') : [r.source,meta].filter(Boolean).join(' · '))}</small></div></div></td>
         <td class="voc-muted">${esc(kind==='ad' ? r.variants[0] : kind==='video' ? r.goal : r.oldTitle || '—')}</td>
         <td><b>${esc(result)}</b>${kind==='ad'?`<small>${new Set(r.directions).size} 个方向${r.draft?.length?' · 已存 '+r.draft.length+' 条草稿':''}</small>`:''}</td>
         <td class="voc-muted">${esc(r.at)}</td>
@@ -970,7 +971,7 @@
         </div>
         <button class="ops-btn" data-ttl-export ${rows.length?'':'disabled'}>${ICONS.download}导出 Excel</button>
       </div>${product?`<div data-pc-drafts>${titleDraftNotice()}</div>`:''}${ui.titleKind==='ad'?ui.adPending.map((item,i)=>`<div class="pc-draft">
-        <span>${item.count} 条链接未生成 · ${esc(item.reason)}</span>
+        <span>${item.count} 个计划未生成 · ${esc(item.reason)}</span>
         <button class="voc-link" data-qc-retry="${i}">继续处理${vocIcon.next}</button>
         <button class="voc-link" data-qc-dismiss="${i}">忽略</button></div>`).join(''):''}<div data-ttl-results>${titleList(rows)}</div>`;
   }
@@ -1047,16 +1048,20 @@
 
   function creativeReport(r) {
     const video = r.kind==='video';
-    const detail = video ? [r.goal,r.assetName] : [r.productId?'ID '+r.productId:''];
+    const detail = video ? [r.goal,r.assetName] : r.products ? ['计划 '+r.importLine,r.products.length+' 款商品'] : [r.productId?'ID '+r.productId:''];
     return `<section class="voc-page voc-report ttl-page">
       ${titleToolbar(!video,Creatives.archivedLive(r))}
       <section class="voc-panel voc-overview">
         <div class="voc-overview-head"><div class="voc-product">${titleThumb(r)}<div><h2>${esc(titleName(r))}</h2>
           <div class="voc-byline"><span class="ttl-direction">${titleKinds[r.kind].label}${video?'':' · '+Creatives.adType(r)}</span>
             ${esc([...detail,r.source,r.at].filter(Boolean).join(' · '))}
-            ${!video && r.batch?`<button type="button" class="voc-link" data-qc-batch>查看同批商品${vocIcon.next}</button>`:''}${!video && StoreLib.isSafeUrl(r.productUrl)?`<a class="voc-link" href="${esc(r.productUrl)}" target="_blank" rel="noopener noreferrer">查看商品${ICONS.ext}</a>`:''}${StoreLib.isSafeUrl(r.videoUrl)?`<a class="voc-link" href="${esc(r.videoUrl)}" target="_blank" rel="noopener noreferrer">查看作品${ICONS.ext}</a>`:''}
+            ${!video && r.batch?`<button type="button" class="voc-link" data-qc-batch>查看同批计划${vocIcon.next}</button>`:''}${!video && !r.products && StoreLib.isSafeUrl(r.productUrl)?`<a class="voc-link" href="${esc(r.productUrl)}" target="_blank" rel="noopener noreferrer">查看商品${ICONS.ext}</a>`:''}${StoreLib.isSafeUrl(r.videoUrl)?`<a class="voc-link" href="${esc(r.videoUrl)}" target="_blank" rel="noopener noreferrer">查看作品${ICONS.ext}</a>`:''}
           </div></div></div></div>
-        <div class="voc-summary"><header><h3>${vocIcon.star}${video?'优化总结':'创意策略'}</h3><small class="voc-muted">本地规则</small></header>
+        ${!video && r.products?`<div class="qc-report-plan">
+          <div>${r.products.filter(p=>StoreLib.isSafeUrl(p.productUrl)).map(p=>`<a class="voc-link" href="${esc(p.productUrl)}" target="_blank" rel="noopener noreferrer">${esc(p.productName)}${ICONS.ext}</a>`).join('')}</div>
+          ${r.requirement?`<p><b>自定义要求</b> ${esc(r.requirement)}</p>`:''}
+        </div>`:''}
+        <div class="voc-summary"><header><h3>${vocIcon.star}${video?'优化总结':'创意策略'}</h3><small class="voc-muted">${r.onDevice?'设备端模型':'本地规则'}</small></header>
           <p>${esc(Creatives.summary(r))}</p></div>
       </section>
       ${video?videoTitleOptions(r):adTitleOptions(r)}
@@ -1650,7 +1655,7 @@
   function readAdPending() {
     try {
       const data=JSON.parse(sessionStorage.getItem(StoreLib.STORAGE_KEY+':qc-pending') || '[]');
-      return data.filter(item=>item?.batch && item.links && Array.isArray(item.lines));
+      return data.filter(item=>item?.batch && (item.plans?.length || (item.links && Array.isArray(item.lines))));
     } catch { return []; }
   }
 
@@ -1662,22 +1667,19 @@
   function adFormFields(r) {
     const amount=Number(r.amount);
     return `<div>
-        <div class="voc-field-row"><label for="qc-links">商品链接<i aria-hidden="true"> *</i></label>
-          <button type="button" class="voc-link" data-qc-example>${ICONS.link}填入示例链接</button></div>
-        <div class="qc-editor">
-          <div class="qc-lines">
-            <div class="qc-numbers" aria-hidden="true" hidden></div>
-            <textarea class="ops-textarea" name="links" id="qc-links" rows="4" required spellcheck="false" wrap="off"
-              placeholder="在这里粘贴商品链接，每行一条" aria-describedby="qc-match">${esc(r.links || r.productUrl || '')}</textarea>
-          </div>
-          <div class="qc-status"><span id="qc-match" role="status"></span>
-            <button type="button" class="voc-link" data-qc-toggle aria-controls="qc-items" aria-expanded="false" hidden>
-              <span>查看明细</span>${ICONS.chevron}</button></div>
-          <div id="qc-items" hidden></div>
+        <div class="voc-field-row qc-guide">
+          <span>每行一个千川计划，同一计划的多个链接用空格分隔。</span>
+          <button type="button" class="voc-link" data-qc-example>${ICONS.link}填入示例</button>
         </div>
+        <div class="qc-plans">
+          <div class="qc-grid qc-labels" aria-hidden="true"><span>计划</span><span>商品链接 <i>*</i></span><span>自定义要求 <small>选填</small></span><span></span></div>
+          <div data-qc-list></div>
+          <button type="button" class="voc-link qc-add" data-qc-add>${vocIcon.plus}添加计划</button>
+        </div>
+        <div class="qc-status" role="status">${svgIcon('<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/>')}<span id="qc-match"></span></div>
       </div>
       <div class="qc-amount">
-        <div><label for="qc-amount">每款生成数量</label><small id="qc-limit">最多 ${Creatives.adAmountMax} 条</small></div>
+        <div><label for="qc-amount">每个计划生成数量</label><small id="qc-limit">最多 ${Creatives.adAmountMax} 条</small></div>
         <div class="qc-stepper">
           <button type="button" aria-label="减少一条" data-qc-less>${svgIcon('<path d="M5 12h14"/>')}</button>
           <input type="number" inputmode="numeric" name="amount" id="qc-amount"
@@ -1689,14 +1691,35 @@
 
   function bindAdLinks(form,base,state) {
     const get=selector=>form.querySelector(selector);
-    const links=form.elements.links, match=get('#qc-match'), items=get('#qc-items');
+    const list=get('[data-qc-list]'), match=get('#qc-match');
     const retry=ui.adPending.includes(base) ? base : null;
-    const example=get('[data-qc-example]'), toggle=get('[data-qc-toggle]');
-    const submit=get('[type=submit]'), error=get('.voc-error');
+    const example=get('[data-qc-example]'), submit=get('[type=submit]'), error=get('.voc-error');
     const amount=form.elements.amount, less=get('[data-qc-less]'), more=get('[data-qc-more]');
-    const numbers=get('.qc-numbers'), estimate=get('.qc-estimate');
+    const estimate=get('.qc-estimate');
     const examples=Titles.unique(state.reviewAnalyses.filter(p=>p.sourceLabel==='示例数据').map(p=>p.productUrl));
-    let rows=[], ready=0;
+    let rows=[], ready=0, lastLine=retry?.lastLine || 0;
+    const initial=retry ? retry.plans || retry.links.split('\n').map((links,i)=>({links,importLine:retry.lines[i]})) :
+      [{links:base.products?.map(p=>p.productUrl).join(' ') || base.productUrl,requirement:base.requirement}];
+
+    function planElement(plan={}) {
+      const el=document.createElement('div');
+      el.className='qc-grid qc-plan';
+      if(retry) el.dataset.line=plan.importLine || ++lastLine;
+      el.innerHTML=`<strong class="qc-index"></strong>
+        <div class="qc-links-cell"><label><span>商品链接 *</span>
+          <input type="text" class="ops-input" name="links" autocomplete="off" spellcheck="false" placeholder="粘贴一个或多个商品链接" value="${esc(plan.links || '')}"></label>
+          <div class="qc-matches"></div></div>
+        <label class="qc-request"><span>自定义要求（选填）</span>
+          <textarea class="ops-textarea" name="requirement" rows="2" placeholder="例如，突出送礼场景，用问句">${esc(plan.requirement || '')}</textarea></label>
+        <button type="button" class="voc-delete" data-qc-remove>${ICONS.trash}</button>`;
+      return el;
+    }
+    function readPlans() {
+      return Array.from(list.children,(el,i)=>({
+        links:el.querySelector('input').value,requirement:el.querySelector('textarea').value,
+        importLine:Number(el.dataset.line) || i+1
+      }));
+    }
     function updateAmount() {
       const n=amount.valueAsNumber, valid=Creatives.validAdAmount(n);
       amount.setCustomValidity(valid?'':'请输入 1～'+Creatives.adAmountMax+' 的整数');
@@ -1710,66 +1733,129 @@
     less.onclick=()=>{ amount.stepDown(); amount.dispatchEvent(new Event('input',{bubbles:true})); };
     more.onclick=()=>{ amount.stepUp(); amount.dispatchEvent(new Event('input',{bubbles:true})); };
     amount.oninput=updateAmount;
-    links.onscroll=()=>{ numbers.scrollTop=links.scrollTop; };
-    function expand(open) {
-      items.hidden=!open;
-      toggle.querySelector('span').textContent=open?'收起明细':'查看明细';
-      toggle.setAttribute('aria-expanded',String(open));
-    }
     function inspect() {
       error.textContent='';
-      rows=Creatives.inspectAdLinks(links.value,state,retry?.batch);
-      numbers.hidden=!rows.length;
-      numbers.textContent=links.value.split('\n').map((_,i)=>i+1).join('\n');
-      numbers.scrollTop=links.scrollTop;
-      example.hidden=!!retry || !!links.value.trim() || !examples.length;
+      const plans=readPlans();
+      const all=Creatives.inspectAdPlans(plans,state);
+      rows=all.filter(r=>r.input || r.requirement);
       ready=rows.filter(r=>r.status==='ready').length;
-      const duplicate=rows.filter(r=>r.status==='duplicate').length;
-      const failed=rows.length-ready-duplicate;
-      match.innerHTML=rows.length ? `<b>已匹配 ${ready} 款</b>${duplicate?' · 已去重 '+duplicate+' 条':''}${failed?' · <em>'+failed+' 条待处理</em>':''}` :
-        svgIcon('<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/>')+'自动去重，仅匹配本地商品分析和标题记录中的商品';
-      toggle.hidden=!rows.length;
+      const failed=rows.length-ready;
+      example.hidden=!!retry || !!rows.length || !examples.length;
+      Array.from(list.children).forEach((el,i)=>{
+        const r=all[i], name='计划 '+r.importLine;
+        el.querySelector('.qc-index').textContent=name;
+        const input=el.querySelector('input');
+        input.setAttribute('aria-label',name+' 商品链接');
+        input.setAttribute('aria-invalid',String(!!(r.input || r.requirement) && r.status==='error'));
+        el.querySelector('textarea').setAttribute('aria-label',name+' 自定义要求');
+        const remove=el.querySelector('[data-qc-remove]');
+        remove.setAttribute('aria-label','删除'+name);
+        remove.disabled=plans.length===1;
+        const tokens=r.items.filter(item=>item.status!=='duplicate').map(item=>`<button type="button" class="qc-tag ${item.status}" data-qc-drop="${item.line-1}"
+          title="${esc(item.url)}" aria-label="移除${esc(item.product?.productName || '链接 '+item.line)}"><span>${esc(item.product?.productName || '链接 '+item.line+' 未匹配')}</span>${vocIcon.close}</button>`);
+        const duplicates=r.items.length-tokens.length;
+        el.querySelector('.qc-matches').innerHTML=tokens.join('')+
+          (duplicates?`<small>已去重 ${duplicates} 条</small>`:'')+
+          (!r.items.length && (r.input || r.requirement)?`<small class="qc-invalid">${esc(r.reason)}</small>`:'');
+      });
+      match.textContent=rows.length ? '已匹配 '+ready+' 个计划，共 '+rows.reduce((n,r)=>n+(r.status==='ready'?r.products.length:0),0)+' 款商品'+
+        (failed?' · '+failed+' 个计划待处理':'') : '仅匹配本地商品分析和标题记录，自动去除同一计划内的重复商品。';
       updateAmount();
-      submit.innerHTML=vocIcon.star+(failed && ready?'仅生成 '+ready+' 款':ready>1?'批量生成标题':'生成标题');
-      const details=failed ? [...rows.filter(r=>r.status==='error'),...rows.filter(r=>r.status!=='error')] : rows;
-      items.innerHTML=details.map(row=>`<button type="button" class="qc-row qc-${row.status}" data-qc-line="${row.line}" title="${esc(row.input)}">
-        <span>第 ${row.line} 行</span><span>${esc(row.reason || row.product.productName)}</span></button>`).join('');
-      items.scrollTop=0;
-      expand(!!rows.length && (failed>0 || !items.hidden));
+      submit.innerHTML=vocIcon.star+(failed && ready?'仅生成 '+ready+' 个计划':ready>1?'批量生成标题':'生成标题');
     }
-    example.onclick=()=>{
-      links.value=examples.join('\n');
+    function addPlan(after) {
+      const el=planElement();
+      after.after(el);
       inspect();
-      expand(true);
+      el.querySelector('input').focus();
+    }
+    get('[data-qc-add]').onclick=()=>addPlan(list.lastElementChild);
+    example.onclick=()=>{
+      const first=planElement({links:examples.slice(0,2).join(' '),requirement:'突出生日送礼场景'});
+      const second=planElement({links:examples[2] || examples[0],requirement:'口语化，用问句吸引关注'});
+      list.replaceChildren(first,second);
+      inspect();
     };
-    toggle.onclick=()=>expand(items.hidden);
-    items.onclick=e=>{
-      const row=e.target.closest('[data-qc-line]');
-      if (!row) return;
-      const line=Number(row.dataset.qcLine)-1, lines=links.value.split('\n');
-      const start=lines.slice(0,line).reduce((a,v)=>a+v.length+1,0);
-      links.focus();
-      links.setSelectionRange(start,start+lines[line].length);
+    list.onclick=e=>{
+      const button=e.target.closest('button');
+      if(!button) return;
+      const plan=button.closest('.qc-plan');
+      if(button.hasAttribute('data-qc-remove')) plan.remove();
+      if(button.hasAttribute('data-qc-drop')) {
+        const row=rows.find(r=>r.line===Array.from(list.children).indexOf(plan)+1);
+        const drop=row.items[Number(button.dataset.qcDrop)];
+        plan.querySelector('input').value=row.items.filter(item=>item!==drop && item.duplicateOf!==drop.line).map(item=>item.url).join(' ');
+      }
+      inspect();
     };
-    links.oninput=inspect;
-    form.addEventListener('input',()=>{error.textContent='';});
-    inspect();
-    form.onsubmit=e=>{
+    list.onkeydown=e=>{
+      if(e.key==='Enter' && !e.isComposing && e.target.name==='links') {
+        e.preventDefault();
+        addPlan(e.target.closest('.qc-plan'));
+      }
+    };
+    // 多行按计划拆分。支持从表格粘贴「商品链接 + 自定义要求」两列。
+    list.onpaste=e=>{
+      if(e.target.name!=='links') return;
+      const text=e.clipboardData?.getData('text/plain')?.trim();
+      if(!text || (!/[\r\n\t]/.test(text) && !/^https?:\/\//i.test(text))) return;
+      const input=e.target, plan=input.closest('.qc-plan');
+      const lines=text.split(/\r\n?|\n/).filter(line=>line.trim());
+      const [links,...notes]=lines.shift().split('\t');
+      const before=input.value.slice(0,input.selectionStart), after=input.value.slice(input.selectionEnd);
       e.preventDefault();
+      input.setRangeText((before && !/\s$/.test(before)?' ':'')+links+(after && !/^\s/.test(after)?' ':''),input.selectionStart,input.selectionEnd,'end');
+      if(notes.length) plan.querySelector('textarea').value=notes.join(' ');
+      let cursor=plan;
+      for(const line of lines) {
+        const [links,...parts]=line.split('\t');
+        const el=planElement({links,requirement:parts.join(' ')});
+        cursor.after(el);
+        cursor=el;
+      }
+      inspect();
+    };
+    list.oninput=inspect;
+    list.replaceChildren(...initial.map(planElement));
+    inspect();
+    list.querySelector('input').focus();
+    form.onsubmit=async e=>{
+      e.preventDefault();
+      if(submit.disabled) return;
+      inspect();
       if(submit.disabled) return;
       const options={amount:amount.valueAsNumber};
       const {records,failed}=Creatives.generateAdLinks(rows,options,state,retry);
       if (!records.length) {
-        error.textContent=failed[0]?.reason || '请检查商品链接';
+        error.textContent='计划 '+failed[0].importLine+' · '+failed[0].reason;
         error.scrollIntoView({block:'nearest'});
         return;
       }
+      if(window.LanguageModel?.availability && records.some(r=>r.requirement)){
+        const controller=new AbortController(), dialog=form.closest('dialog');
+        dialog.addEventListener('close',()=>controller.abort(),{once:true});
+        submit.disabled=true;
+        submit.textContent='生成中…';
+        get('.voc-fields').inert=true;
+        try {
+          for (const [i,r] of records.entries()) {
+            if(!dialog.open) return;
+            if(r.requirement) {
+              const signal=AbortSignal.any([controller.signal,AbortSignal.timeout(15000)]);
+              records[i]=await Creatives.refineAdPlan(window.LanguageModel,r,signal);
+            }
+          }
+          if(!dialog.open) return;
+        } finally {
+          get('.voc-fields').inert=false;
+          inspect();
+        }
+      }
       const prior=ui.adPending;
       ui.adPending=prior.filter(item=>item!==base);
-      if(failed.length) ui.adPending.push({...options,links:failed.map(row=>row.input).join('\n'),
-        batch:records[0].batch,lines:failed.map(row=>row.importLine),
-        lastLine:retry ? retry.lastLine+Math.max(0,rows.at(-1).line-retry.lines.length) : rows.at(-1).line,
-        count:failed.length,reason:failed.length===1 ? failed[0].reason : '请检查链接或生成条件'});
+      if(failed.length) ui.adPending.push({...options,plans:failed.map(row=>({links:row.input,requirement:row.requirement,importLine:row.importLine})),
+        batch:records[0].batch,lastLine:retry ? lastLine : list.children.length,
+        count:failed.length,reason:failed.length===1?failed[0].reason:'请检查各计划的商品链接或生成要求'});
       try {
         saveNewTitles(records,records[0].batch);
       } catch(err) {
@@ -1780,7 +1866,7 @@
       }
       saveAdPending();
       const total=records.reduce((sum,r)=>sum+r.variants.length,0);
-      showToast(`已为 ${records.length} 款商品生成 ${total} 条标题`+(failed.length?'，'+failed.length+' 条链接待处理':''));
+      showToast(`已为 ${records.length} 个计划生成 ${total} 条标题`+(failed.length?'，'+failed.length+' 个计划待处理':''));
     };
   }
 
@@ -1826,7 +1912,7 @@
         </details>` : adFormFields(r)}
         <div role="alert" class="voc-error"></div>
       </div>
-      <footer>${video?'':'<output class="qc-estimate" for="qc-links qc-amount" hidden>预计生成 <b></b> 条标题</output>'}
+      <footer>${video?'':'<output class="qc-estimate" for="qc-amount" hidden>预计生成 <b></b> 条标题</output>'}
         <button type="button" class="ops-btn" data-voc-close>取消</button>
         <button class="ops-btn ops-btn-primary" type="submit">${vocIcon.star}${video?'开始优化':'生成标题'}</button></footer>
     </form>`);

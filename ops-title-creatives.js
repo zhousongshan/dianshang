@@ -280,7 +280,7 @@
 
   function ad(data,state) {
     const amount=data.amount===undefined ? 1 : Number(data.amount);
-    if (!validAdAmount(amount)) throw new Error('每款生成数量请输入 1～'+adAmountMax+' 的整数');
+    if (!validAdAmount(amount)) throw new Error('每个计划生成数量请输入 1～'+adAmountMax+' 的整数');
     const plan = data.planId && state.adPlans.find(p=>p.id===data.planId && p.accountName===data.accountName);
     if (data.planId && !plan) throw new Error('请重新确认账户和推广计划');
     const product = plan && state.focusProducts.find(p=>p.id===plan.productId);
@@ -310,6 +310,19 @@
     r.media=asset(media,'video');
     if(url) r.source='本地商品匹配';
     r.subject = clean(productName.replace(/（[^）]*）/g,'').replace(/Chiikawa\s*(?=吉伊卡哇)/i,'')).replace('毛绒公仔挂件','毛绒挂件');
+    const multi=data.products?.length>1;
+    if (data.products) {
+      r.products=data.products;
+      r.requirement=data.requirement || '';
+      r.productId=multi?'':r.products[0].productId;
+      r.productUrl=multi?'':r.products[0].productUrl;
+      r.category=unique(r.products.map(p=>p.category)).join('、');
+      if (multi) r.subject=planSubject(r.products);
+      else if (size(r.subject)>16 || /\d+\s*字/.test(r.requirement)) {
+        const compact=planSubject(r.products);
+        if (compact && size(compact)<size(r.subject)) r.subject=compact;
+      }
+    }
     if (!r.subject || size(r.subject)>24) throw new Error('请精简推广品名，建议不超过 24 字');
     if (r.offer && (risk(r.offer,r) || isLink(r.offer))) throw new Error('优惠活动中含风险词或链接，请核实后调整');
     if (r.offer && size(r.subject+'，'+r.offer)>limits.ad) {
@@ -320,11 +333,13 @@
     const known = new Set(r.history.map(h=>key(h.title)));
     for (const title of unique(previous)) if(!known.has(key(title))) r.history.push({title,draft:true,roi:null});
     if (plan && r.source!=='示例数据') r.source='本地示例计划';
-    for (const [label,text] of adIdeas(r)) {
+    const ideas=multi || r.requirement ? planIdeas(r) : [];
+    if (!multi) ideas.push(...adIdeas(r));
+    for (const [label,text] of ideas) {
       if (r.variants.length>=r.amount) break;
-      add(r,label,text);
+      if (!r.requirement || planFits(text,r.requirement)) add(r,label,text);
     }
-    if (!r.variants.length) throw new Error('没有符合条件的新标题，请精简品名或补充卖点');
+    if (!r.variants.length) throw new Error(r.requirement?'没有符合条件的标题，请调整本计划的要求':'没有符合条件的新标题，请精简品名或补充卖点');
     r.newTitle=r.variants[0];
     return r;
   }
@@ -345,12 +360,12 @@
     return {platform,id,identity:id ? platform+':'+id : u.href};
   }
 
-  function inspectAdLinks(text,state,retryBatch) {
+  function adCatalog(state,retryBatch) {
     const products=new Map(), completed=new Set();
     // 优先复用商品卡资料，其次为商品分析和历史推广记录。排除随机生成的链接演示。
     const history=state.titleHistory || [];
     const cards=history.filter(r=>!r.kind || r.kind==='product');
-    const ads=history.filter(r=>r.kind==='ad');
+    const ads=history.filter(r=>r.kind==='ad').flatMap(r=>r.products || [r]);
     for (const item of [...cards,...(state.reviewAnalyses || []),...ads]) {
       if (!item.productName || item.sourceLabel==='链接演示') continue;
       // 商品分析导入的评价可能只有平台和商品 ID，没有商品地址。
@@ -364,6 +379,12 @@
         sellingPoints:item.sellingPoints || '',example:(item.sourceLabel || item.source)==='示例数据'
       });
     }
+    return {products,completed};
+  }
+
+  // 一次只核对一个计划中的链接。同款可参加不同计划。
+  function inspectAdLinks(text,state,retryBatch,catalog=adCatalog(state,retryBatch)) {
+    const {products,completed}=catalog;
     const seen=new Map(), rows=[];
     String(text || '').split(/\r\n?|\n/).forEach((raw,i)=>{
       const line=i+1, input=raw.trim();
@@ -387,7 +408,7 @@
       }
       const id=product.productId ? ref.platform+':'+product.productId : ref.identity;
       if (seen.has(id)) {
-        rows.push({...row,status:'duplicate',reason:'与第 '+seen.get(id)+' 行重复，已跳过'});
+        rows.push({...row,status:'duplicate',duplicateOf:seen.get(id),reason:'与第 '+seen.get(id)+' 行重复，已跳过'});
         return;
       }
       seen.set(id,line);
@@ -396,15 +417,120 @@
     return rows;
   }
 
+  function inspectAdPlans(plans,state) {
+    const catalog=adCatalog(state);
+    return plans.map(({links,requirement,importLine},index)=>{
+      const input=clean(links), line=index+1;
+      const urls=input.replace(/[,;](?=https?:\/\/)/gi,' ').match(/https?:\/\/[^\s<>"，。；、]+/gi)?.map(url=>url.replace(/[,;]+$/,'')) || [];
+      const items=inspectAdLinks(urls.join('\n'),state,null,catalog);
+      const products=items.filter(item=>item.status==='ready')
+        .map(item=>({...item.product,productUrl:item.url}));
+      const bad=items.find(item=>item.status==='error');
+      const reason=!urls.length?'请填写有效的商品链接':bad?'第 '+bad.line+' 个链接'+(bad.reason.startsWith('未匹配')?'未匹配到本地商品':'无效'):'';
+      return {line,importLine:importLine || line,input,requirement:String(requirement || '').trim(),
+        items,products,status:reason?'error':'ready',reason};
+    });
+  }
+
+  // 优先使用商品原名中的品类和系列名，组合标题不把单品卖点套到整组上。
+  function planSubject(products) {
+    const names=products.map(p=>clean(p.productName.replace(/（[^）]*）|\([^)]*\)/g,'')
+      .replace(/名创优品|迪士尼|Chiikawa\s*(?=吉伊卡哇)/gi,'').replace('毛绒公仔挂件','毛绒挂件')));
+    const kinds=names.map(n=>n.match(/毛绒挂件|毛绒玩偶|挂件|按摩梳|手表|保温杯|帆布包|手机壳|钥匙扣|盲盒|香薰|抱枕|浴巾|水杯|玩偶|背包|耳机|雨伞|手提袋/)?.[0] || '');
+    if (products.length===1) {
+      const name=names[0].replace(/\s+Gift Set$/i,'');
+      return kinds[0] && size(name)>10 ? kinds[0] : name;
+    }
+    const same=kinds[0] && kinds.every(k=>k===kinds[0]);
+    const labels=unique(names.map((n,i)=>n.match(/吉伊卡哇|草莓熊|乌萨奇|小八/)?.[0] || (size(n)<=7?n:kinds[i] || n)));
+    const group=labels.join('、');
+    if (same && (size(group)>10 || labels.length===1)) return kinds[0];
+    if (size(group)<=14 && labels.length===products.length) {
+      return same && !group.includes(kinds[0]) ? group+kinds[0] : group;
+    }
+    const categories=unique(products.map(p=>p.category));
+    return categories.length===1 && products.every(p=>p.category) && size(categories[0])<=8
+      ? categories[0]+'好物' : '这'+products.length+'款好物';
+  }
+
+  function planIdeas(r) {
+    const multi=r.products.length>1, q=clean(r.requirement);
+    const focus=q.replace(/(?:不要|避免|不提|不写|别用|不能|禁止|去掉|无需)[^，。;；,]*/g,'');
+    const n=r.subject, ideas=[];
+    const put=(label,...titles)=>titles.forEach(t=>ideas.push([label,t]));
+    const audience=focus.match(/学生党|大学生|上班族|通勤族|宝妈|新手|年轻女性|女生|男生|闺蜜|情侣|妈妈|朋友/)?.[0];
+    const scene=focus.match(/通勤|上学|旅行|出游|露营|居家|户外|办公|运动|开学|日常|约会|过年|新年|情人节|生日|节日/)?.[0];
+    const gift=/送礼|送给|礼物|礼赠|送人|伴手礼/.test(focus);
+    const detail=multi?'':adPoints(r).find(w=>focus.includes(w));
+    const pairing=/搭配|组合/.test(focus);
+    const value=/性价比|预算/.test(focus);
+    const subject=detail && !n.includes(detail) ? n+'的'+detail : n;
+    const theme=gift ? (scene || '')+'送礼' : scene || '';
+    const lead=gift && audience ? (scene || '')+'送给'+audience+'的礼物' : [theme,audience].filter(Boolean).join('，');
+    const topic=lead ? lead+'，'+subject : subject;
+    if (/精简|简短|短一点|短一[点些]|极简|\d+\s*字/.test(focus)) put('精简',topic,topic+'怎么挑',topic+'看这里',topic+'怎么选',topic+'挑选指南');
+    if (/问句|提问|疑问|互动|反问/.test(focus)) put('互动',topic+'怎么选？',topic+'你会选哪款？',topic+'你心动了吗？',topic+'你喜欢吗？',topic+'值得入手吗？',topic+'你先看哪里？');
+    if (/口语|聊天|自然|种草|朋友分享/.test(focus)) put('口语',(lead?lead+'，':'')+'看看'+subject+'吧',topic+'，你喜欢吗？',topic+'，我想看看实物',topic+'，一起挑挑看',topic+'，你怎么看？',topic+'，来聊聊吧');
+    if (gift) put('送礼', (scene || '')+'送'+(audience || '朋友')+'什么？看看'+n,topic+'怎么挑？',topic+'放进礼物清单',
+      (scene || '')+'礼物灵感，给'+(audience || '朋友')+'挑'+n,topic+'你会选吗？',topic+'一起挑份心意');
+    if (lead || detail) put(audience?'人群型':'场景型',topic+'怎么挑？',topic+'选购指南',topic+'你会选吗？',topic+'看这里',topic+'有哪些细节？');
+    if (value) {
+      const item=pairing?n+'搭配':n;
+      put('选购',item+'怎么选更有性价比？','看重性价比？挑'+item+'先看这些',item+'选购，怎么分配预算？',
+        '预算有限，'+item+'怎么挑？',item+'的性价比，你更看重哪一点？');
+    }
+    if (pairing) put('搭配',n+'怎么搭配？',n+'搭配灵感',n+'搭配怎么选？',n+'搭配看这里',n+'这样搭配你喜欢吗？');
+    if (multi) put('多商品',n+'，你会选哪款？',n+'怎么挑？看看不同款式',n+'放一起，哪款更合心意？',
+      '挑选'+n+'时，你先看什么？',n+'，一起看看细节',n+'，你更喜欢哪一个？',n+'选购灵感');
+    return ideas;
+  }
+
+  function planFits(text,requirement) {
+    const limit=Number(requirement.match(/(\d+)\s*字(?!母)/)?.[1]);
+    const avoid=Array.from(requirement.matchAll(/(?:不要|避免|不能|禁止|去掉|别|不提|不写)(?:出现|使用|包含|提及|写|有|用|提)?[「“"]?([^，,。；;」”"\s]+)/g),m=>m[1]);
+    const question=/问句|提问|反问/.test(requirement.replace(/(?:不要|避免|不[写用]|禁止|别用)[^，。；,;]*/g,''));
+    return (!question || /[?？]$/.test(text)) && (!limit || size(text)<=limit) && !avoid.some(w=>has(text,w) || (w==='问句' && /[?？]/.test(text)));
+  }
+
+  function createPlanRecord(row,amount,state) {
+    const {products,requirement}=row;
+    const multi=products.length>1;
+    const productName=products.map(p=>p.productName).join('、');
+    const source=products.every(p=>p.example)?'示例数据':'本地商品匹配';
+    return ad({products,requirement,productName,sellingPoints:multi?'':products[0].sellingPoints,amount,source},state);
+  }
+
+  async function refineAdPlan(model,r,signal) {
+    if (!r.requirement || !model?.availability) return r;
+    const raw=await Titles.prompt(model,
+      '为一个千川推商品计划写一组标题，遵循该计划的自定义要求。多商品时每条应适合整组，不要将单品属性套给其他商品。禁止捏造促销和商品信息。每条最多30字。仅返回标题字符串组成的 JSON 数组。',
+      {商品:r.products.map(({productName,sellingPoints})=>({productName,sellingPoints})),自定义要求:r.requirement,数量:r.amount},signal);
+    try {
+      const titles=JSON.parse(raw.replace(/^```(?:json)?\s*|\s*```$/gi,''));
+      if (!Array.isArray(titles)) return r;
+      const result={...r,variants:[],directions:[]};
+      for(const text of titles.slice(0,10)){
+        if (result.variants.length>=r.amount) break;
+        if (typeof text==='string' && planFits(text,r.requirement)) add(result,'自定义',text);
+      }
+      if (result.variants.length>=r.variants.length) return {...result,onDevice:true,newTitle:result.variants[0]};
+    } catch { /* 设备模型不可用或返回格式异常时，保留本地候选。 */ }
+    return r;
+  }
+
   function generateAdLinks(rows,{amount},state,retry) {
     const records=[],failed=[];
     const batch=retry?.batch || (rows.length>1 ? 'qc-'+crypto.randomUUID() : '');
     for (const row of rows) {
       if (row.status==='duplicate') continue;
-      const importLine=retry ? (retry.lines[row.line-1] ?? retry.lastLine+row.line-retry.lines.length) : row.line;
+      const importLine=row.importLine ?? (retry ? (retry.lines[row.line-1] ?? retry.lastLine+row.line-retry.lines.length) : row.line);
       if (row.status==='error') { failed.push({...row,importLine}); continue; }
-      const {productName,productId,category,sellingPoints,example}=row.product;
       try {
+        if (row.products) {
+          records.push({...createPlanRecord(row,amount,state),importLine,batch});
+          continue;
+        }
+        const {productName,productId,category,sellingPoints,example}=row.product;
         const record=ad({productName,sellingPoints,amount,
           source:example?'示例数据':'本地商品匹配'},state);
         records.push({...record,productId,category,productUrl:row.url,importLine,batch});
@@ -430,6 +556,11 @@
     if (r.kind==='video') return '根据'+r.angle+'内容，优先推荐「'+r.directions[0]+'」标题。'+
       (r.anchor ? '已整理发布话题、看后搜词和商品锚点标题。':'已整理发布话题和看后搜词。');
     if(archivedLive(r)) return '这是之前生成的直播推广记录，已保留原有标题和草稿。';
+    if (r.products?.length>1 || r.requirement) {
+      return (r.products.length>1?'围绕「'+r.subject+'」为 '+r.products.length+' 款商品生成一组通用标题。':'围绕「'+r.subject+'」生成标题。')+
+        (r.requirement && !r.onDevice?'本地规则仅支持部分要求，请核对文案。':'')+
+        (r.variants.length<r.amount?'目标 '+r.amount+' 条，筛选出 '+r.variants.length+' 条。':'');
+    }
     const points=adPoints(r).slice(0,2);
     const lead=r.media?.kind==='video'
       ? (adTerms(r.materialNote,r).length?'结合视频要点介绍「'+r.subject+'」':'围绕视频里的「'+r.subject+'」引导用户关注商品细节')
@@ -452,7 +583,8 @@
       {视频主题:r.subject,原作品:r.videoUrl || r.assetName,原标题:r.oldTitle,发布目的:r.goal,方向:r.directions[i],
         发布标题:title,已选用:title===r.newTitle?'是':'',推荐话题:r.topics.join(' '),看后搜词:r.searchWords.join('、'),
         商品锚点标题:r.anchor,优化时间:r.at,来源:r.source} :
-      {原行号:r.importLine || '',推广商品:r.productName,商品ID:r.productId || '',商品链接:r.productUrl || '',
+      {原行号:r.importLine || '',推广商品:r.productName,商品ID:r.products?.map(p=>p.productId).join('、') || r.productId || '',
+        商品链接:r.products?.map(p=>p.productUrl).join(' ') || r.productUrl || '',自定义要求:r.requirement || '',
         标题类型:adType(r),...(legacyOffer ? {优惠活动:r.offer || ''} : {}),
         ...(legacyMedia ? {商品图片:adPhoto(r)?.name || '',投放视频:r.media?.kind==='video'?r.media.name:''} : {}),
         方向:r.directions[i],
@@ -520,5 +652,5 @@
     return {q,a:/礼物|送礼/.test(q)?'请先补充适合送礼的商品信息，再生成礼赠标题。':'本地暂时无法完成这项调整。可以试试「短一点」「更口语化」或「改成问句」。'};
   }
 
-  return {samples,directions,limits,examples,video,ad,inspectAdLinks,generateAdLinks,adAmountMax,validAdAmount,adType,adPhoto,archivedLive,videoHighlights,topics,check,summary,caption,exportRows,ask,parseHistory};
+  return {samples,directions,limits,examples,video,ad,inspectAdLinks,inspectAdPlans,refineAdPlan,generateAdLinks,adAmountMax,validAdAmount,adType,adPhoto,archivedLive,videoHighlights,topics,check,summary,caption,exportRows,ask,parseHistory};
 });
