@@ -475,8 +475,8 @@
       <div class="sec-title-wrap">
         <span class="sec-num">06</span>
         <div>
-          <h2 class="sec-title">本周核心研发上线成果（12/21–12/26，合入 70+ 项迭代）与下周重点计划</h2>
-          <p class="sec-sub">与飞书周报文档口径完全同步，全面覆盖超韧工作台架构级升级、AI 创作引擎、模型配置中心 V2、运营中台及下周推进计划。</p>
+          <h2 class="sec-title">本周核心交付成果（12/21–12/26）与下周重点计划</h2>
+          <p class="sec-sub">聚焦“提速、降本、提质、防错”四大业务价值，汇总本周 6 项核心交付与下周 6 大推进重点。</p>
         </div>
       </div>
     </div>
@@ -484,36 +484,50 @@
     <div class="grid-2-eq">
       <div class="card">
         <div class="card-head">
-          <div class="card-title">✅ 本周核心研发上线与产品交付（12/21 — 12/26）</div>
-          <span class="badge b-green">12/26 生产大版本发版</span>
+          <div class="card-title">✅ 本周核心工作成果（12/21 — 12/26）</div>
+          <span class="badge b-green">6 项重点交付</span>
         </div>
         <div class="plan-list">
           <div class="plan-item">
             <span class="plan-idx" style="background:#ECFDF5;color:#059669;">1</span>
             <div class="plan-body">
-              <h4>超韧工作台架构级升级与稳定性全面加固（20+ 项迭代）</h4>
-              <p>完成底层架构排查并修复事件表 base64 膨胀（1.74 GB）、Redis 报错与前端 1s 高频轮询；落地 <strong>Phase 2A 无沙箱轻车道（40 并发轻重双队列）</strong>与 <strong>Phase 2B「真调工具才懒启动沙箱」</strong>、排队排位可视化与打断改需求；升级云沙箱模板 v7（<code>codex@0.180.0</code>）及 30 天事件自动保留。</p>
+              <h4>超韧工作台大提速与防卡顿升级</h4>
+              <p>清理了长期堆积的历史数据与高频刷新卡顿，修好后台多项报错；将简单对话与复杂任务分流运行（轻任务支持 <strong>40 人同时秒回</strong>，不再抢占资源），真正调用工具时才启动运行环境；排队时可直接看到前方人数与等待时间，支持随时打断改需求，并做好断线恢复与文件防丢失。</p>
             </div>
           </div>
           <div class="plan-item">
             <span class="plan-idx" style="background:#ECFDF5;color:#059669;">2</span>
             <div class="plan-body">
-              <h4>AI 视频与图片创作引擎全面升级</h4>
-              <p>上线<strong>批量换背景 V4</strong>（双路径、节日礼赠、近景虚化与环境光融合）及<strong>批量换主体 V2</strong>，修复竖屏预览降质 404p 与去字幕误杀品牌文字；生图普通模式接入轻量化 <strong>V2 直通链路</strong>；验收<strong>图片 Agent V1.1</strong>；完成<strong>商品视频混剪 V2</strong> 独立队列隔离、断点恢复与付费配乐防重。</p>
+              <h4>AI 视频与图片创作画质、效率全面升级</h4>
+              <p><strong>批量复刻与画质：</strong>上线批量换背景 V4（支持节日礼赠、近景虚化与光影融合）与批量换主体 V2；修好竖屏预览发糊、去字幕误删商品品牌字的问题。<br/><strong>生图与混剪：</strong>普通生图精简提速；图片智能体 V1.1 放开批量并发并自动纠错；商品混剪 V2 独立队列运行、支持断点续跑与付费配乐防重复扣费。</p>
             </div>
           </div>
           <div class="plan-item">
             <span class="plan-idx" style="background:#ECFDF5;color:#059669;">3</span>
             <div class="plan-body">
-              <h4>模型配置中心 V2、公共素材像素去重、千川与飞书审核完善</h4>
-              <p>上线模型配置中心 V2 与全平台厂商密钥统一托管加密；落地公共素材按文件与图片像素去重；效能监控与新比账单精度持续校准；修复千川直投权限与容错并交付分角色操作手册；落地飞书审核卡片实时更新、已读加急提醒与多公司同步（12/28 生产上线）。</p>
+              <h4>模型统一管理、素材防重与千川/飞书协作完善</h4>
+              <p>上线新版模型配置中心，按厂商归类、统一加密托管密钥并支持一键测通；公共素材库支持按文件和画面自动去重；校准效能报表与账单精度；完善千川自动投放权限并交付分角色操作手册；飞书审核升级为实时卡片更新、已读加急提醒与多公司同步。</p>
             </div>
           </div>
           <div class="plan-item">
             <span class="plan-idx" style="background:#EFF6FF;color:#2563EB;">4</span>
             <div class="plan-body">
-              <h4>「运营中台」一期原型与「爆款热点」PRD 交付 + 抖店/数字人对接</h4>
-              <p>交付《创作平台_爆款热点_PRD》与《运营中台一期需求说明》，完成运营中台<strong>口碑洞察（商品分析/视频分析）</strong>及 <strong>AI 标题优化（商品卡/千川创意/短视频）</strong>全套交互原型；明确抖店双软著联合申报策略并对接百度一镜、相芯科技等数字人直播厂商试用。</p>
+              <h4>「运营中台」一期原型与「爆款热点」方案交付</h4>
+              <p>围绕商品卡与抖店诉求，交付「爆款热点」需求文档（定好抖音小时/日/周榜与种草榜统计规则）及运营中台一期方案；搭建完整可演示原型，覆盖 <strong>商品差评分析、视频评论分析</strong> 及 <strong>商品卡 / 千川创意 / 短视频三大 AI 写标题场景</strong>。</p>
+            </div>
+          </div>
+          <div class="plan-item">
+            <span class="plan-idx" style="background:#EFF6FF;color:#2563EB;">5</span>
+            <div class="plan-body">
+              <h4>抖店接口权限申报筹备与数字人直播厂商对接</h4>
+              <p>梳理抖店差评监控、活动巡检、标题修改等接口权限，敲定双软著联合申报策略以提升过审率；对接闪剪、百度一镜、魔珐有光、相芯科技等主流数字人直播厂商推进试用评估。</p>
+            </div>
+          </div>
+          <div class="plan-item" style="border-color:#A7F3D0; background:linear-gradient(180deg,#ECFDF5 0%,#FFFFFF 100%);">
+            <span class="plan-idx" style="background:#059669;color:#FFFFFF;">6</span>
+            <div class="plan-body">
+              <h4>GPT 自建号池反代与分发升级（提速 1 倍、降本约 40%）</h4>
+              <p>通过自建号池与智能分发策略，仅用 <strong>8 个 GPT 账号</strong>即可稳定支撑 <strong>80 人日常生图、生视频</strong>等高频使用，<strong>响应速度提升 1 倍，综合成本直降约 40%</strong>。</p>
             </div>
           </div>
         </div>
@@ -521,36 +535,50 @@
 
       <div class="card">
         <div class="card-head">
-          <div class="card-title">🎯 下周重点工作与开发计划</div>
-          <span class="badge b-blue">4 大核心方向</span>
+          <div class="card-title">🎯 下周重点工作计划</div>
+          <span class="badge b-blue">6 大推进重点</span>
         </div>
         <div class="plan-list">
           <div class="plan-item">
             <span class="plan-idx">1</span>
             <div class="plan-body">
-              <h4>测试环境重磅新特性回归验收与生产发版</h4>
-              <p>统筹推进超韧工作台轻重双队列与懒启动沙箱（v7 模板）、模型配置中心 V2、图片 Agent V1.1、批量换背景 V4/换主体 V2、生图 V2、商品混剪 V2 及公共素材像素去重等特性的生产验收与稳定性护航。</p>
+              <h4>本周测试新功能全面验收上线正式环境</h4>
+              <p>将工作台轻重分流提速、新版模型管理、图片智能体 V1.1、批量换背景 V4 / 换主体 V2、轻量化生图 V2、商品混剪 V2 及公共素材自动去重等新能力逐项验收并发布生产。</p>
             </div>
           </div>
           <div class="plan-item">
             <span class="plan-idx">2</span>
             <div class="plan-body">
-              <h4>推进运营中台一期与创作平台「爆款热点」评审立项</h4>
-              <p>联合业务与研发评审《创作平台_爆款热点_PRD》及运营中台（口碑洞察 + AI 标题优化）全套原型，敲定一期研发边界与排期。</p>
+              <h4>推进「运营中台」一期与「爆款热点」评审立项</h4>
+              <p>拉齐业务和研发评审「爆款热点」与运营中台（口碑分析 + AI 写标题）全套原型，敲定一期先做什么与开发排期。</p>
             </div>
           </div>
           <div class="plan-item">
             <span class="plan-idx">3</span>
             <div class="plan-body">
-              <h4>持续推进商品卡核心需求与抖店权限申报</h4>
-              <p>跟进抖店开放平台应用及扩展权限审核进展，同步推进商品卡运营组高频提效需求落地。</p>
+              <h4>推进商品卡核心需求与抖店接口权限申报</h4>
+              <p>紧盯商品卡运营组高频提效需求落地，同步跟进抖店开放平台应用及扩展权限审核进度。</p>
             </div>
           </div>
           <div class="plan-item">
             <span class="plan-idx">4</span>
             <div class="plan-body">
-              <h4>承接其他业务部门需求与线上稳定性护航</h4>
-              <p>持续对接各业务部门新增需求，跟进数字人直播厂商试用反馈，做好生产新版本护航与日常 Bug 排查。</p>
+              <h4>承接其他业务部门需求与线上稳定护航</h4>
+              <p>响应各业务部门新增需求，跟进数字人直播厂商试用反馈，做好新版本上线后的稳定护航与日常 Bug 排查。</p>
+            </div>
+          </div>
+          <div class="plan-item">
+            <span class="plan-idx">5</span>
+            <div class="plan-body">
+              <h4>智能视频与图片创作底层升级</h4>
+              <p>持续升级视频与图片的底层生成链路，进一步提升成片画质、出片稳定性与爆款产出效率。</p>
+            </div>
+          </div>
+          <div class="plan-item">
+            <span class="plan-idx">6</span>
+            <div class="plan-body">
+              <h4>超韧工作台底层架构升级</h4>
+              <p>持续推进工作台底层架构重构与能力升级，让多人高并发协作更快、更稳、更省资源。</p>
             </div>
           </div>
         </div>
