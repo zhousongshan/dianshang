@@ -170,11 +170,20 @@
   .b-slate { background: #F1F5F9; color: #475569; }
   .b-neutral { background: #F8FAFC; color: #64748B; border: 1px solid #E2E8F0; }
 
-  .plan-list { display: flex; flex-direction: column; gap: 10px; }
-  .plan-item { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; background: var(--surface-soft); border: 1px solid var(--border); border-radius: 11px; }
+  .plan-list { display: flex; flex-direction: column; gap: 12px; }
+  .plan-item { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; background: var(--surface-soft); border: 1px solid var(--border); border-radius: 12px; }
   .plan-idx { width: 24px; height: 24px; border-radius: 7px; background: var(--primary-soft); color: var(--primary); font-size: 12px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; }
-  .plan-body h4 { font-size: 13.5px; font-weight: 700; color: var(--ink); margin-bottom: 4px; }
-  .plan-body p { font-size: 12.5px; color: var(--ink-2); line-height: 1.6; }
+  .plan-body { flex: 1; min-width: 0; }
+  .plan-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+  .plan-body h4 { font-size: 13.5px; font-weight: 800; color: var(--ink); margin: 0; }
+  .plan-body p { font-size: 12.5px; color: var(--ink-2); line-height: 1.65; }
+  .plan-bullets { list-style: none; padding: 0; margin: 4px 0 8px; display: flex; flex-direction: column; gap: 5px; }
+  .plan-bullets li { position: relative; padding-left: 12px; font-size: 12.3px; color: var(--ink-2); line-height: 1.6; }
+  .plan-bullets li::before { content: ""; position: absolute; left: 0; top: 8px; width: 4.5px; height: 4.5px; border-radius: 50%; background: #64748B; }
+  .plan-outcome { padding: 7px 10px; border-radius: 8px; background: #ECFDF5; border: 1px solid #BBF7D0; font-size: 12px; color: #065F46; line-height: 1.55; }
+  .plan-outcome strong { color: #047857; }
+  .plan-outcome-blue { padding: 7px 10px; border-radius: 8px; background: #EFF6FF; border: 1px solid #BFDBFE; font-size: 12px; color: #1E40AF; line-height: 1.55; }
+  .plan-outcome-blue strong { color: #1D4ED8; }
 
   .footer-note { margin-top: 20px; padding: 14px 18px; border-radius: 12px; background: #FFFFFF; border: 1px solid var(--border); font-size: 12px; color: var(--muted); line-height: 1.7; }
   .muted { color: var(--muted); }
@@ -475,9 +484,32 @@
       <div class="sec-title-wrap">
         <span class="sec-num">06</span>
         <div>
-          <h2 class="sec-title">本周核心交付成果（12/21–12/26）与下周重点计划</h2>
-          <p class="sec-sub">聚焦“提速、降本、提质、防错”四大业务价值，汇总本周 6 项核心交付与下周 6 大推进重点。</p>
+          <h2 class="sec-title">本周核心攻坚成果（12/21–12/26）与下周重点计划</h2>
+          <p class="sec-sub">本周六条业务与技术战线高强度并行推进，共完成 70+ 项核心迭代交付，全面围绕「提速、降本、提质、扩规模、防事故」五个维度拿到实打实的业务结果。</p>
         </div>
+      </div>
+    </div>
+
+    <div class="rollout-strip" style="margin-bottom:16px;">
+      <div class="rollout-card" style="border-color:#A7F3D0; background:linear-gradient(180deg,#ECFDF5 0%,#FFFFFF 100%);">
+        <div class="r-tag" style="color:#047857;">💰 核心降本提速突破（GPT 自建号池）</div>
+        <div class="r-val" style="color:#047857;">提速 1 倍 · 降本 40%</div>
+        <div class="r-sub">8 个账号稳定撑起 <strong>80 人</strong>高频生图/生视频</div>
+      </div>
+      <div class="rollout-card" style="border-color:#BFDBFE; background:linear-gradient(180deg,#EFF6FF 0%,#FFFFFF 100%);">
+        <div class="r-tag">⚡ 工作台架构级重构（20+ 项攻坚）</div>
+        <div class="r-val" style="color:#1E3A8A;">40 人并发秒回</div>
+        <div class="r-sub">根治 1.74GB 历史积压卡顿，轻重任务彻底分流</div>
+      </div>
+      <div class="rollout-card">
+        <div class="r-tag">🎬 AI 创作全引擎并行升级</div>
+        <div class="r-val">5 大核心引擎</div>
+        <div class="r-sub">换背景 V4 / 换主体 V2 / 生图 V2 / 图片智能体 / 混剪 V2</div>
+      </div>
+      <div class="rollout-card">
+        <div class="r-tag">📐 新产品筹备与外部生态拓展</div>
+        <div class="r-val">2 大方案 + 4 家厂商</div>
+        <div class="r-sub">运营中台全套原型 + 爆款热点定稿 + 抖店/数字人对接</div>
       </div>
     </div>
 
@@ -485,49 +517,100 @@
       <div class="card">
         <div class="card-head">
           <div class="card-title">✅ 本周核心工作成果（12/21 — 12/26）</div>
-          <span class="badge b-green">6 项重点交付</span>
+          <span class="badge b-green">6 大攻坚战线 · 70+ 项交付</span>
         </div>
         <div class="plan-list">
           <div class="plan-item">
             <span class="plan-idx" style="background:#ECFDF5;color:#059669;">1</span>
             <div class="plan-body">
-              <h4>超韧工作台大提速与防卡顿升级</h4>
-              <p>清理了长期堆积的历史数据与高频刷新卡顿，修好后台多项报错；将简单对话与复杂任务分流运行（轻任务支持 <strong>40 人同时秒回</strong>，不再抢占资源），真正调用工具时才启动运行环境；排队时可直接看到前方人数与等待时间，支持随时打断改需求，并做好断线恢复与文件防丢失。</p>
+              <div class="plan-head">
+                <h4>超韧工作台底层架构级重构与稳定性全面加固</h4>
+                <span class="badge b-green">架构大改 · 20+ 项迭代</span>
+              </div>
+              <ul class="plan-bullets">
+                <li><strong>深度排雷清债：</strong>对工作台底层做全链路“大体检”，彻底清除长期堆积的 <strong>1.74 GB 历史垃圾数据</strong>，修复后台排队报错、环境配置漂移与页面每秒高频刷新导致的卡死隐患。</li>
+                <li><strong>轻重分流 + 按需启动：</strong>重构任务调度机制——普通对话走轻量快车道（支持 <strong>40 人同时秒回</strong>，绝不抢占重资源）；复杂任务改为“真正需要动手干活时再启动运行环境”，多用户跨队列有序排队不互卡。</li>
+                <li><strong>防错体验拉满：</strong>新增排队“前方人数 + 实时等待倒计时”，支持排队中途随时打断改需求；全面升级运行环境、自动清理 30 天历史、接入联网搜索与原生语音直听，并加上断线续传、生成超时兜底与文件防丢失抢救机制。</li>
+              </ul>
+              <div class="plan-outcome"><strong>🎯 交付成果：</strong>彻底根治多人同时使用时的卡顿、报错与丢文件问题，高并发承压能力跃升一个量级，为全公司放量推广铺平底座。</div>
             </div>
           </div>
+
           <div class="plan-item">
             <span class="plan-idx" style="background:#ECFDF5;color:#059669;">2</span>
             <div class="plan-body">
-              <h4>AI 视频与图片创作画质、效率全面升级</h4>
-              <p><strong>批量复刻与画质：</strong>上线批量换背景 V4（支持节日礼赠、近景虚化与光影融合）与批量换主体 V2；修好竖屏预览发糊、去字幕误删商品品牌字的问题。<br/><strong>生图与混剪：</strong>普通生图精简提速；图片智能体 V1.1 放开批量并发并自动纠错；商品混剪 V2 独立队列运行、支持断点续跑与付费配乐防重复扣费。</p>
+              <div class="plan-head">
+                <h4>AI 视频与图片五大创作引擎同步换代升级</h4>
+                <span class="badge b-purple">5 大引擎齐发 · 画质提效</span>
+              </div>
+              <ul class="plan-bullets">
+                <li><strong>批量复刻与画质攻坚：</strong>上线<strong>批量换背景 V4</strong>（支持节日礼赠、多维场景、近景虚化与真实光影融合）与<strong>批量换主体 V2</strong>；攻克竖屏预览发糊降质、去字幕误删商品品牌 Logo/文字等高频顽疾，下线低效旧工具减少维护负担。</li>
+                <li><strong>生图链路重构提速：</strong>重构普通生图链路，大幅精简中间环节并自动沉淀成图摘要；完成<strong>图片智能体 V1.1</strong> 验收，精简操作表单、放开批量并发出图，并具备参数异常自动纠错能力，显著减少失败重试。</li>
+                <li><strong>商品混剪 V2 独立投产：</strong>全新搭起独立隔离的混剪 V2 跑道，补齐<strong>中断断点续跑、付费配乐自动防重（避免重复扣费）、口播智能选稿与批次去重</strong>，并于 12/23–24 率先完成线上核心服务热更新。</li>
+              </ul>
+              <div class="plan-outcome"><strong>🎯 交付成果：</strong>成片画质、品牌保真度与批量出片速度全面上台阶，直接减少业务同学返工率，并杜绝付费配乐重复花钱。</div>
             </div>
           </div>
+
           <div class="plan-item">
             <span class="plan-idx" style="background:#ECFDF5;color:#059669;">3</span>
             <div class="plan-body">
-              <h4>模型统一管理、素材防重与千川/飞书协作完善</h4>
-              <p>上线新版模型配置中心，按厂商归类、统一加密托管密钥并支持一键测通；公共素材库支持按文件和画面自动去重；校准效能报表与账单精度；完善千川自动投放权限并交付分角色操作手册；飞书审核升级为实时卡片更新、已读加急提醒与多公司同步。</p>
+              <div class="plan-head">
+                <h4>模型统一管控、素材自动防重与千川/飞书全链路闭环</h4>
+                <span class="badge b-blue">降错防漏 · 跨系统协同</span>
+              </div>
+              <ul class="plan-bullets">
+                <li><strong>模型配置中心 V2 落地：</strong>把分散在工作台、生图、视频各处的外部模型接口统一收口管理，按厂商归类、密钥全量加密托管，并支持一键测通与兼容性校验，大幅降低后期接新模型的维护成本。</li>
+                <li><strong>素材自动去重 + 账单精准核算：</strong>上线公共素材库“文件 + 画面像素”双重自动查重（同时保护并发上传与历史审核件）；校准效能大屏全量素材归因（解决同名员工撞名统计不准）与费用对账精度，每一分钱算得清清楚楚。</li>
+                <li><strong>千川直投 + 飞书审核提效：</strong>修复千川直投权限与网络超时容错，输出 <strong>3 套分角色《千川自动投放操作手册》</strong>（普通用户 / 审核员 / 全角色版）；飞书审核升级为实时卡片刷新、已读加急催办及多公司按审核人精准同步。</li>
+              </ul>
+              <div class="plan-outcome"><strong>🎯 交付成果：</strong>打通「模型管控—素材入库—审核流转—千川投放—效能算账」全流程断点，大幅节省存储、人力对账与跨部门沟通成本。</div>
             </div>
           </div>
+
           <div class="plan-item">
             <span class="plan-idx" style="background:#EFF6FF;color:#2563EB;">4</span>
             <div class="plan-body">
-              <h4>「运营中台」一期原型与「爆款热点」方案交付</h4>
-              <p>围绕商品卡与抖店诉求，交付「爆款热点」需求文档（定好抖音小时/日/周榜与种草榜统计规则）及运营中台一期方案；搭建完整可演示原型，覆盖 <strong>商品差评分析、视频评论分析</strong> 及 <strong>商品卡 / 千川创意 / 短视频三大 AI 写标题场景</strong>。</p>
+              <div class="plan-head">
+                <h4>「运营中台」一期全套原型与「爆款热点」需求定稿</h4>
+                <span class="badge b-blue">从 0 到 1 · 方案+原型</span>
+              </div>
+              <ul class="plan-bullets">
+                <li><strong>深度拆解业务痛点：</strong>紧扣商品卡与抖店运营日常最耗人力的选品、看差评、盯竞品、写标题四大痛点，完成整体业务架构拆分与产品边界定义。</li>
+                <li><strong>两份核心需求文档定版：</strong>正式交付《创作平台·爆款热点需求规格说明书》（拍板抖音小时/日/周榜与种草视频榜的抓取及统计口径）与《运营中台一期需求说明》。</li>
+                <li><strong>可交互原型一次搭全：</strong>完整搭建并验收「运营中台」高保真交互 Demo，覆盖<strong>口碑洞察</strong>（商品三维差评分析 / 视频六维评论报告）及 <strong>AI 标题优化</strong>（商品卡标题 / 千川创意标题 / 短视频标题三大高频场景）。</li>
+              </ul>
+              <div class="plan-outcome"><strong>🎯 交付成果：</strong>从“只帮业务做素材”迈向“帮业务做经营决策与爆款标题”，核心方案与可演示原型全部就绪，可直接进入立项开发。</div>
             </div>
           </div>
+
           <div class="plan-item">
             <span class="plan-idx" style="background:#EFF6FF;color:#2563EB;">5</span>
             <div class="plan-body">
-              <h4>抖店接口权限申报筹备与数字人直播厂商对接</h4>
-              <p>梳理抖店差评监控、活动巡检、标题修改等接口权限，敲定双软著联合申报策略以提升过审率；对接闪剪、百度一镜、魔珐有光、相芯科技等主流数字人直播厂商推进试用评估。</p>
+              <div class="plan-head">
+                <h4>抖店官方接口权限筹备与数字人直播厂商深度调研</h4>
+                <span class="badge b-slate">合规申报 · 外部比选</span>
+              </div>
+              <ul class="plan-bullets">
+                <li><strong>抖店高门槛权限攻坚：</strong>逐项梳理商品差评监控、营销活动巡检、商品标题批量修改等核心及扩展接口权限，反复打磨平台审核口径，敲定<strong>双软著联合申报策略</strong>以大幅提高平台小二过审率。</li>
+                <li><strong>数字人直播带货横向比选：</strong>集中调研并实测对接<strong>闪剪、百度一镜、魔珐有光、相芯科技</strong> 4 家国内头部数字人直播厂商，从拟真度、成本、合规与直播间承接能力多维度推进试用评估。</li>
+              </ul>
+              <div class="plan-outcome"><strong>🎯 交付成果：</strong>提前打通运营中台自动化所需的官方数据通道壁垒，并为公司布局 AI 数字人直播带货筛选出可落地的候选厂商方案。</div>
             </div>
           </div>
+
           <div class="plan-item" style="border-color:#A7F3D0; background:linear-gradient(180deg,#ECFDF5 0%,#FFFFFF 100%);">
             <span class="plan-idx" style="background:#059669;color:#FFFFFF;">6</span>
             <div class="plan-body">
-              <h4>GPT 自建号池反代与分发升级（提速 1 倍、降本约 40%）</h4>
-              <p>通过自建号池与智能分发策略，仅用 <strong>8 个 GPT 账号</strong>即可稳定支撑 <strong>80 人日常生图、生视频</strong>等高频使用，<strong>响应速度提升 1 倍，综合成本直降约 40%</strong>。</p>
+              <div class="plan-head">
+                <h4>GPT 模型自建号池与智能分发架构升级</h4>
+                <span class="badge b-green">王牌降本 · 实打实省钱</span>
+              </div>
+              <ul class="plan-bullets">
+                <li><strong>自建高可用号池替代高价直连：</strong>针对 GPT 大语言模型与生图模型调用贵、并发易限流的核心痛点，自研搭建多账号反向代理池与智能负载均衡分发策略，自动避开单号限流与异常波动。</li>
+                <li><strong>极小资源撬动全员高频使用：</strong>完成多轮并发压测与调度调优，实现仅靠 <strong>8 个 GPT 账号</strong>即可稳定承载 <strong>80 名业务同学</strong>日常生图、生视频等全天候高频调用。</li>
+              </ul>
+              <div class="plan-outcome"><strong>🎯 交付成果：</strong>全员使用<strong>响应速度直接提升 1 倍</strong>，同时模型综合采购与调用<strong>成本直降约 40%</strong>，真正做到“人翻倍、速度翻倍、花钱大减”。</div>
             </div>
           </div>
         </div>
@@ -535,50 +618,97 @@
 
       <div class="card">
         <div class="card-head">
-          <div class="card-title">🎯 下周重点工作计划</div>
-          <span class="badge b-blue">6 大推进重点</span>
+          <div class="card-title">🎯 下周重点工作与攻坚计划</div>
+          <span class="badge b-blue">6 大硬仗 · 全面推进</span>
         </div>
         <div class="plan-list">
           <div class="plan-item">
             <span class="plan-idx">1</span>
             <div class="plan-body">
-              <h4>本周测试新功能全面验收上线正式环境</h4>
-              <p>将工作台轻重分流提速、新版模型管理、图片智能体 V1.1、批量换背景 V4 / 换主体 V2、轻量化生图 V2、商品混剪 V2 及公共素材自动去重等新能力逐项验收并发布生产。</p>
+              <div class="plan-head">
+                <h4>本周 70+ 项重磅新特性全量回归验收与正式上线</h4>
+                <span class="badge b-blue">生产大版本发布</span>
+              </div>
+              <ul class="plan-bullets">
+                <li><strong>逐项严苛验收：</strong>统筹组织工作台轻重双队列与按需启动、新版模型配置中心 V2、图片智能体 V1.1、批量换背景 V4 / 换主体 V2、轻量化生图 V2、商品混剪 V2 及公共素材像素去重等全部新能力的端到端回归测试。</li>
+                <li><strong>灰度平滑切流：</strong>制定正式环境发版与应急回滚预案，严守核心投放链路零中断底线，确保 60+ 活跃业务同学无感升级。</li>
+              </ul>
+              <div class="plan-outcome-blue"><strong>📌 阶段目标：</strong>完成本周全部测试成果正式投产上线，把“提速、提质、防错”全面兑现给一线业务团队。</div>
             </div>
           </div>
+
           <div class="plan-item">
             <span class="plan-idx">2</span>
             <div class="plan-body">
-              <h4>推进「运营中台」一期与「爆款热点」评审立项</h4>
-              <p>拉齐业务和研发评审「爆款热点」与运营中台（口碑分析 + AI 写标题）全套原型，敲定一期先做什么与开发排期。</p>
+              <div class="plan-head">
+                <h4>推进「运营中台」一期与「爆款热点」跨部门评审立项</h4>
+                <span class="badge b-blue">立项排期定版</span>
+              </div>
+              <ul class="plan-bullets">
+                <li><strong>拉齐业务与研发口径：</strong>组织商品卡、抖店运营负责人及研发团队，对《创作平台·爆款热点》与「运营中台（口碑洞察 + AI 标题优化）」全套原型进行集中评审。</li>
+                <li><strong>锁死一期开发边界：</strong>明确数据抓取频率、AI 分析维度、权限归属与研发人力投入，敲定一期上线里程碑排期。</li>
+              </ul>
+              <div class="plan-outcome-blue"><strong>📌 阶段目标：</strong>正式完成两大核心新产品立项并锁定研发排期，年后/下阶段快速进入编码落地。</div>
             </div>
           </div>
+
           <div class="plan-item">
             <span class="plan-idx">3</span>
             <div class="plan-body">
-              <h4>推进商品卡核心需求与抖店接口权限申报</h4>
-              <p>紧盯商品卡运营组高频提效需求落地，同步跟进抖店开放平台应用及扩展权限审核进度。</p>
+              <div class="plan-head">
+                <h4>紧盯商品卡核心提效需求与抖店官方权限申报</h4>
+                <span class="badge b-blue">核心业务抓手</span>
+              </div>
+              <ul class="plan-bullets">
+                <li><strong>全速跟进抖店过审：</strong>推进双软著材料准备与抖店开放平台应用及扩展权限提审，紧盯平台小二反馈，第一时间补齐合规材料，打通差评监控与标题自动修改通道。</li>
+                <li><strong>商品卡高频需求快跑：</strong>围绕当前全公司 AI 产投第一主力（商品卡运营组）的日常卡点，持续小步快跑上线提效工具，进一步放大单周成交规模。</li>
+              </ul>
+              <div class="plan-outcome-blue"><strong>📌 阶段目标：</strong>力争加速推进抖店关键权限审核进度，同时保障第一主力业务组产出继续冲高。</div>
             </div>
           </div>
+
           <div class="plan-item">
             <span class="plan-idx">4</span>
             <div class="plan-body">
-              <h4>承接其他业务部门需求与线上稳定护航</h4>
-              <p>响应各业务部门新增需求，跟进数字人直播厂商试用反馈，做好新版本上线后的稳定护航与日常 Bug 排查。</p>
+              <div class="plan-head">
+                <h4>跨部门需求承接、数字人实测评估与线上稳定护航</h4>
+                <span class="badge b-slate">多线协同护航</span>
+              </div>
+              <ul class="plan-bullets">
+                <li><strong>新部门扩面与需求排优：</strong>持续对接短视频、MCN、孵化中心等其他业务部门的新增诉求，按商业回报排定优先级推进落地。</li>
+                <li><strong>数字人试用出结论 + 发版护航：</strong>汇总 4 家数字人直播厂商的实测效果与性价比对比报告；同时安排专人盯防大版本发版后的线上监控，做到业务反馈 Bug 当日响应、闭环清零。</li>
+              </ul>
+              <div class="plan-outcome-blue"><strong>📌 阶段目标：</strong>大版本上线平稳零重大事故，输出数字人直播可行性评估结论，持续扩大全公司覆盖面。</div>
             </div>
           </div>
+
           <div class="plan-item">
             <span class="plan-idx">5</span>
             <div class="plan-body">
-              <h4>智能视频与图片创作底层升级</h4>
-              <p>持续升级视频与图片的底层生成链路，进一步提升成片画质、出片稳定性与爆款产出效率。</p>
+              <div class="plan-head">
+                <h4>智能视频与图片创作底层能力持续迭代升级</h4>
+                <span class="badge b-purple">核心壁垒深化</span>
+              </div>
+              <ul class="plan-bullets">
+                <li><strong>底层生成质量再拔高：</strong>针对千川高消耗爆款素材的特征，持续打磨视频与图片的底层生成链路、提示词编排与多模型择优路由，重点提升商品细节还原度与镜头连贯性。</li>
+                <li><strong>降失败率、提爆款率：</strong>进一步压低复杂视频任务的失败损耗，缩短批量出片耗时，让业务同学“同样花 1 块钱、产出更多能跑量的好素材”。</li>
+              </ul>
+              <div class="plan-outcome-blue"><strong>📌 阶段目标：</strong>持续扩大 AI 素材对传统素材的 ROI 与跑量优势，稳固全公司千川消耗 1/3 以上的大盘占比。</div>
             </div>
           </div>
+
           <div class="plan-item">
             <span class="plan-idx">6</span>
             <div class="plan-body">
-              <h4>超韧工作台底层架构升级</h4>
-              <p>持续推进工作台底层架构重构与能力升级，让多人高并发协作更快、更稳、更省资源。</p>
+              <div class="plan-head">
+                <h4>超韧工作台底层架构深度演进与算力提效</h4>
+                <span class="badge b-purple">长期底座升级</span>
+              </div>
+              <ul class="plan-bullets">
+                <li><strong>高并发弹性架构深化：</strong>在本周轻重分流的基础上，继续推进工作台底层架构升级，优化多任务隔离、长任务记忆管理与跨工具协同编排能力。</li>
+                <li><strong>号池与算力成本持续压降：</strong>持续扩充与打磨多模型智能分发策略，在支撑更多业务人员同时在线的前提下，进一步把单人日均算力成本压到行业极低水位。</li>
+              </ul>
+              <div class="plan-outcome-blue"><strong>📌 阶段目标：</strong>把超韧工作台打造成“百人同时高强度干活依然丝滑、极低成本、稳定可靠”的公司级 AI 生产力底座。</div>
             </div>
           </div>
         </div>
