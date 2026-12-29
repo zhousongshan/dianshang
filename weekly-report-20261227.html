@@ -199,11 +199,12 @@
 <div class="page">
   <nav class="topbar">
     <div class="nav-links">
-      <a href="#sec-overview">01 经营总盘</a>
-      <a href="#sec-vs">02 AI vs 非AI 对比</a>
-      <a href="#sec-depts">03 各末级小组产投</a>
-      <a href="#sec-people">04 成员明细</a>
-      <a href="#sec-launch">05 研发上线与下周计划</a>
+      <a href="#sec-cum">01 历史累计总盘</a>
+      <a href="#sec-overview">02 本周经营总览</a>
+      <a href="#sec-vs">03 AI vs 非AI 对比</a>
+      <a href="#sec-depts">04 各末级小组产投</a>
+      <a href="#sec-people">05 成员明细</a>
+      <a href="#sec-launch">06 研发上线与下周计划</a>
     </div>
     <div class="controls">
       <div class="seg-switch" role="tablist" aria-label="统计周期切换">
@@ -228,18 +229,31 @@
     <div class="exec-takeaway" id="exec-takeaway"></div>
   </header>
 
-  <section class="section" id="sec-overview">
+  <section class="section" id="sec-cum">
     <div class="sec-head">
       <div class="sec-title-wrap">
         <span class="sec-num">01</span>
         <div>
-          <h2 class="sec-title">历史累计总盘、周环比跃升与投入产出总览</h2>
-          <p class="sec-sub">口径清晰标注：① 顶部 4 卡为上线至今历史累计（截至 12/28，成交破 324 万、消耗素材破 1.1 万条）；② 渐变条为严格周环比（上上周 12/14–20 vs 上周 12/21–27）；③ 下方 6 卡与趋势图为当前所选官方快照。</p>
+          <h2 class="sec-title">超韧 AI 历史累计总盘（上线至今，截至 12/28）</h2>
+          <p class="sec-sub">上线至今全量商业化沉淀成果：累计带动成交正式突破 300 万、产生千川消耗的纯 AI 素材突破 1 万条。</p>
         </div>
       </div>
     </div>
 
-    <div class="rollout-strip" style="margin-bottom:12px;" id="cum-strip"></div>
+    <div class="rollout-strip" id="cum-strip"></div>
+  </section>
+
+  <section class="section" id="sec-overview">
+    <div class="sec-head">
+      <div class="sec-title-wrap">
+        <span class="sec-num">02</span>
+        <div>
+          <h2 class="sec-title">本周核心经营与投入产出总览（12.21–12.27 / 近7天快照）</h2>
+          <p class="sec-sub">上方渐变条为严格 7 天周环比（12/14–20 → 12/21–27）；下方 6 张 KPI 卡、走势图与功能分布对应顶部所选官方快照（默认近 7 天 12/22–12/28）。</p>
+        </div>
+      </div>
+    </div>
+
     <div class="wow-strip" id="wow-strip"></div>
     <div class="kpi-grid" id="kpi-grid"></div>
 
@@ -275,7 +289,7 @@
   <section class="section" id="sec-vs">
     <div class="sec-head">
       <div class="sec-title-wrap">
-        <span class="sec-num">02</span>
+        <span class="sec-num">03</span>
         <div>
           <h2 class="sec-title">AI 素材 vs 非 AI（传统素材）实战效率硬核对比</h2>
           <p class="sec-sub" id="vs-sec-sub"></p>
@@ -340,7 +354,7 @@
   <section class="section" id="sec-depts">
     <div class="sec-head">
       <div class="sec-title-wrap">
-        <span class="sec-num">03</span>
+        <span class="sec-num">04</span>
         <div>
           <h2 class="sec-title">各业务部门（最末级小组）AI 投入与商业产出全览</h2>
           <p class="sec-sub">严格按阿里云生产环境用户表 <code>auth.users.department</code> 最下一级分组展现（副标保留所属中心避免重名混淆），点击任意表头可排序。</p>
@@ -401,7 +415,7 @@
   <section class="section" id="sec-people">
     <div class="sec-head">
       <div class="sec-title-wrap">
-        <span class="sec-num">04</span>
+        <span class="sec-num">05</span>
         <div>
           <h2 class="sec-title">各业务成员投入产出明细</h2>
           <p class="sec-sub">全量展示有 AI 投入或纯 AI 投放产出的业务成员（剔除内部测试号），支持按最末级小组、状态标签、姓名/工号即时筛选与排序。</p>
@@ -459,7 +473,7 @@
   <section class="section" id="sec-launch">
     <div class="sec-head">
       <div class="sec-title-wrap">
-        <span class="sec-num">05</span>
+        <span class="sec-num">06</span>
         <div>
           <h2 class="sec-title">本周核心研发上线成果（12/21–12/26，合入 70+ 项迭代）与下周重点计划</h2>
           <p class="sec-sub">与飞书周报文档口径完全同步，全面覆盖超韧工作台架构级升级、AI 创作引擎、模型配置中心 V2、运营中台及下周推进计划。</p>
